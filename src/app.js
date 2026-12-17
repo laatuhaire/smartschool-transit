@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import createAuthRouter from "./routes/auth.routes.js";
+import createStudentRouter from "./routes/student.routes.js";
 
 export function createApp(models = null) {
     const app = express();
@@ -32,6 +33,7 @@ export function createApp(models = null) {
 
     if (models) {
         app.use("/api/v1/auth", createAuthRouter(models));
+        app.use("/api/v1", createStudentRouter(models));
     }
 
     return app;
