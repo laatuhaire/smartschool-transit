@@ -1,6 +1,5 @@
-
-import "dotenv/config";
-import app from "./app.js";
+﻿import "dotenv/config";
+import { createApp } from "./app.js";
 import sequelize from "./config/database.js";
 import connectMongoDB from "./config/mongo.js";
 import { initializeModels } from "./db/models/index.js";
@@ -13,20 +12,25 @@ const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
     try {
-        // Connect to PostgreSQL
+        if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+            throw new Error(
+                "JWT_SECRET must be configured with at least 32 characters."
+            );
+        }
+
         await sequelize.authenticate();
         console.log("PostgreSQL connected successfully");
 
-        // Connect to MongoDB
         await connectMongoDB();
+        console.log("MongoDB connected successfully");
 
         console.log("Sequelize models initialized successfully");
 
-        // Start Express server
+        const app = createApp(models);
+
         app.listen(PORT, () => {
             console.log(`SmartSchool Transit API running on port ${PORT}`);
         });
-
     } catch (error) {
         console.error("Server startup failed:", error.message);
         process.exit(1);
