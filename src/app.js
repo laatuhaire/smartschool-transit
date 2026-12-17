@@ -1,36 +1,42 @@
-
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
+import createAuthRouter from "./routes/auth.routes.js";
 
-const app = express();
+export function createApp(models = null) {
+    const app = express();
 
-// Security middleware
-app.use(helmet());
-app.use(cors());
+    app.use(helmet());
+    app.use(cors());
 
-// Request body middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
 
-// Rate limiting
-const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 100,
-    standardHeaders: "draft-8",
-    legacyHeaders: false
-});
-
-app.use(limiter);
-
-// Health endpoint
-app.get("/api/v1/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "SmartSchool Transit API is running",
-        status: "healthy"
+    const limiter = rateLimit({
+        windowMs: 15 * 60 * 1000,
+        limit: 100,
+        standardHeaders: "draft-8",
+        legacyHeaders: false
     });
-});
+
+    app.use(limiter);
+
+    app.get("/api/v1/health", (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "SmartSchool Transit API is running",
+            status: "healthy"
+        });
+    });
+
+    if (models) {
+        app.use("/api/v1/auth", createAuthRouter(models));
+    }
+
+    return app;
+}
+
+const app = createApp();
 
 export default app;
