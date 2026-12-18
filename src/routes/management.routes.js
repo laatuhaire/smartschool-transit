@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 import authenticateToken from "../middleware/authenticateToken.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import enforceSchoolScope from "../middleware/enforceSchoolScope.js";
@@ -147,9 +147,9 @@ function createManagementRouter(models) {
         next();
     });
 
-    router.use(authenticateToken);
-    router.use(authorizeRoles(...MANAGERS));
-    router.use(enforceSchoolScope);
+    router.use("/vehicles", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
+    router.use("/drivers", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
+    router.use("/schools", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
 
     function schoolAllowed(req, schoolId) {
         if (!positiveInteger(schoolId)) {
