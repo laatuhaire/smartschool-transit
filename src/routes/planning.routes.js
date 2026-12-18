@@ -512,6 +512,197 @@ function createPlanningRouter(models) {
         }
     });
 
+
+    // Review and approve a generated plan.
+    router.patch("/plans/:planId/approve", async (req, res) => {
+        try {
+            const plan = await models.Plan.findByPk(req.params.planId);
+
+            if (!plan) {
+                return res.status(404).json({ message: "Plan not found." });
+            }
+
+            if (
+                req.auth.role !== "System Administrator" &&
+                Number(plan.school_id) !== Number(req.auth.school_id)
+            ) {
+                return res.status(403).json({ message: "You cannot access this school's plan." });
+            }
+
+            if (plan.status !== "draft") {
+                return res.status(409).json({ message: "Only draft plans can be approved." });
+            }
+
+            const planRoutes = await models.Route.findAll({
+                where: { plan_id: plan.id }
+            });
+            const matchingRoutes = planRoutes.filter(
+                route => Number(route.plan_id) === Number(plan.id)
+            );
+
+            if (matchingRoutes.length === 0) {
+                return res.status(409).json({
+                    message: "A plan must contain at least one route before approval."
+                });
+            }
+
+            for (const route of matchingRoutes) {
+                const routeStops = await models.RouteStop.findAll({
+                    where: { route_id: route.id }
+                });
+                const matchingStops = routeStops.filter(
+                    stop => Number(stop.route_id) === Number(route.id)
+                );
+
+                if (matchingStops.length === 0) {
+                    return res.status(409).json({
+                        message: "Every route must contain at least one stop before approval."
+                    });
+                }
+            }
+
+            const allPlans = await models.Plan.findAll({
+                where: {
+                    school_id: plan.school_id,
+                    direction: plan.direction
+                }
+            });
+
+            const previousPlans = allPlans.filter(previous =>
+                Number(previous.id) !== Number(plan.id) &&
+                Number(previous.school_id) === Number(plan.school_id) &&
+                previous.direction === plan.direction &&
+                previous.status === "approved" &&
+                previous.is_valid === true
+            );
+
+            const newStart = new Date(`${plan.effective_from}T00:00:00.000Z`);
+
+            if (Number.isNaN(newStart.getTime())) {
+                return res.status(400).json({ message: "The plan effective date is invalid." });
+            }
+
+            for (const previous of previousPlans) {
+                const previousStart = new Date(`${previous.effective_from}T00:00:00.000Z`);
+
+                if (
+                    Number.isNaN(previousStart.getTime()) ||
+                    previousStart >= newStart
+                ) {
+                    return res.status(409).json({
+                        message: "The new plan must start after the currently approved plan."
+                    });
+                }
+            }
+
+            const dayBefore = new Date(newStart);
+            dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
+            const previousEnd = dayBefore.toISOString().slice(0, 10);
+
+            for (const previous of previousPlans) {
+                await previous.update({
+                    status: "superseded",
+                    is_valid: false,
+                    effective_until: previousEnd
+                });
+            }
+
+            await plan.update({
+                status: "approved",
+                is_valid: true,
+                effective_until: null
+            });
+
+            return res.json({
+                message: "Plan approved successfully.",
+                plan
+            });
+        } catch (error) {
+            return res.status(500).json({
+                message: "Unable to approve the plan.",
+                error: error.message
+            });
+        }
+    });
+
+    // Reject a generated plan.
+    router.patch("/plans/:planId/reject", async (req, res) => {
+        try {
+            const plan = await models.Plan.findByPk(req.params.planId);
+
+            if (!plan) {
+                return res.status(404).json({ message: "Plan not found." });
+            }
+
+            if (
+                req.auth.role !== "System Administrator" &&
+                Number(plan.school_id) !== Number(req.auth.school_id)
+            ) {
+                return res.status(403).json({ message: "You cannot access this school's plan." });
+            }
+
+            if (plan.status !== "draft") {
+                return res.status(409).json({ message: "Only draft plans can be rejected." });
+            }
+
+            await plan.update({
+                status: "rejected",
+                is_valid: false
+            });
+
+            return res.json({
+                message: "Plan rejected successfully.",
+                plan
+            });
+        } catch (error) {
+            return res.status(500).json({
+                message: "Unable to reject the plan.",
+                error: error.message
+            });
+        }
+    });
+
+    // Return the retained plans for the same school and direction.
+    router.get("/plans/:planId/history", async (req, res) => {
+        try {
+            const plan = await models.Plan.findByPk(req.params.planId);
+
+            if (!plan) {
+                return res.status(404).json({ message: "Plan not found." });
+            }
+
+            if (
+                req.auth.role !== "System Administrator" &&
+                Number(plan.school_id) !== Number(req.auth.school_id)
+            ) {
+                return res.status(403).json({ message: "You cannot access this school's plan." });
+            }
+
+            const allPlans = await models.Plan.findAll({
+                where: {
+                    school_id: plan.school_id,
+                    direction: plan.direction
+                },
+                order: [["created_at", "DESC"]]
+            });
+
+            const history = allPlans
+                .filter(item =>
+                    Number(item.school_id) === Number(plan.school_id) &&
+                    item.direction === plan.direction
+                )
+                .sort((a, b) =>
+                    new Date(b.created_at) - new Date(a.created_at)
+                );
+
+            return res.json({ plans: history });
+        } catch (error) {
+            return res.status(500).json({
+                message: "Unable to retrieve plan history.",
+                error: error.message
+            });
+        }
+    });
     return router;
 }
 
