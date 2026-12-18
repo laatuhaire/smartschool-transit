@@ -1,0 +1,518 @@
+import express from "express";
+import authenticateToken from "../middleware/authenticateToken.js";
+import { authorizeRoles } from "../middleware/authorizeRoles.js";
+import enforceSchoolScope from "../middleware/enforceSchoolScope.js";
+
+const MANAGERS = ["System Administrator", "Transport Administrator"];
+const AVERAGE_SPEED_KMH = 25;
+
+function distanceKm(a, b) {
+    const radians = value => value * Math.PI / 180;
+    const lat1 = radians(a.latitude);
+    const lat2 = radians(b.latitude);
+    const latDiff = radians(b.latitude - a.latitude);
+    const lonDiff = radians(b.longitude - a.longitude);
+
+    const value =
+        Math.sin(latDiff / 2) ** 2 +
+        Math.cos(lat1) * Math.cos(lat2) *
+        Math.sin(lonDiff / 2) ** 2;
+
+    return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+
+function timeToMinutes(value) {
+    const parts = String(value).split(":").map(Number);
+    return (parts[0] * 60) + parts[1];
+}
+
+function minutesToTime(value) {
+    const normalized = ((Math.round(value) % 1440) + 1440) % 1440;
+    const hours = String(Math.floor(normalized / 60)).padStart(2, "0");
+    const minutes = String(normalized % 60).padStart(2, "0");
+    return `${hours}:${minutes}:00`;
+}
+
+function travelMinutes(distance) {
+    return Math.ceil((distance / AVERAGE_SPEED_KMH) * 60);
+}
+
+function orderStops(students, school) {
+    const remaining = [...students];
+    const ordered = [];
+    let current = school;
+
+    while (remaining.length) {
+        let nearestIndex = 0;
+        let nearestDistance = distanceKm(current, remaining[0].pickup);
+
+        for (let index = 1; index < remaining.length; index++) {
+            const distance = distanceKm(current, remaining[index].pickup);
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestIndex = index;
+            }
+        }
+
+        const [next] = remaining.splice(nearestIndex, 1);
+        ordered.push(next);
+        current = next.pickup;
+    }
+
+    return ordered;
+}
+
+function calculateRoute(ordered, school, direction, settings, vehicle) {
+    const points = direction === "AM"
+        ? [school, ...ordered.map(item => item.pickup), school]
+        : [school, ...ordered.map(item => item.pickup)];
+
+    let totalDistance = 0;
+
+    for (let index = 1; index < points.length; index++) {
+        totalDistance += distanceKm(points[index - 1], points[index]);
+    }
+
+    const dwellMinutes = Number(settings.dwell_seconds || 0) / 60;
+    const totalTravelMinutes = travelMinutes(totalDistance);
+    const estimatedMinutes = Math.ceil(
+        totalTravelMinutes + (Math.max(0, ordered.length - 1) * dwellMinutes)
+    );
+
+    let elapsedMinutes = 0;
+    let previous = school;
+    let startTime = timeToMinutes(
+        direction === "AM"
+            ? settings.earliest_pickup_time
+            : settings.dismissal_time
+    );
+
+    const stops = ordered.map((student, index) => {
+        const legMinutes = travelMinutes(distanceKm(previous, student.pickup));
+
+        if (direction === "AM") {
+            elapsedMinutes += legMinutes;
+            const pickupTime = startTime + elapsedMinutes;
+            const remainingPoints = [
+                student.pickup,
+                ...ordered.slice(index + 1).map(item => item.pickup),
+                school
+            ];
+
+            let remainingDistance = 0;
+
+            for (let point = 1; point < remainingPoints.length; point++) {
+                remainingDistance += distanceKm(
+                    remainingPoints[point - 1],
+                    remainingPoints[point]
+                );
+            }
+
+            const rideMinutes = travelMinutes(remainingDistance) +
+                Math.ceil(Math.max(0, ordered.length - index - 1) * dwellMinutes);
+
+            previous = student.pickup;
+
+            const result = {
+                student_id: student.id,
+                sequence_number: index + 1,
+                latitude: student.pickup.latitude,
+                longitude: student.pickup.longitude,
+                planned_time: minutesToTime(pickupTime),
+                planned_ride_minutes: rideMinutes
+            };
+
+            elapsedMinutes += dwellMinutes;
+            return result;
+        }
+
+        elapsedMinutes += legMinutes;
+        const dropTime = startTime + elapsedMinutes;
+        const rideMinutes = travelMinutes(
+            distanceKm(school, student.pickup)
+        ) + Math.ceil(index * dwellMinutes);
+
+        previous = student.pickup;
+
+        const result = {
+            student_id: student.id,
+            sequence_number: index + 1,
+            latitude: student.pickup.latitude,
+            longitude: student.pickup.longitude,
+            planned_time: minutesToTime(dropTime),
+            planned_ride_minutes: rideMinutes
+        };
+
+        elapsedMinutes += dwellMinutes;
+        return result;
+    });
+
+    return {
+        distance_km: Number(totalDistance.toFixed(2)),
+        estimated_minutes: estimatedMinutes,
+        estimated_fuel_l: Number(
+            (totalDistance / Number(vehicle.km_per_litre)).toFixed(2)
+        ),
+        stops
+    };
+}
+
+function createPlanningRouter(models) {
+    const router = express.Router();
+
+    router.use((req, res, next) => {
+        req.models = models;
+        next();
+    });
+
+    router.use(authenticateToken);
+    router.use(authorizeRoles(...MANAGERS));
+    router.use(enforceSchoolScope);
+
+    function resolveSchoolId(req, suppliedId) {
+        if (req.auth.role === "System Administrator") {
+            const id = Number(suppliedId);
+            return Number.isInteger(id) && id > 0 ? id : null;
+        }
+
+        return Number(req.auth.school_id);
+    }
+
+    router.get("/plans", async (req, res) => {
+        try {
+            const schoolId = resolveSchoolId(req, req.query.school_id);
+
+            if (!schoolId) {
+                return res.status(400).json({ message: "A valid school_id is required." });
+            }
+
+            const plans = await models.Plan.findAll({
+                where: { school_id: schoolId },
+                order: [["created_at", "DESC"]]
+            });
+
+            return res.json({ plans });
+        } catch (error) {
+            return res.status(500).json({ message: "Unable to retrieve plans." });
+        }
+    });
+
+    router.post("/plans/generate", async (req, res) => {
+        try {
+            const { direction, effective_from } = req.body;
+            const schoolId = resolveSchoolId(req, req.body.school_id);
+
+            if (!schoolId) {
+                return res.status(400).json({ message: "A valid school_id is required." });
+            }
+
+            if (!["AM", "PM"].includes(direction)) {
+                return res.status(400).json({ message: "direction must be AM or PM." });
+            }
+
+            if (
+                typeof effective_from !== "string" ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(effective_from) ||
+                Number.isNaN(Date.parse(`${effective_from}T00:00:00Z`))
+            ) {
+                return res.status(400).json({
+                    message: "effective_from must be a valid date in YYYY-MM-DD format."
+                });
+            }
+
+            const school = await models.School.findByPk(schoolId);
+            if (!school) {
+                return res.status(404).json({ message: "School not found." });
+            }
+
+            const settings = await models.SchoolSetting.findOne({
+                where: { school_id: schoolId }
+            });
+
+            if (!settings) {
+                return res.status(400).json({
+                    message: "School settings must be configured before generating routes."
+                });
+            }
+
+            const [students, pickupPoints, vehicles, absences] = await Promise.all([
+                models.Student.findAll({
+                    where: { school_id: schoolId, status: "active" }
+                }),
+                models.PickupPoint.findAll({ where: { is_active: true } }),
+                models.Vehicle.findAll({
+                    where: { school_id: schoolId, status: "active" }
+                }),
+                models.Absence.findAll({
+                    where: { absence_date: effective_from }
+                })
+            ]);
+
+            const absentIds = new Set(absences.map(item => Number(item.student_id)));
+            const pickupByStudent = new Map();
+
+            for (const point of pickupPoints) {
+                pickupByStudent.set(Number(point.student_id), point);
+            }
+
+            const eligibleStudents = students
+                .filter(student =>
+                    !absentIds.has(Number(student.id)) &&
+                    pickupByStudent.has(Number(student.id))
+                )
+                .map(student => {
+                    const point = pickupByStudent.get(Number(student.id));
+
+                    return {
+                        id: Number(student.id),
+                        ride_limit_minutes: Number(
+                            student.ride_limit_minutes || settings.ride_limit_minutes
+                        ),
+                        pickup: {
+                            latitude: Number(point.latitude),
+                            longitude: Number(point.longitude)
+                        }
+                    };
+                });
+
+            if (!eligibleStudents.length) {
+                return res.status(400).json({
+                    message: "No active students with active pickup points are available for this date."
+                });
+            }
+
+            const availableVehicles = vehicles.filter(vehicle =>
+                Number(vehicle.passenger_seats) > 0 &&
+                Number(vehicle.km_per_litre) > 0
+            );
+
+            const totalCapacity = availableVehicles.reduce(
+                (total, vehicle) => total + Number(vehicle.passenger_seats),
+                0
+            );
+
+            if (!availableVehicles.length || totalCapacity < eligibleStudents.length) {
+                return res.status(400).json({
+                    message: "There are not enough active vehicle seats for all eligible students.",
+                    eligible_students: eligibleStudents.length,
+                    available_seats: totalCapacity
+                });
+            }
+
+            const plan = await models.Plan.create({
+                school_id: schoolId,
+                direction,
+                status: "draft",
+                effective_from,
+                effective_until: null,
+                is_valid: false,
+                created_at: new Date()
+            });
+
+            let remainingStudents = [...eligibleStudents];
+            const createdRoutes = [];
+
+            for (const vehicle of availableVehicles) {
+                if (!remainingStudents.length) break;
+
+                const capacity = Number(vehicle.passenger_seats);
+                const group = orderStops(remainingStudents, school)
+                    .slice(0, capacity);
+
+                const groupIds = new Set(group.map(student => student.id));
+                remainingStudents = remainingStudents.filter(
+                    student => !groupIds.has(student.id)
+                );
+
+                const ordered = orderStops(group, school);
+                const calculation = calculateRoute(
+                    ordered,
+                    school,
+                    direction,
+                    settings,
+                    vehicle
+                );
+
+                const route = await models.Route.create({
+                    plan_id: plan.id,
+                    vehicle_id: vehicle.id,
+                    seats_used: ordered.length,
+                    distance_km: calculation.distance_km,
+                    estimated_minutes: calculation.estimated_minutes,
+                    estimated_fuel_l: calculation.estimated_fuel_l
+                });
+
+                const rideLimit = Number(settings.ride_limit_minutes);
+                const savedStops = [];
+
+                for (const stop of calculation.stops) {
+                    const student = ordered.find(
+                        item => item.id === stop.student_id
+                    );
+
+                    const savedStop = await models.RouteStop.create({
+                        route_id: route.id,
+                        ...stop
+                    });
+
+                    savedStops.push({
+                        ...savedStop.toJSON(),
+                        exceeds_ride_limit:
+                            stop.planned_ride_minutes >
+                            Math.min(rideLimit, student.ride_limit_minutes)
+                    });
+                }
+
+                createdRoutes.push({
+                    ...route.toJSON(),
+                    stops: savedStops
+                });
+            }
+
+            return res.status(201).json({
+                message: "Proposed route plan generated.",
+                plan: plan.toJSON(),
+                routes: createdRoutes,
+                estimates: {
+                    method: "Haversine straight-line distance",
+                    assumed_average_speed_kmh: AVERAGE_SPEED_KMH,
+                    road_distance_warning:
+                        "Distances and travel times are estimates, not road-route measurements."
+                }
+            });
+        } catch (error) {
+            console.error("Route plan generation failed:", error);
+            return res.status(500).json({
+                message: "Unable to generate the route plan."
+            });
+        }
+    });
+
+    router.get("/plans/:planId", async (req, res) => {
+        try {
+            const planId = Number(req.params.planId);
+
+            if (!Number.isInteger(planId) || planId <= 0) {
+                return res.status(400).json({ message: "Invalid plan ID." });
+            }
+
+            const plan = await models.Plan.findByPk(planId);
+
+            if (!plan) {
+                return res.status(404).json({ message: "Plan not found." });
+            }
+
+            if (
+                req.auth.role !== "System Administrator" &&
+                Number(plan.school_id) !== Number(req.auth.school_id)
+            ) {
+                return res.status(403).json({ message: "Access denied." });
+            }
+
+            const routes = await models.Route.findAll({
+                where: { plan_id: planId }
+            });
+
+            const result = [];
+
+            for (const route of routes) {
+                const stops = await models.RouteStop.findAll({
+                    where: { route_id: route.id },
+                    order: [["sequence_number", "ASC"]]
+                });
+
+                result.push({
+                    ...route.toJSON(),
+                    stops: stops.map(stop => stop.toJSON())
+                });
+            }
+
+            return res.json({ plan: plan.toJSON(), routes: result });
+        } catch (error) {
+            return res.status(500).json({ message: "Unable to retrieve the plan." });
+        }
+    });
+
+    router.patch("/routes/:routeId/stops/order", async (req, res) => {
+        try {
+            const routeId = Number(req.params.routeId);
+            const { student_ids } = req.body;
+
+            if (!Number.isInteger(routeId) || routeId <= 0) {
+                return res.status(400).json({ message: "Invalid route ID." });
+            }
+
+            if (
+                !Array.isArray(student_ids) ||
+                !student_ids.length ||
+                student_ids.some(id => !Number.isInteger(Number(id))) ||
+                new Set(student_ids.map(Number)).size !== student_ids.length
+            ) {
+                return res.status(400).json({
+                    message: "student_ids must be a non-empty array of unique student IDs."
+                });
+            }
+
+            const route = await models.Route.findByPk(routeId);
+
+            if (!route) {
+                return res.status(404).json({ message: "Route not found." });
+            }
+
+            const plan = await models.Plan.findByPk(route.plan_id);
+
+            if (!plan) {
+                return res.status(404).json({ message: "Plan not found." });
+            }
+
+            if (
+                req.auth.role !== "System Administrator" &&
+                Number(plan.school_id) !== Number(req.auth.school_id)
+            ) {
+                return res.status(403).json({ message: "Access denied." });
+            }
+
+            const stops = await models.RouteStop.findAll({
+                where: { route_id: routeId }
+            });
+
+            const existingIds = stops.map(stop => Number(stop.student_id));
+            const requestedIds = student_ids.map(Number);
+
+            if (
+                existingIds.length !== requestedIds.length ||
+                !existingIds.every(id => requestedIds.includes(id))
+            ) {
+                return res.status(400).json({
+                    message: "The new order must contain every existing route student exactly once."
+                });
+            }
+
+            for (let index = 0; index < requestedIds.length; index++) {
+                const stop = stops.find(
+                    item => Number(item.student_id) === requestedIds[index]
+                );
+
+                await stop.update({ sequence_number: index + 1 });
+            }
+
+            const updatedStops = await models.RouteStop.findAll({
+                where: { route_id: routeId },
+                order: [["sequence_number", "ASC"]]
+            });
+
+            return res.json({
+                message: "Route stop order updated.",
+                route_id: routeId,
+                stops: updatedStops.map(stop => stop.toJSON())
+            });
+        } catch (error) {
+            return res.status(500).json({ message: "Unable to update route stop order." });
+        }
+    });
+
+    return router;
+}
+
+export default createPlanningRouter;
