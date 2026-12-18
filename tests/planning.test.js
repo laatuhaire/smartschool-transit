@@ -389,3 +389,208 @@ test("route stop reordering updates the sequence", async () => {
     assert.equal(body.stops[1].student_id, 1);
     assert.equal(body.stops[1].sequence_number, 2);
 });
+
+// Sprint 4: plan review, approval and version history.
+
+test("a complete draft plan can be approved", async () => {
+    const plan = record({
+        id: 1,
+        school_id: 10,
+        direction: "AM",
+        status: "draft",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: false,
+        created_at: new Date("2026-12-18T08:00:00Z")
+    });
+
+    const models = createMockModels({
+        plans: [plan],
+        routes: [{ id: 1, plan_id: 1 }],
+        stops: [{ id: 1, route_id: 1, sequence_number: 1 }]
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/plans/1/approve",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(plan.status, "approved");
+    assert.equal(plan.is_valid, true);
+});
+
+test("approving a new plan supersedes the previous approved plan", async () => {
+    const previousPlan = record({
+        id: 1,
+        school_id: 10,
+        direction: "AM",
+        status: "approved",
+        effective_from: "2026-12-01",
+        effective_until: null,
+        is_valid: true,
+        created_at: new Date("2026-11-28T08:00:00Z")
+    });
+
+    const newPlan = record({
+        id: 2,
+        school_id: 10,
+        direction: "AM",
+        status: "draft",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: false,
+        created_at: new Date("2026-12-18T08:00:00Z")
+    });
+
+    const models = createMockModels({
+        plans: [previousPlan, newPlan],
+        routes: [{ id: 1, plan_id: 2 }],
+        stops: [{ id: 1, route_id: 1, sequence_number: 1 }]
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/plans/2/approve",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(previousPlan.status, "superseded");
+    assert.equal(previousPlan.is_valid, false);
+    assert.equal(previousPlan.effective_until, "2026-12-20");
+    assert.equal(newPlan.status, "approved");
+    assert.equal(newPlan.is_valid, true);
+});
+
+test("a draft plan without routes cannot be approved", async () => {
+    const plan = record({
+        id: 1,
+        school_id: 10,
+        direction: "AM",
+        status: "draft",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: false,
+        created_at: new Date()
+    });
+
+    const models = createMockModels({ plans: [plan] });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/plans/1/approve",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 409);
+    assert.equal(plan.status, "draft");
+});
+
+test("a draft plan can be rejected", async () => {
+    const plan = record({
+        id: 1,
+        school_id: 10,
+        direction: "AM",
+        status: "draft",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: false,
+        created_at: new Date()
+    });
+
+    const models = createMockModels({ plans: [plan] });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/plans/1/reject",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(plan.status, "rejected");
+    assert.equal(plan.is_valid, false);
+});
+
+test("plan history returns retained plans for the same school and direction", async () => {
+    const olderPlan = record({
+        id: 1,
+        school_id: 10,
+        direction: "AM",
+        status: "superseded",
+        effective_from: "2026-12-01",
+        effective_until: "2026-12-20",
+        is_valid: false,
+        created_at: new Date("2026-11-28T08:00:00Z")
+    });
+
+    const currentPlan = record({
+        id: 2,
+        school_id: 10,
+        direction: "AM",
+        status: "approved",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: true,
+        created_at: new Date("2026-12-18T08:00:00Z")
+    });
+
+    const otherDirection = record({
+        id: 3,
+        school_id: 10,
+        direction: "PM",
+        status: "approved",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: true,
+        created_at: new Date("2026-12-18T09:00:00Z")
+    });
+
+    const models = createMockModels({
+        plans: [olderPlan, currentPlan, otherDirection]
+    });
+
+    const response = await makeRequest(
+        models,
+        "GET",
+        "/api/v1/plans/2/history",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 200);
+
+    const body = await response.json();
+    assert.equal(body.plans.length, 2);
+    assert.ok(body.plans.every(item => item.direction === "AM"));
+});
+
+test("an approved plan cannot be rejected again", async () => {
+    const plan = record({
+        id: 1,
+        school_id: 10,
+        direction: "AM",
+        status: "approved",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: true,
+        created_at: new Date()
+    });
+
+    const models = createMockModels({ plans: [plan] });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/plans/1/reject",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 409);
+    assert.equal(plan.status, "approved");
+    assert.equal(plan.is_valid, true);
+});
