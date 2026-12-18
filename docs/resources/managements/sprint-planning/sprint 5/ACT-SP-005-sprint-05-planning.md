@@ -2,8 +2,8 @@
 
 **Document Code:** ACT-SP-005  
 **Project:** SmartSchool Transit API  
-**Sprint:** Sprint 5 – Backend Foundation  
-**Planning Date:** 2026-12-13  
+**Sprint:** Sprint 5 – Route Planning Engine and Trip Lifecycle  
+**Planning Date:** 2026-12-14  
 **Sprint Start Date:** 2026-12-14  
 **Sprint End Date:** 2026-12-18  
 **Sprint Duration:** 5 working days (1 week, Monday to Friday)  
@@ -19,7 +19,7 @@
 
 **Sprint Goal:**
 
-Deliver a containerized backend foundation: a Node.js and Express API connected to PostgreSQL running in Docker, with the schema of the database diagram created through migrations, seed data, an initial versioned API, and automated tests that run in GitHub Actions on every pull request.
+Deliver the core of the system: the route planning engine (pre-check, grouping, vehicle assignment, stop sequencing, and validation) and the trip lifecycle with the safety check, the stop recording, the exceptions, and the main reports, all tested.
 
 The sprint goal must be:
 - Clear and understandable to all team members.
@@ -29,7 +29,7 @@ The sprint goal must be:
 
 **Expected Outcome:**
 
-A backend that starts with one command (docker compose up --build), creates all the tables of the database diagram, answers a health request, and passes its automated tests in CI. Every issue is developed in its own branch and merged through a pull request.
+A backend that generates a valid plan for the demonstration school (60 students and 3 minibuses), lets an administrator approve it, creates the trips, and records a trip from Ready to Completed with its exceptions.
 
 ## 2. Selected Product Backlog Items
 
@@ -38,22 +38,20 @@ for this sprint.
 
 | ID | User Story / Backlog Item | GitHub Issue | Priority | SP |
 |---|---|---|---|---|
-| SST-S5-01 | Select and document the backend technology | #13 | High | 90 |
-| SST-S5-02 | Set up the backend project structure | #14 | High | 180 |
-| SST-S5-03 | Configure the environment variables | #15 | High | 90 |
-| SST-S5-04 | Containerize the backend and PostgreSQL with Docker Compose | #16 | High | 180 |
-| SST-S5-05 | Configure the PostgreSQL connection with Sequelize | #17 | High | 90 |
-| SST-S5-06 | Implement the database schema with migrations | #18 | High | 180 |
-| SST-S5-07 | Implement the relationships and constraints | #19 | High | 180 |
-| SST-S5-08 | Seed the initial data | #20 | Medium | 90 |
-| SST-S5-09 | Establish the initial API structure | #21 | High | 180 |
-| SST-S5-10 | Test the backend and database connectivity and set up CI | #22 | High | 180 |
-|  | **Total** |  |  | **1440** |
+| SST-S5-01-01 | Implement the pre-check of students who cannot meet the ride limit | To be created | High | 90 |
+| SST-S5-01-02 | Implement the grouping step | To be created | High | 150 |
+| SST-S5-01-03 | Implement the vehicle assignment step | To be created | High | 150 |
+| SST-S5-01-04 | Implement the stop sequencing and the ride-time validation | To be created | High | 210 |
+| SST-S5-01-05 | Implement plan generation, review, approval, and trip creation | To be created | High | 180 |
+| SST-S5-01-06 | Implement the trip lifecycle API | To be created | High | 300 |
+| SST-S5-01-07 | Implement the exceptions and the reports API | To be created | Medium | 150 |
+| SST-S5-01-08 | Add tests for the planning engine and the trip lifecycle | To be created | High | 180 |
+|  | **Total** |  |  | **1410** |
 
 **Story Points Summary:**
 
-- Total Story Points: 1440 (effort points, 1 point = 1 minute of estimated work, equal to 24 hours)
-- Number of Selected Issues: 10
+- Total Story Points: 1410 (effort points, 1 point = 1 minute of estimated work, equal to 23.5 hours)
+- Number of Selected Issues: 8 sub-issues of the parent issue SST-S5-01 Route Planning Engine and Trip Lifecycle
 - Sprint Capacity: 1500 Story Points (one developer, five working days of about five hours)
 
 **Important Considerations:**
@@ -63,8 +61,7 @@ for this sprint.
 - Priorities must be agreed upon with the Product Owner. In this individual project the priority follows the Capstone roadmap and the instructor's guidance.
 - Story Points must represent relative effort and complexity.
 - The team must consider its actual capacity before committing.
-- The parent issue "[SST-S5] Backend Foundation" (#12) groups the ten sub-issues; the issue numbers assume that the parent is created first.
-- Product Backlog items not selected for this sprint: authentication and role-based access, the core API (students, guardians, vehicles, drivers, pickup points), the route planning engine, the trip lifecycle, and the web client.
+- Product Backlog items not selected for this sprint: the web dashboard, the iOS driver app, GraphQL, Socket.IO, MongoDB, and the deployment.
 
 ## 3. Task Breakdown and Assignments
 
@@ -73,28 +70,23 @@ or organizational tasks.
 
 | ID | Task Description | Related Issue | Assignee | Estimate |
 |---|---|---|---|---|
-| TASK-001 | Write ADR-001 (backend stack) | SST-S5-01 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-002 | Write ADR-002 (database) | SST-S5-01 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-003 | Create folders and package.json | SST-S5-02 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-004 | Install dependencies and commit the lock file | SST-S5-02 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-005 | Write .env.example | SST-S5-03 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-006 | Write and test the configuration module | SST-S5-03 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-007 | Write the Dockerfile | SST-S5-04 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-008 | Write docker-compose.yml and test the startup | SST-S5-04 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-009 | Create the Sequelize instance | SST-S5-05 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-010 | Configure Sequelize CLI | SST-S5-05 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-011 | Create the migrations | SST-S5-06 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-012 | Run and roll back the migrations in the container | SST-S5-06 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-013 | Create the models | SST-S5-07 | Atuhaire Lucky Abigail | 1 h |
-| TASK-014 | Define the associations | SST-S5-07 | Atuhaire Lucky Abigail | 1 h |
-| TASK-015 | Add the constraints migration | SST-S5-07 | Atuhaire Lucky Abigail | 1 h |
-| TASK-016 | Write the seeder | SST-S5-08 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-017 | Run it in the container and check the data | SST-S5-08 | Atuhaire Lucky Abigail | 0.75 h |
-| TASK-018 | Write app.js and the middleware | SST-S5-09 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-019 | Write the health route, controller and service | SST-S5-09 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-020 | Write the tests | SST-S5-10 | Atuhaire Lucky Abigail | 1.5 h |
-| TASK-021 | Write the CI workflow and add the repository secrets | SST-S5-10 | Atuhaire Lucky Abigail | 1.5 h |
-|  | **Total Estimated Effort** |  |  | **24 h** |
+| TASK-001 | Write the pre-check module | SST-S5-01-01 | Atuhaire Lucky Abigail | 0.75 h |
+| TASK-002 | Write its unit tests | SST-S5-01-01 | Atuhaire Lucky Abigail | 0.75 h |
+| TASK-003 | Write the grouping module | SST-S5-01-02 | Atuhaire Lucky Abigail | 1.25 h |
+| TASK-004 | Write its unit tests | SST-S5-01-02 | Atuhaire Lucky Abigail | 1.25 h |
+| TASK-005 | Write the vehicle assignment module | SST-S5-01-03 | Atuhaire Lucky Abigail | 1.25 h |
+| TASK-006 | Write its unit tests | SST-S5-01-03 | Atuhaire Lucky Abigail | 1.25 h |
+| TASK-007 | Write the sequencing and ride-time module | SST-S5-01-04 | Atuhaire Lucky Abigail | 1.75 h |
+| TASK-008 | Write its unit tests | SST-S5-01-04 | Atuhaire Lucky Abigail | 1.75 h |
+| TASK-009 | Write the plan service and routes | SST-S5-01-05 | Atuhaire Lucky Abigail | 1.5 h |
+| TASK-010 | Write the approval, versioning, and trip creation with a transaction | SST-S5-01-05 | Atuhaire Lucky Abigail | 1.5 h |
+| TASK-011 | Write the trip service with the transition rules | SST-S5-01-06 | Atuhaire Lucky Abigail | 2.5 h |
+| TASK-012 | Write the safety check, stop recording, arrival, completion, and cancellation routes | SST-S5-01-06 | Atuhaire Lucky Abigail | 2.5 h |
+| TASK-013 | Write the exception recording and the incident handling | SST-S5-01-07 | Atuhaire Lucky Abigail | 1.25 h |
+| TASK-014 | Write the ride-time and exceptions reports | SST-S5-01-07 | Atuhaire Lucky Abigail | 1.25 h |
+| TASK-015 | Write the tests of the business rules | SST-S5-01-08 | Atuhaire Lucky Abigail | 1.5 h |
+| TASK-016 | Measure the coverage and add the tests to the CI workflow | SST-S5-01-08 | Atuhaire Lucky Abigail | 1.5 h |
+|  | **Total Estimated Effort** |  |  | **23.5 h** |
 
 **Task Breakdown Guidelines:**
 
@@ -105,7 +97,7 @@ or organizational tasks.
 - Avoid creating tasks that are too broad or difficult to track.
 - Identify dependencies between tasks when applicable.
 
-**Task Dependencies:** Issues are developed in order: SST-S5-01 to SST-S5-03 prepare the technology, the structure, and the configuration; SST-S5-04 (Docker) and SST-S5-05 (database connection) follow; SST-S5-06 (schema) depends on SST-S5-05; SST-S5-07 and SST-S5-08 depend on SST-S5-06; SST-S5-09 (API) depends on SST-S5-05; SST-S5-10 (tests and CI) depends on all the previous issues.
+**Task Dependencies:** Issues 01 to 04 are the steps of the planning engine and are done in order. Issue 05 depends on issue 04. Issue 06 depends on issue 05 because trips are created by an approved plan. Issue 07 depends on issue 06. Issue 08 depends on all the previous issues.
 
 **Note:** Story Points and estimated hours represent different
 concepts. Story Points measure relative effort, complexity,
@@ -116,212 +108,155 @@ and uncertainty, while hours estimate working time.
 Define the conditions that must be satisfied for each selected
 user story or backlog item to be considered complete.
 
-### SST-S5-01 – Select and document the backend technology
+### SST-S5-01-01 – Implement the pre-check of students who cannot meet the ride limit
 
 **Description:**
 
-Decide the technology stack of the backend and record it, together with the technologies that are deliberately postponed, so that every technical choice is justified in writing as the course guidelines require.
+Before planning, list every student whose direct travel time to school already exceeds the limit.
 
 **Acceptance Criteria:**
 
-- [ ] The ADR template of the guidelines (Appendix C) is used for both records.
-- [ ] ADR-001 states the decision: Node.js, Express.js, REST API under /api/v1, JWT, Docker.
-- [ ] ADR-002 states the decision: PostgreSQL with Sequelize migrations, running in a container.
-- [ ] The postponed technologies (GraphQL, Socket.IO, MongoDB, OSRM) are listed with the reason and the condition for adding them later.
-- [ ] Both records are linked from the README.
+- [ ] The pre-check lists the students whose direct travel time exceeds the limit (AC-08).
+- [ ] The plan never relaxes the limit on its own (BR-20).
+- [ ] An administrator can record a documented exception for a named student, with a reason.
+- [ ] The step is a pure module that is tested without a database (NFR-34).
 
 **Technical Considerations:**
 
-- Course guidelines sections 6.3 and 7.2 (justify decisions, avoid unnecessary complexity).
-- Time available: the decision must be realistic for the remaining weeks.
-- The project definition must be updated if the instructor confirms the reduced scope.
-- Branch: feat/SST-S5-01-backend-technology-adr.
+- FR-17. Travel time is a straight-line estimate with a documented speed.
+- Branch: feat/SST-S5-01-01-precheck-ride-limit.
 
-### SST-S5-02 – Set up the backend project structure
+### SST-S5-01-02 – Implement the grouping step
 
 **Description:**
 
-Create the backend folder with the layered structure (routes, controllers, services, models, middleware, config, migrations, seeders, tests) and the package configuration.
+Group the active students who live near one another.
 
 **Acceptance Criteria:**
 
-- [ ] The folder backend/ contains src/ with routes, controllers, services, models, middleware, config, migrations, seeders and tests/.
-- [ ] package.json defines the scripts start, dev, migrate, seed and test.
-- [ ] npm install finishes without errors and package-lock.json is committed.
-- [ ] npm run dev starts the server on the configured port and answers a request.
-- [ ] The root .gitignore excludes node_modules and .env.
+- [ ] Every active, non-absent student is in exactly one group (AC-06).
+- [ ] No group is larger than the largest vehicle.
+- [ ] The farthest ungrouped pickup point from the school is the seed of each group.
+- [ ] The same input always gives the same groups.
 
 **Technical Considerations:**
 
-- Layered architecture: routes -> controllers -> services -> models (guidelines section 4.4).
-- Use the minimal server of stages/S5-02-minimal-server.js for this issue; it is replaced in issue S5-09.
-- Branch: feat/SST-S5-02-backend-project-structure.
+- FR-18 and BR-06. Absent students are excluded.
+- Branch: feat/SST-S5-01-02-grouping-step.
 
-### SST-S5-03 – Configure the environment variables
+### SST-S5-01-03 – Implement the vehicle assignment step
 
 **Description:**
 
-Move every configuration value (port, database, secrets) to environment variables, with a documented .env.example and a configuration module that validates them.
+Assign each group to an available vehicle without exceeding its seats.
 
 **Acceptance Criteria:**
 
-- [ ] A .env.example lists every variable with a safe placeholder value.
-- [ ] The real .env file is ignored by Git and no secret is committed.
-- [ ] src/config/index.js reads and validates the variables.
-- [ ] Starting the app with a missing required variable fails with a message that names the variable.
-- [ ] The README explains how to create .env from .env.example.
+- [ ] No route has more students than the seats of its vehicle (AC-01).
+- [ ] Largest groups are assigned first, each to the smallest vehicle with enough seats.
+- [ ] A group that fits no vehicle is split.
+- [ ] When there are more students than seats, the shortfall is listed with the reason "insufficient seats" and the plan is not marked valid (AC-02).
 
 **Technical Considerations:**
 
-- Never commit credentials (course rule).
-- Different values per environment: development, test, production.
-- Branch: feat/SST-S5-03-environment-variables.
+- FR-19, BR-01, and BR-14.
+- Branch: feat/SST-S5-01-03-vehicle-assignment-step.
 
-### SST-S5-04 – Containerize the backend and PostgreSQL with Docker Compose
+### SST-S5-01-04 – Implement the stop sequencing and the ride-time validation
 
 **Description:**
 
-Run the database and the backend in containers so that nothing runs locally and the system behaves the same on Windows and on a Linux server, as requested by the instructor.
+Order the stops of each route and calculate the ride time of every student.
 
 **Acceptance Criteria:**
 
-- [ ] docker-compose.yml defines the services db (PostgreSQL 17) and backend.
-- [ ] The database data is stored in a named volume and survives container recreation.
-- [ ] The backend starts only after the database health check passes.
-- [ ] The backend image runs as the non-root node user.
-- [ ] A .dockerignore file excludes node_modules, .git and .env.
-- [ ] The README explains how to start, stop and reset the containers.
+- [ ] The morning route starts at the farthest stop and moves toward the school (AC-07).
+- [ ] The planned ride time includes the planning buffer (AC-09).
+- [ ] The positioning leg is not counted in any ride time (AC-10).
+- [ ] A route that arrives outside the arrival window is flagged as a violation (AC-11).
+- [ ] Students outside the limit are listed with the reason (AC-03).
+- [ ] The same input gives the same plan (AC-05).
 
 **Technical Considerations:**
 
-- Services reach each other by service name (the backend connects to host db).
-- In this issue comment out the command line of the backend service; it is enabled in issue S5-06.
-- Docker Desktop with WSL 2 is required on Windows.
-- Branch: feat/SST-S5-04-docker-environment.
+- FR-20, FR-21, FR-22, BR-02, BR-03, and BR-17.
+- Branch: feat/SST-S5-01-04-stop-sequencing.
 
-### SST-S5-05 – Configure the PostgreSQL connection with Sequelize
+### SST-S5-01-05 – Implement plan generation, review, approval, and trip creation
 
 **Description:**
 
-Connect the backend to PostgreSQL through Sequelize and prepare the Sequelize CLI so that migrations and seeders can run.
+Expose the planning engine through the API and let the administrator review and approve plans.
 
 **Acceptance Criteria:**
 
-- [ ] src/database.js creates the Sequelize instance from the environment variables.
-- [ ] .sequelizerc and src/config/database.js allow npx sequelize-cli to run.
-- [ ] A function checks the connection and logs a failure without printing the password.
-- [ ] The server logs whether the database connection succeeded at startup.
+- [ ] An administrator generates a draft plan with its routes.
+- [ ] Moving a student to a full vehicle is rejected and the violation is shown (AC-12).
+- [ ] An approved plan is read-only and a change creates a new version (AC-13).
+- [ ] Approving a plan creates a Planned trip for each route on each school day of the period (AC-14).
+- [ ] Saving a plan is atomic: a failure stores no partial plan (NFR-17).
 
 **Technical Considerations:**
 
-- Use sequelize and pg. Use bound parameters or the ORM only, never string concatenation.
-- Connection settings come from the environment (issue S5-03).
-- Branch: feat/SST-S5-05-postgresql-connection.
+- FR-25, FR-26, BR-15, and NFR-17. Use a database transaction.
+- Branch: feat/SST-S5-01-05-plan-generation-approval.
 
-### SST-S5-06 – Implement the database schema with migrations
+### SST-S5-01-06 – Implement the trip lifecycle API
 
 **Description:**
 
-Create every table of the Database Diagram with Sequelize migrations, in an order that respects the foreign keys.
+Implement the states and transitions of a trip with the safety check and the stop recording.
 
 **Acceptance Criteria:**
 
-- [ ] There is one migration per table, 25 in total, in dependency order.
-- [ ] Column names and simple types (int, varchar, text, date, time, datetime, double, boolean) match the Database Diagram.
-- [ ] Primary keys, foreign keys and unique columns are defined.
-- [ ] npm run migrate works on an empty database inside the container.
-- [ ] npm run migrate:undo removes all tables without errors.
-- [ ] Enable the migration command in docker-compose.yml.
+- [ ] Only the permitted transitions work; Completed and Cancelled are end states (AC-30).
+- [ ] A trip becomes Ready only with the driver declaration, the administrator confirmation, a valid licence, an active vehicle, and an inspection (AC-31).
+- [ ] Only the assigned driver starts a Ready trip (AC-32).
+- [ ] Each stop status is saved with the device time and the server receive time (AC-35).
+- [ ] Recording arrival marks every boarded student as arrived (AC-36).
+- [ ] A driver cannot complete a trip with an unaccounted student; an administrator can, with a reason (AC-37, AC-38).
+- [ ] A Planned or Ready trip can be cancelled with a reason; a trip In Progress cannot (AC-39).
 
 **Technical Considerations:**
 
-- The two collections planned for MongoDB (location points and audit entries) are tables in PostgreSQL in this version (ADR-002).
-- Foreign keys use ON DELETE RESTRICT so that history is preserved.
-- Branch: feat/SST-S5-06-database-schema.
+- FR-28 to FR-36, BR-07, BR-08, and BR-09. The safety-critical commands are only in the REST API (BR-22).
+- Branch: feat/SST-S5-01-06-trip-lifecycle-api.
 
-### SST-S5-07 – Implement the relationships and constraints
+### SST-S5-01-07 – Implement the exceptions and the reports API
 
 **Description:**
 
-Define the Sequelize models with their associations and add the database constraints that enforce the business rules.
+Record the exceptional situations and provide the main reports.
 
 **Acceptance Criteria:**
 
-- [ ] One Sequelize model exists for each table and models/index.js loads them.
-- [ ] Associations match the relationships of the diagram (one to many, many to many between students and guardians).
-- [ ] A CHECK constraint rejects a vehicle with zero seats and coordinates outside the valid range.
-- [ ] State columns accept only the values of the lifecycle (trip, plan, stop status).
-- [ ] A unique partial index allows only one active pickup point per student.
-- [ ] A test inserts invalid data and the database rejects it.
+- [ ] A no-show is accepted only after the maximum waiting time (AC-43).
+- [ ] A failed handover is recorded and the child stays on board (AC-42).
+- [ ] An incident keeps the trip In Progress until the outcome is recorded (AC-46).
+- [ ] The ride-time report lists the students over the limit with their average and longest ride (AC-40, AC-60).
+- [ ] The exceptions report lists no-shows, failed handovers, and incidents (AC-62).
 
 **Technical Considerations:**
 
-- Business rules BR-01, BR-12 and BR-24 of the project definition.
-- Constraints are added with a separate migration so that they are visible in the history.
-- Branch: feat/SST-S5-07-relationships-constraints.
+- FR-37 to FR-42, FR-55, FR-56, and FR-58.
+- Branch: feat/SST-S5-01-07-exceptions-reports-api.
 
-### SST-S5-08 – Seed the initial data
-
-**Description:**
-
-Create a seeder with fictional demonstration data: the two roles, a demo school with default settings, three vehicles and one administrator.
-
-**Acceptance Criteria:**
-
-- [ ] The roles Administrator and Driver exist after seeding.
-- [ ] The demo school has default settings (ride limit 30 minutes and the other rules).
-- [ ] Three demo vehicles exist.
-- [ ] One demo administrator exists with a hashed password read from SEED_ADMIN_PASSWORD.
-- [ ] All data is fictional and no real credential is committed.
-- [ ] npm run seed works inside the container.
-
-**Technical Considerations:**
-
-- bcryptjs for the password hash.
-- The seeder does not set ids, so that the database sequences stay correct.
-- Branch: feat/SST-S5-08-seed-initial-data.
-
-### SST-S5-09 – Establish the initial API structure
+### SST-S5-01-08 – Add tests for the planning engine and the trip lifecycle
 
 **Description:**
 
-Build the versioned API skeleton with security middleware, centralized error handling and a health endpoint.
+Test every business rule of the planning engine and of the trip lifecycle.
 
 **Acceptance Criteria:**
 
-- [ ] The API is mounted under /api/v1.
-- [ ] helmet, cors with explicit origins, a request size limit and a rate limit are configured.
-- [ ] GET /api/v1/health returns the API and database status.
-- [ ] An unknown route returns 404 with a JSON error.
-- [ ] An unexpected error returns 500 with a generic message and no internal detail.
-- [ ] The structure follows routes, controllers and services.
-
-**Technical Considerations:**
-
-- Error format: { error: { message, details } }.
-- Replace the minimal server of issue S5-02 with app.js and server.js.
-- Branch: feat/SST-S5-09-initial-api-structure.
-
-### SST-S5-10 – Test the backend and database connectivity and set up CI
-
-**Description:**
-
-Add automated tests for the API and the database, and a GitHub Actions workflow that runs them on every pull request.
-
-**Acceptance Criteria:**
-
-- [ ] Tests check the health endpoint, the 404 JSON error, the existence of all 25 tables and the rejection of invalid data.
-- [ ] npm test passes inside the container.
-- [ ] The workflow .github/workflows/ci.yml starts a PostgreSQL service, runs the migrations and the tests.
-- [ ] The secrets TEST_DB_PASSWORD and TEST_JWT_SECRET are created in the repository settings and are not written in the workflow.
-- [ ] A pull request shows the CI result.
-- [ ] Branch protection requires the check before merging main (optional if the repository settings allow it).
+- [ ] Each business rule has at least one passing and one rejecting test (NFR-35).
+- [ ] The line coverage of the planning engine and of the trip lifecycle service is at least 80 percent.
+- [ ] The tests run in the CI workflow on every pull request.
 
 **Technical Considerations:**
 
 - node:test and supertest.
-- GitHub Actions with a PostgreSQL 17 service container (guidelines section 13.2).
-- Branch: feat/SST-S5-10-connectivity-tests-ci.
+- Branch: feat/SST-S5-01-08-planning-lifecycle-tests.
 
 ## 5. Definition of Done (DoD)
 
@@ -345,7 +280,7 @@ requirements that every completed backlog item must satisfy.
 **Additional Project-Specific Requirements:**
 
 - [ ] The issue has its own branch named after the issue and was merged through a pull request.
-- [ ] The pull request shows the CI checks (from SST-S5-10 onward).
+- [ ] The pull request shows the CI checks.
 - [ ] The feature works in the Docker Compose environment.
 
 ## 6. Sprint Schedule and Work Plan
@@ -355,17 +290,17 @@ the sprint.
 
 | Date / Period | Planned Activities | Responsible |
 |---|---|---|
-| 2026-12-14 | Sprint planning; technology decision, project structure, and environment variables (SST-S5-01, SST-S5-02, SST-S5-03) | Atuhaire Lucky Abigail |
-| 2026-12-15 | Docker Compose with PostgreSQL; database connection (SST-S5-04, SST-S5-05) | Atuhaire Lucky Abigail |
-| 2026-12-16 | Database schema with migrations (SST-S5-06) | Atuhaire Lucky Abigail |
-| 2026-12-17 | Relationships, constraints, and seed data (SST-S5-07, SST-S5-08) | Atuhaire Lucky Abigail |
-| 2026-12-18 | Initial API structure; tests and CI (SST-S5-09, SST-S5-10); sprint review and retrospective | Atuhaire Lucky Abigail |
+| 2026-12-14 | Sprint planning; pre-check and grouping (SST-S5-01-01, 02) | Atuhaire Lucky Abigail |
+| 2026-12-15 | Vehicle assignment and stop sequencing (SST-S5-01-03, 04) | Atuhaire Lucky Abigail |
+| 2026-12-16 | Plan generation, review, and approval (SST-S5-01-05) | Atuhaire Lucky Abigail |
+| 2026-12-17 | Trip lifecycle API (SST-S5-01-06) | Atuhaire Lucky Abigail |
+| 2026-12-18 | Exceptions and reports; tests (SST-S5-01-07, 08); sprint review and retrospective | Atuhaire Lucky Abigail |
 
 **Sprint Events:**
 
 | Event | Planned Date | Participants |
 |---|---|---|
-| Sprint Planning | 2026-12-13 | Atuhaire Lucky Abigail |
+| Sprint Planning | 2026-12-14 | Atuhaire Lucky Abigail |
 | Daily Scrum | Daily self check-in on the GitHub Project board (individual project) | Atuhaire Lucky Abigail |
 | Sprint Review | 2026-12-18 | Atuhaire Lucky Abigail and the instructor (reviewer) |
 | Sprint Retrospective | 2026-12-18 | Atuhaire Lucky Abigail |
@@ -381,10 +316,10 @@ to achieve the Sprint Goal.
 
 | ID | Risk Description | Impact | Probability | Mitigation Strategy |
 |---|---|---|---|---|
-| RISK-001 | The project is behind the planned schedule and the code phase has just started | High | High | Use a small scope (Node.js, Express, PostgreSQL), work in small issues, and prepare the code in advance |
-| RISK-002 | Docker Desktop does not run correctly on Windows | High | Medium | Install Docker Desktop with WSL 2 first and test it with the first container before starting the other issues |
-| RISK-003 | Errors in the migrations because of the large number of tables (25) | Medium | Medium | Create the migrations in dependency order and roll them back and forward to check them |
-| RISK-004 | The CI workflow fails because the repository secrets are missing | Medium | Medium | Create TEST_DB_PASSWORD and TEST_JWT_SECRET in the repository settings before the first pull request |
+| RISK-001 | The planning algorithms take more time than planned | High | High | Use the simple algorithms of the project definition and keep the engine a pure, tested module |
+| RISK-002 | The trip lifecycle rules are not enforced in every transition | High | Medium | Keep all the transitions in one service and test every forbidden transition |
+| RISK-003 | The sprint depends on the master data API of Sprint 4 | High | Medium | Use the seed data of the demonstration school if the API is not complete |
+| RISK-004 | Straight-line travel times are not realistic | Medium | Medium | Label every time as an estimate and keep a documented speed and planning buffer |
 
 **Risk Assessment Guidelines:**
 
@@ -402,16 +337,15 @@ limit the execution of the sprint.
 
 **Dependencies:**
 
-- Docker Desktop and Node.js installed on the development laptop.
-- The database diagram, which defines the tables.
-- The project definition and the architecture decisions.
-- GitHub Actions and repository secrets.
+- The master data API of Sprint 4 (students, pickup points, vehicles, drivers, and school settings).
+- The planning rules, the lifecycle, and the acceptance criteria of the project definition.
+- The state diagrams and the sequence diagrams of the design package.
 
 **Constraints:**
 
 - Available development time: one working week (Monday to Friday).
 - Team availability: one person.
-- Technical scope: MongoDB, GraphQL, and Socket.IO are postponed to keep the scope realistic (decision recorded in ADR-001).
+- Travel times are straight-line estimates (OSRM is postponed, ADR-001).
 - Academic requirements: one branch per issue, pull requests, tests, and CI.
 
 ## 9. Team Agreements and Working Rules
@@ -459,17 +393,17 @@ Provide a consolidated summary of the sprint commitment.
 |---|---|
 | Sprint Number | 5 |
 | Sprint Duration | 5 working days (1 week, Monday to Friday) |
-| Selected Backlog Items | 10 |
-| Selected GitHub Issues | 10 (sub-issues #13 to #22 of the parent #12) |
-| Total Story Points | 1440 |
-| Estimated Working Hours | 24 |
+| Selected Backlog Items | 8 |
+| Selected GitHub Issues | 8 (sub-issues of the parent SST-S5-01 Route Planning Engine and Trip Lifecycle) |
+| Total Story Points | 1410 |
+| Estimated Working Hours | 23.5 |
 | Team Members | 1 |
 | Sprint Start Date | 2026-12-14 |
 | Sprint End Date | 2026-12-18 |
 
 **Sprint Commitment:**
 
-The developer commits to delivering the backend foundation described in the ten issues: technology decision, project structure, environment variables, Docker Compose with PostgreSQL, database connection, schema, relationships and constraints, seed data, initial API, and automated tests with CI. These items start the code phase of the project.
+The developer commits to delivering the planning engine, the plan approval, the trip lifecycle, the exceptions, and the main reports described in the eight issues, with tests. These items implement the core business rules of the project.
 
 ## 11. Approval and Attendance
 
@@ -479,7 +413,7 @@ meeting and their agreement with the established plan.
 | Participant | Role | Approval / Confirmation | Date |
 |---|---|---|---|
 | Not assigned (individual project) | Product Owner | Not applicable | - |
-| Atuhaire Lucky Abigail | Scrum Master and Developer | Confirmed | 2026-12-13 |
+| Atuhaire Lucky Abigail | Scrum Master and Developer | Confirmed | 2026-12-15 |
 
 ---
 
@@ -494,7 +428,7 @@ meeting and their agreement with the established plan.
 | Organization | PrimeTek Africa - Codecamp Academy |
 | Program | Advanced Full-Stack Software Development |
 | Prepared By | Atuhaire Lucky Abigail (Scrum Master) |
-| Last Updated | 2026-12-13 |
-| Preparation Note | This document was prepared retroactively on 2026-12-13 from the project history. The task estimates and the effort points are reconstructed and must be confirmed by the author. |
+| Last Updated | 2026-12-15 |
+| Preparation Note | This document was prepared retroactively on 2026-12-15 from the project history and the instructor's instructions. Estimates, effort points and reflections are reconstructed and must be confirmed by the author. |
 
 **End of Document**

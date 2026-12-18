@@ -1,11 +1,11 @@
-# Sprint Retrospective Meeting Minutes – Sprint 2
+# Sprint Retrospective Meeting Minutes – Sprint 4
 
-**Document Code:** ACT-RET-002  
+**Document Code:** ACT-RET-004  
 **Project:** SmartSchool Transit API  
-**Sprint:** Sprint 2 – System Modelling and Design (Part 1)  
-**Retrospective Date:** 2026-11-20  
-**Sprint Start Date:** 2026-11-16  
-**Sprint End Date:** 2026-11-20  
+**Sprint:** Sprint 4 – Remaining Backend Functionality and System Development  
+**Retrospective Date:** 2026-12-15  
+**Sprint Start Date:** 2026-12-07  
+**Sprint End Date:** 2026-12-11  
 **Scrum Master:** Atuhaire Lucky Abigail  
 **Repository:** https://github.com/laatuhaire/smartschool-transit  
 **GitHub Project:** https://github.com/users/laatuhaire/projects/2
@@ -31,18 +31,18 @@ whether the team achieved its established Sprint Goal.
 
 **Sprint Goal:**
 
-Start the system modelling and design phase: apply the instructor's observations to the Project Definition Document, and design the wireframes of the access and home area of the system (sign in, dashboard, live fleet map, and account administration) following the format of the instructor's wireframe examples.
+Implement the remaining backend functionality: authentication and authorization, the management APIs, the transport planning and route services, the trip lifecycle, the MongoDB services, validation and security, and the tests of everything implemented.
 
 **General Assessment:**
 
-The definition was improved by applying the instructor's seven observations. The wireframes were drawn but in a format that differs from the instructor's examples, so the second item remained incomplete.
+Catch-up record: the sprint is planned and documented, and its implementation has not started. The developer missed about three weeks of the course activities and is working through the sprints in order. The backend foundation of Sprint 3 is in progress.
 
 **Sprint Completion Rate:**
 
-- Planned Story Points: 1080
-- Completed Story Points: 540
-- Incomplete Story Points: 540
-- Completion Rate: 50%
+- Planned Story Points: 1500
+- Completed Story Points: 0
+- Incomplete Story Points: 1500
+- Completion Rate: 0%
 
 **Completion Rate Calculation:**
 
@@ -51,17 +51,15 @@ Points) * 100
 
 **Sprint Goal Achievement:**
 
-The sprint goal was partially achieved: the definition was improved, but the wireframes were not accepted.
+The sprint goal has not been achieved yet: the implementation has not started. Nothing is reported as implemented or technically verified.
 
 **Important Accomplishments:**
 
-- The seven observations were applied to the definition.
-- The difference between the drafts and the instructor's format was detected.
+- The sprint was defined with its goal, backlog, tasks, and acceptance criteria.
 
 **Pending Work:**
 
-- Wireframes in the instructor's format.
-- The remaining wireframes of the system.
+- All 10 backlog items are pending implementation.
 
 ## 3. What Went Well?
 
@@ -70,9 +68,8 @@ contributed positively to the sprint.
 
 | ID | Positive Aspect | Impact | Explanation |
 |---|---|---|---|
-| POS-001 | Applied the instructor's observations one by one in a structured way | High | The definition addresses every observation. |
-| POS-002 | Compared the drafts with the instructor's examples | Medium | The mismatch was detected before it spread to more screens. |
-| POS-003 | Asked for the examples when the format was unclear | Medium | The next iteration has a clear reference. |
+| POS-001 | The sprint follows the original definition and the design package | High | The implementation does not need new design decisions. |
+| POS-002 | The sprint is divided into small issues with acceptance criteria | Medium | The progress will be visible and testable. |
 
 **Discussion Questions:**
 
@@ -89,9 +86,9 @@ during the sprint.
 
 | ID | Challenge / Difficulty | Root Cause | Impact |
 |---|---|---|---|
-| IMP-001 | Wireframes were drawn before the instructor's format was studied | Some lessons on wireframes were missed and the examples were not requested earlier | High |
-| IMP-002 | The number of wireframes was estimated at 64, unrealistic compared with the instructor's 15 | Every list, form, and dialog was counted as a separate screen | Medium |
-| IMP-003 | Time was lost redoing the drafts | The format mismatch | Medium |
+| IMP-001 | The implementation has not started | The developer missed about three weeks of the course activities and the earlier sprints are still in progress | High |
+| IMP-002 | The sprint depends on the previous sprints | The work must be implemented in order | High |
+| IMP-003 | The estimates are not based on a measured velocity | No velocity is available yet | Medium |
 
 **Discussion Questions:**
 
@@ -112,9 +109,9 @@ technical practices, collaboration, and planning.
 
 | ID | Improvement Opportunity | Expected Benefit | Priority |
 |---|---|---|---|
-| MEJ-001 | Study the instructor's examples before starting every type of diagram | No rework caused by the format | High |
-| MEJ-002 | Estimate counts against the instructor's reference project | Realistic plans | Medium |
-| MEJ-003 | Ask early for the material of the lessons that were missed | No knowledge gaps in the design phase | High |
+| MEJ-001 | Implement the sprints in order and measure the real effort | Realistic plans | High |
+| MEJ-002 | Merge each issue through a pull request with passing checks | A clean and verified history | High |
+| MEJ-003 | Update this document with the real results | Documentation that matches the project | Medium |
 
 **Discussion Questions:**
 
@@ -132,9 +129,9 @@ specific actions that the team can implement and track.
 
 | ID | Action Item | Related Improvement | Responsible | Due Date |
 |---|---|---|---|---|
-| ACT-001 | Collect the instructor's examples of each diagram type in one place | MEJ-001 | Atuhaire Lucky Abigail | 2026-11-27 |
-| ACT-002 | Reduce the wireframe set by combining each list with its form | MEJ-002 | Atuhaire Lucky Abigail | 2026-11-24 |
-| ACT-003 | Ask the instructor or classmates for the material of the missed lessons | MEJ-003 | Atuhaire Lucky Abigail | 2026-11-23 |
+| ACT-001 | Finish the backend foundation of Sprint 3 | MEJ-001 | Atuhaire Lucky Abigail | 2026-12-17 |
+| ACT-002 | Create the Sprint 4 parent issue and the ten sub-issues | MEJ-003 | Atuhaire Lucky Abigail | 2026-12-17 |
+| ACT-003 | Record the real effort of every issue | MEJ-001 | Atuhaire Lucky Abigail | 2026-12-25 |
 
 **Action Item Requirements:**
 
@@ -148,7 +145,7 @@ specific actions that the team can implement and track.
 
 **Success Criteria:**
 
-The actions are successful when the wireframes of the next sprint are accepted in the first iteration.
+The actions are successful when the items of the sprint are merged through pull requests with passing checks and this document is updated with the real results.
 
 ## 7. Team Agreements and Commitments
 
@@ -157,16 +154,17 @@ to improve the team's performance in future sprints.
 
 **Technical Agreements:**
 
-- Compare every deliverable with the instructor's example before saving it.
+- Do not report unfinished work as verified.
+- Keep the architecture of the project.
 
 **Collaboration Agreements:**
 
-- Ask for the missed material at the beginning of the sprint.
+- Share the real progress with the instructor every Friday.
 
 **Process Improvements:**
 
-- Estimate with the instructor's reference counts.
-- Keep issues small enough to finish within the sprint.
+- One issue, one branch, one pull request.
+- Measure the real effort of each issue.
 
 **Follow-up:**
 
@@ -183,17 +181,17 @@ commitments.
 
 **Key Takeaways:**
 
-1. The format expected by the instructor must be studied first.
-2. Estimates must start from a reference.
-3. Asking early saves more time than rework.
+1. The sprints depend on each other.
+2. The real effort must be measured.
+3. Documentation must follow the real status.
 
 **Main Improvement Priority:**
 
-Redo the wireframes in the instructor's format.
+Implement the previous sprints first.
 
 **Expected Outcome for the Next Sprint:**
 
-Wireframes accepted in the first iteration.
+An API that is secured, tested, and complete.
 
 ---
 
@@ -202,13 +200,13 @@ Wireframes accepted in the first iteration.
 | Field | Description |
 |---|---|
 | Document Title | Sprint Retrospective Meeting Minutes |
-| Document Code | ACT-RET-002 |
+| Document Code | ACT-RET-004 |
 | Version | 1.0 |
 | Project | SmartSchool Transit API |
 | Organization | PrimeTek Africa - Codecamp Academy |
 | Program | Advanced Full-Stack Software Development |
 | Prepared By | Atuhaire Lucky Abigail (Scrum Master) |
-| Last Updated | 2026-12-13 |
-| Preparation Note | This document was prepared retroactively on 2026-12-13 from the project history. Estimates, effort points and reflections are reconstructed from the project record and must be confirmed and edited by the author. |
+| Last Updated | 2026-12-15 |
+| Preparation Note | Catch-up documentation prepared on 2026-12-15, after three missed weeks, as part of following the software development methodology. The status values reflect the real state of the project at that date: items marked In Progress or Not Started are planned activities and are not reported as implemented or technically verified. Estimates, effort points and reflections are reconstructed and must be confirmed by the author. The document will be updated with the real results when the items are implemented. |
 
 **End of Document**
