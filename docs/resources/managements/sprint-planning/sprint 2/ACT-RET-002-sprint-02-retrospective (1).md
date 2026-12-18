@@ -1,11 +1,11 @@
-# Sprint Retrospective Meeting Minutes – Sprint 4
+# Sprint Retrospective Meeting Minutes – Sprint 2
 
-**Document Code:** ACT-RET-004  
+**Document Code:** ACT-RET-002  
 **Project:** SmartSchool Transit API  
-**Sprint:** Sprint 4 – System Modelling and Design (Part 3): UML Diagrams and Database Design  
-**Retrospective Date:** 2026-12-11  
-**Sprint Start Date:** 2026-11-30  
-**Sprint End Date:** 2026-12-11  
+**Sprint:** Sprint 2 – System Modelling and Design  
+**Retrospective Date:** 2026-11-27  
+**Sprint Start Date:** 2026-11-16  
+**Sprint End Date:** 2026-11-27  
 **Scrum Master:** Atuhaire Lucky Abigail  
 **Repository:** https://github.com/laatuhaire/smartschool-transit  
 **GitHub Project:** https://github.com/users/laatuhaire/projects/2
@@ -31,16 +31,16 @@ whether the team achieved its established Sprint Goal.
 
 **Sprint Goal:**
 
-Complete the system modelling and design: finish the driver wireframes and produce the UML diagrams (use case, activity, sequence, state, robustness, class, components) and the database diagram, in the instructor's format.
+Complete the system modelling and design of SmartSchool Transit API: apply the instructor's feedback to the Project Definition Document, design the 19 wireframes of the system, and produce the UML diagrams and the database diagram, in the instructor's formats.
 
 **General Assessment:**
 
-All the design deliverables were completed in the instructor's formats. The design phase took four weeks in total, the sprint lasted two weeks, and the code phase has not started, so the project is behind the schedule of the other projects.
+All the deliverables of the sprint were completed: the improved definition, 19 wireframes, 10 use case diagrams, 6 activity diagrams, 8 sequence diagrams, 5 state diagrams, 8 robustness diagrams, the class diagram, the database diagram, and the components diagram. The amount of work was large for two weeks.
 
 **Sprint Completion Rate:**
 
-- Planned Story Points: 2820
-- Completed Story Points: 2820
+- Planned Story Points: 2940
+- Completed Story Points: 2940
 - Incomplete Story Points: 0
 - Completion Rate: 100%
 
@@ -51,18 +51,17 @@ Points) * 100
 
 **Sprint Goal Achievement:**
 
-The sprint goal was achieved: wireframes, UML diagrams, and the database design are complete.
+The sprint goal was achieved: the complete design package exists.
 
 **Important Accomplishments:**
 
-- The 19 wireframes and all the UML diagrams were completed.
-- The class and database diagrams were simplified to common data types.
-- The technology decision for the backend was made.
+- The instructor's observations were applied to the definition.
+- The 19 wireframes were completed in the instructor's format.
+- All the UML diagrams and the database diagram were completed.
 
 **Pending Work:**
 
-- The backend has not started.
-- The sprint management documents and milestones are created retroactively.
+- None.
 
 ## 3. What Went Well?
 
@@ -71,9 +70,9 @@ contributed positively to the sprint.
 
 | ID | Positive Aspect | Impact | Explanation |
 |---|---|---|---|
-| POS-001 | Completed all the modelling deliverables in the instructor's formats | High | The implementation can start without further modelling. |
-| POS-002 | Kept the wireframes, user stories, and diagrams consistent | Medium | The design is traceable. |
-| POS-003 | Simplified the data types in the class and database diagrams | Medium | The design matches the knowledge level of the course. |
+| POS-001 | Applied the instructor's observations one by one in a structured way | High | The definition addresses every observation. |
+| POS-002 | Compared every deliverable with the instructor's examples | Medium | The deliverables follow the course format. |
+| POS-003 | Reduced the number of wireframes by combining list and form screens | High | The workload became realistic. |
 
 **Discussion Questions:**
 
@@ -90,9 +89,9 @@ during the sprint.
 
 | ID | Challenge / Difficulty | Root Cause | Impact |
 |---|---|---|---|
-| IMP-001 | The design phase took four weeks and delayed the coding | Rework and a late start of the diagrams | High |
-| IMP-002 | The sprint documents, milestones, and the branch and pull request practice were missing | They were not applied from the first sprint | High |
-| IMP-003 | The sprint numbers in the issue titles were incorrect | The issue number was used as the sprint number | Medium |
+| IMP-001 | The first wireframe drafts did not follow the instructor's format | Some lessons on wireframes were missed and the examples were not requested earlier | High |
+| IMP-002 | The initial estimate of 64 wireframes was unrealistic | Every list, form, and dialog was counted as a separate screen | Medium |
+| IMP-003 | The amount of design work was very large for two weeks | The estimates were not based on the instructor's reference project | Medium |
 
 **Discussion Questions:**
 
@@ -113,9 +112,9 @@ technical practices, collaboration, and planning.
 
 | ID | Improvement Opportunity | Expected Benefit | Priority |
 |---|---|---|---|
-| MEJ-001 | Start the backend immediately, with small issues and one branch each | Visible progress and a clean history | High |
-| MEJ-002 | Run the database in Docker from the first backend issue | The system behaves the same on Windows and on a Linux server | High |
-| MEJ-003 | Add continuous integration to every pull request | Early detection of errors | Medium |
+| MEJ-001 | Study the instructor's examples before starting every type of diagram | No rework caused by the format | High |
+| MEJ-002 | Estimate with the instructor's reference counts and split large items | Realistic plans | High |
+| MEJ-003 | Ask early for the material of the lessons that were missed | No knowledge gaps | Medium |
 
 **Discussion Questions:**
 
@@ -133,9 +132,9 @@ specific actions that the team can implement and track.
 
 | ID | Action Item | Related Improvement | Responsible | Due Date |
 |---|---|---|---|---|
-| ACT-001 | Create the Sprint 5 milestone, the parent issue, and the ten sub-issues | MEJ-001 | Atuhaire Lucky Abigail | 2026-12-14 |
-| ACT-002 | Create the Docker Compose environment with PostgreSQL | MEJ-002 | Atuhaire Lucky Abigail | 2026-12-15 |
-| ACT-003 | Create the GitHub Actions workflow and the repository secrets | MEJ-003 | Atuhaire Lucky Abigail | 2026-12-18 |
+| ACT-001 | Collect the instructor's examples of each type in one place | MEJ-001 | Atuhaire Lucky Abigail | 2026-11-30 |
+| ACT-002 | Split large items into smaller issues when planning a sprint | MEJ-002 | Atuhaire Lucky Abigail | 2026-11-30 |
+| ACT-003 | Ask the instructor or classmates for the missed material | MEJ-003 | Atuhaire Lucky Abigail | 2026-11-30 |
 
 **Action Item Requirements:**
 
@@ -149,7 +148,7 @@ specific actions that the team can implement and track.
 
 **Success Criteria:**
 
-The actions are successful when the backend runs in containers, each issue has its branch and pull request, and the CI check is green.
+The actions are successful when the deliverables of the next sprint are accepted in the first iteration.
 
 ## 7. Team Agreements and Commitments
 
@@ -158,17 +157,16 @@ to improve the team's performance in future sprints.
 
 **Technical Agreements:**
 
-- Use Node.js, Express, and PostgreSQL in Docker; postpone MongoDB, GraphQL, and Socket.IO.
-- Use migrations for the schema and seeders for the initial data.
+- Compare every deliverable with the instructor's example before saving it.
 
 **Collaboration Agreements:**
 
-- Record every important decision in an architecture decision record.
+- Ask for the missed material at the beginning of the sprint.
 
 **Process Improvements:**
 
-- Name each branch after its issue and merge through a pull request.
-- Plan Sprint 5 before writing code.
+- Estimate with the instructor's reference counts.
+- Keep issues small enough to finish in the sprint.
 
 **Follow-up:**
 
@@ -185,17 +183,17 @@ commitments.
 
 **Key Takeaways:**
 
-1. A complete design allows a fast start of the code.
-2. The management practices must be applied from the first day of the code phase.
-3. A small and realistic scope protects the delivery.
+1. The format expected by the instructor must be studied first.
+2. A complete design allows a fast start of the code.
+3. Estimates must start from a reference.
 
 **Main Improvement Priority:**
 
-Start the backend foundation in containers with one branch per issue.
+Start the backend development with small issues.
 
 **Expected Outcome for the Next Sprint:**
 
-A backend foundation delivered in Sprint 5 with passing tests.
+A backend foundation built on the complete design.
 
 ---
 
@@ -204,13 +202,13 @@ A backend foundation delivered in Sprint 5 with passing tests.
 | Field | Description |
 |---|---|
 | Document Title | Sprint Retrospective Meeting Minutes |
-| Document Code | ACT-RET-004 |
+| Document Code | ACT-RET-002 |
 | Version | 1.0 |
 | Project | SmartSchool Transit API |
 | Organization | PrimeTek Africa - Codecamp Academy |
 | Program | Advanced Full-Stack Software Development |
 | Prepared By | Atuhaire Lucky Abigail (Scrum Master) |
-| Last Updated | 2026-12-13 |
-| Preparation Note | This document was prepared retroactively on 2026-12-13 from the project history. Estimates, effort points and reflections are reconstructed from the project record and must be confirmed and edited by the author. |
+| Last Updated | 2026-12-15 |
+| Preparation Note | Catch-up documentation prepared on 2026-12-15, after three missed weeks, as part of following the software development methodology. The status values reflect the real state of the project at that date. Estimates, effort points and reflections are reconstructed and must be confirmed by the author. |
 
 **End of Document**
