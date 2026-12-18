@@ -166,9 +166,8 @@ function createPlanningRouter(models) {
         next();
     });
 
-    router.use(authenticateToken);
-    router.use(authorizeRoles(...MANAGERS));
-    router.use(enforceSchoolScope);
+    router.use("/plans", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
+    router.use("/routes", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
 
     function resolveSchoolId(req, suppliedId) {
         if (req.auth.role === "System Administrator") {

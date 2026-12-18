@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 import authenticateToken from "../middleware/authenticateToken.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import enforceSchoolScope from "../middleware/enforceSchoolScope.js";
@@ -16,9 +16,12 @@ export default function createStudentRouter(models) {
         next();
     });
 
-    router.use(authenticateToken);
-    router.use(authorizeRoles(...MANAGEMENT_ROLES));
-    router.use(enforceSchoolScope);
+    router.use(
+        "/students",
+        authenticateToken,
+        authorizeRoles(...MANAGEMENT_ROLES),
+        enforceSchoolScope
+    );
 
     function getSchoolId(req, suppliedSchoolId) {
         if (req.isGlobalAdmin) {

@@ -6,6 +6,7 @@ import createAuthRouter from "./routes/auth.routes.js";
 import createStudentRouter from "./routes/student.routes.js";
 import createManagementRouter from "./routes/management.routes.js";
 import createPlanningRouter from "./routes/planning.routes.js";
+import createTripRouter from "./routes/trips.routes.js";
 
 export function createApp(models = null) {
     const app = express();
@@ -37,7 +38,8 @@ export function createApp(models = null) {
         app.use("/api/v1/auth", createAuthRouter(models));
         app.use("/api/v1", createStudentRouter(models));
         app.use("/api/v1", createManagementRouter(models));
-    app.use("/api/v1", createPlanningRouter(models));
+        app.use("/api/v1", createPlanningRouter(models));
+        app.use("/api/v1", createTripRouter(models));
     }
 
     return app;
