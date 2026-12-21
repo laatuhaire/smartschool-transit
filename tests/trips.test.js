@@ -57,6 +57,7 @@ function createMockModels(options = {}) {
     const trips = options.trips ?? [];
     const safetyChecks = options.safetyChecks ?? [];
     const stopEvents = options.stopEvents ?? [];
+    const incidents = options.incidents ?? [];
 
     const plan = record({
         id: 1,
@@ -203,6 +204,25 @@ function createMockModels(options = {}) {
                 });
                 stopEvents.push(event);
                 return event;
+            }
+        },
+
+        Incident: {
+            findAll: async query =>
+                incidents.filter(item =>
+                    Number(item.trip_id) === Number(query.where.trip_id)
+                ),
+
+            findByPk: async id =>
+                incidents.find(item => Number(item.id) === Number(id)) ?? null,
+
+            create: async data => {
+                const incident = record({
+                    id: incidents.length + 1,
+                    ...data
+                });
+                incidents.push(incident);
+                return incident;
             }
         }
     };
@@ -512,4 +532,133 @@ test("Transport Administrator can cancel a scheduled trip", async () => {
     );
     assert.equal(response.status, 200);
     assert.equal(trip.state, "cancelled");
+});
+
+test("Assigned driver can report an incident during an active trip", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+
+    const models = createMockModels({ trips: [trip] });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/incidents",
+        {
+            token: createToken({ id: 2, role: "Driver" }),
+            body: { incident_type: "vehicle_breakdown" }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.incident.trip_id, 1);
+    assert.equal(body.incident.incident_type, "vehicle_breakdown");
+    assert.equal(body.incident.state, "open");
+    assert.ok(body.incident.reported_at);
+});
+
+test("Driver cannot report an incident for another driver's trip", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+    trip.driver_id = 99;
+
+    const models = createMockModels({ trips: [trip] });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/incidents",
+        {
+            token: createToken({ id: 2, role: "Driver" }),
+            body: { incident_type: "vehicle_breakdown" }
+        }
+    );
+
+    assert.equal(response.status, 403);
+});
+
+test("Transport Administrator can view and resolve a trip incident", async () => {
+    const trip = createScheduledTrip();
+
+    const incident = record({
+        id: 1,
+        trip_id: 1,
+        incident_type: "vehicle_breakdown",
+        reported_at: new Date(),
+        state: "open",
+        outcome: null
+    });
+
+    const models = createMockModels({
+        trips: [trip],
+        incidents: [incident]
+    });
+
+    const listResponse = await makeRequest(
+        models,
+        "GET",
+        "/api/v1/trips/1/incidents",
+        { token: createToken() }
+    );
+
+    const listBody = await listResponse.json();
+
+    assert.equal(listResponse.status, 200);
+    assert.equal(listBody.incidents.length, 1);
+
+    const updateResponse = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/incidents/1",
+        {
+            token: createToken(),
+            body: {
+                state: "resolved",
+                outcome: "Vehicle repaired and trip safely completed."
+            }
+        }
+    );
+
+    assert.equal(updateResponse.status, 200);
+    assert.equal(incident.state, "resolved");
+    assert.equal(
+        incident.outcome,
+        "Vehicle repaired and trip safely completed."
+    );
+});
+
+test("Driver cannot resolve a trip incident", async () => {
+    const trip = createScheduledTrip();
+
+    const incident = record({
+        id: 1,
+        trip_id: 1,
+        incident_type: "vehicle_breakdown",
+        reported_at: new Date(),
+        state: "open",
+        outcome: null
+    });
+
+    const models = createMockModels({
+        trips: [trip],
+        incidents: [incident]
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/incidents/1",
+        {
+            token: createToken({ id: 2, role: "Driver" }),
+            body: {
+                state: "resolved",
+                outcome: "Fixed."
+            }
+        }
+    );
+
+    assert.equal(response.status, 403);
+    assert.equal(incident.state, "open");
 });
