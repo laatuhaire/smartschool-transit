@@ -7,8 +7,10 @@ import createStudentRouter from "./routes/student.routes.js";
 import createManagementRouter from "./routes/management.routes.js";
 import createPlanningRouter from "./routes/planning.routes.js";
 import createTripRouter from "./routes/trips.routes.js";
+import createGpsRouter from "./routes/gps.routes.js";
+import LocationPoint from "./models/locationPoint.js";
 
-export function createApp(models = null) {
+export function createApp(models = null, options = {}) {
     const app = express();
 
     app.use(helmet());
@@ -21,7 +23,8 @@ export function createApp(models = null) {
         windowMs: 15 * 60 * 1000,
         limit: 100,
         standardHeaders: "draft-8",
-        legacyHeaders: false
+        legacyHeaders: false,
+        skip: req => /^\/api\/v1\/trips\/\d+\/location$/.test(req.path)
     });
 
     app.use(limiter);
@@ -40,6 +43,13 @@ export function createApp(models = null) {
         app.use("/api/v1", createManagementRouter(models));
         app.use("/api/v1", createPlanningRouter(models));
         app.use("/api/v1", createTripRouter(models));
+        app.use(
+            "/api/v1",
+            createGpsRouter(
+                models,
+                options.locationPointModel ?? LocationPoint
+            )
+        );
     }
 
     return app;
