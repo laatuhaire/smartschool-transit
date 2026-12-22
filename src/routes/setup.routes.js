@@ -18,11 +18,18 @@ function validPassword(value) {
 }
 
 function validCoordinates(latitude, longitude, radius) {
-    return Number.isFinite(Number(latitude)) &&
-        Number(latitude) >= -90 && Number(latitude) <= 90 &&
-        Number.isFinite(Number(longitude)) &&
-        Number(longitude) >= -180 && Number(longitude) <= 180 &&
-        Number.isFinite(Number(radius)) && Number(radius) > 0;
+    return typeof latitude === "number" && Number.isFinite(latitude) &&
+        latitude >= -90 && latitude <= 90 &&
+        typeof longitude === "number" && Number.isFinite(longitude) &&
+        longitude >= -180 && longitude <= 180 &&
+        typeof radius === "number" && Number.isFinite(radius) && radius > 0;
+}
+
+function validDate(value) {
+    return typeof value === "string" &&
+        /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+        !Number.isNaN(Date.parse(value + "T00:00:00.000Z")) &&
+        new Date(value + "T00:00:00.000Z").toISOString().slice(0, 10) === value;
 }
 
 async function systemAdminRole(models, transaction) {
@@ -140,7 +147,7 @@ router.post("/users", authenticateToken, authorizeRoles(SYSTEM_ADMIN), enforceSc
     )) {
         return res.status(400).json({ success: false, message: "Driver licence number, expiry date and verification status are required." });
     }
-    if (role === "Parent/Guardian" && !Number.isInteger(Number(guardian_id))) {
+    if (role === "Parent/Guardian" && (!Number.isInteger(Number(guardian_id)) || Number(guardian_id) <= 0)) {
         return res.status(400).json({ success: false, message: "A valid existing guardian_id is required." });
     }
 
