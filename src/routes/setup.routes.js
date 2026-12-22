@@ -28,7 +28,8 @@ function validCoordinates(latitude, longitude, radius) {
 async function systemAdminRole(models, transaction) {
     return models.Role.findOne({
         where: { name: SYSTEM_ADMIN },
-        transaction
+        transaction,
+        ...(transaction ? { lock: transaction.LOCK.UPDATE } : {})
     });
 }
 
