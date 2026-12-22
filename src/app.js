@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import createAuthRouter from "./routes/auth.routes.js";
+import createGuardianRouter from "./routes/guardian.routes.js";
 import createSetupRouter from "./routes/setup.routes.js";
 import createStudentRouter from "./routes/student.routes.js";
 import createManagementRouter from "./routes/management.routes.js";
@@ -39,6 +40,7 @@ export function createApp(models = null, options = {}) {
     if (models) {
         app.use("/api/v1/setup", createSetupRouter(models));
         app.use("/api/v1/auth", createAuthRouter(models));
+        app.use("/api/v1", createGuardianRouter(models));
         app.use("/api/v1", createStudentRouter(models));
         app.use("/api/v1", createManagementRouter(models));
         app.use("/api/v1", createPlanningRouter(models));
