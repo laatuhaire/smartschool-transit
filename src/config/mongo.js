@@ -1,15 +1,39 @@
+﻿import mongoose from "mongoose";
 
-import mongoose from "mongoose";
+export function getMongoUri(env = process.env) {
+    const environment = env.NODE_ENV;
+
+    if (environment === "production") {
+        if (!env.MONGODB_ATLAS_URI) {
+            throw new Error(
+                "MONGODB_ATLAS_URI must be configured in production."
+            );
+        }
+
+        return env.MONGODB_ATLAS_URI;
+    }
+
+    if (environment === "development" || environment === "test") {
+        if (!env.MONGODB_URI) {
+            throw new Error(
+                `MONGODB_URI must be configured in ${environment}.`
+            );
+        }
+
+        return env.MONGODB_URI;
+    }
+
+    throw new Error(
+        "NODE_ENV must be set to development, test, or production."
+    );
+}
 
 const connectMongoDB = async () => {
-    try {
-        await mongoose.connect(process.env.MONGODB_URI);
+    const mongoUri = getMongoUri();
 
-        console.log("MongoDB connected successfully");
-    } catch (error) {
-        console.error("MongoDB connection failed:", error.message);
-        process.exit(1);
-    }
+    await mongoose.connect(mongoUri);
+
+    console.log("MongoDB connected successfully");
 };
 
 export default connectMongoDB;
