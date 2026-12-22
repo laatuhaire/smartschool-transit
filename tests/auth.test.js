@@ -30,7 +30,14 @@ function createTestApp(roleName = "Transport Administrator") {
                 return where.email === user.email ? user : null;
             }
         },
-        Role: {}
+        Role: {},
+        Guardian: {
+            findOne: async ({ where }) => {
+                return roleName === "Parent/Guardian" && where.user_id === user.id
+                    ? { id: 21, school_id: user.school_id }
+                    : null;
+            }
+        }
     };
 
     models.User.findByPk = async (id) => {
@@ -101,7 +108,7 @@ test("POST /api/v1/auth/login rejects incorrect passwords and blocks after five 
     assert.equal(blockedResponse.status, 429);
 });
 
-test("POST /api/v1/auth/login does not allow Parent/Guardian accounts", async () => {
+test("POST /api/v1/auth/login allows a linked Parent/Guardian account", async () => {
     clearLoginAttempts();
 
     const app = createTestApp("Parent/Guardian");
@@ -113,8 +120,10 @@ test("POST /api/v1/auth/login does not allow Parent/Guardian accounts", async ()
             password: "CorrectPassword123!"
         });
 
-    assert.equal(response.status, 401);
-    assert.equal(response.body.message, "Invalid email or password.");
+    assert.equal(response.status, 200);
+    assert.equal(response.body.success, true);
+    assert.equal(response.body.user.role, "Parent/Guardian");
+    assert.equal("password_hash" in response.body.user, false);
 });
 
 test("GET /api/v1/auth/me requires a valid token", async () => {

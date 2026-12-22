@@ -3,6 +3,8 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import createAuthRouter from "./routes/auth.routes.js";
+import createGuardianRouter from "./routes/guardian.routes.js";
+import createSetupRouter from "./routes/setup.routes.js";
 import createStudentRouter from "./routes/student.routes.js";
 import createManagementRouter from "./routes/management.routes.js";
 import createPlanningRouter from "./routes/planning.routes.js";
@@ -15,7 +17,6 @@ export function createApp(models = null, options = {}) {
 
     app.use(helmet());
     app.use(cors());
-
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
 
@@ -26,7 +27,6 @@ export function createApp(models = null, options = {}) {
         legacyHeaders: false,
         skip: req => /^\/api\/v1\/trips\/\d+\/location$/.test(req.path)
     });
-
     app.use(limiter);
 
     app.get("/api/v1/health", (req, res) => {
@@ -38,23 +38,18 @@ export function createApp(models = null, options = {}) {
     });
 
     if (models) {
+        app.use("/api/v1/setup", createSetupRouter(models));
         app.use("/api/v1/auth", createAuthRouter(models));
+        app.use("/api/v1", createGuardianRouter(models));
         app.use("/api/v1", createStudentRouter(models));
         app.use("/api/v1", createManagementRouter(models));
         app.use("/api/v1", createPlanningRouter(models));
         app.use("/api/v1", createTripRouter(models));
-        app.use(
-            "/api/v1",
-            createGpsRouter(
-                models,
-                options.locationPointModel ?? LocationPoint
-            )
-        );
+        app.use("/api/v1", createGpsRouter(models, options.locationPointModel ?? LocationPoint));
     }
 
     return app;
 }
 
 const app = createApp();
-
 export default app;
