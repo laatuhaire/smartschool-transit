@@ -18,9 +18,9 @@ This endpoint is available only before the first System Administrator exists. It
 {
   "school": {
     "name": "Actual school name",
-    "latitude": -0.0,
-    "longitude": 0.0,
-    "operating_radius_km": 5
+    "latitude": 0,
+    "longitude": 0,
+    "operating_radius_km": 0
   },
   "administrator": {
     "full_name": "Administrator name",
@@ -30,7 +30,7 @@ This endpoint is available only before the first System Administrator exists. It
 }
 ```
 
-Replace every example value with the school's real details. Coordinates must be supplied from the actual school location. The password must contain at least 10 characters.
+The numeric values above are placeholders only and are not valid school coordinates or an operating radius. Replace them with the actual school's latitude, longitude and positive operating radius measured for that school. The password must contain at least 10 characters.
 
 ## Sign in
 
