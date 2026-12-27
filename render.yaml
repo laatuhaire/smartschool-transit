@@ -53,3 +53,5 @@ services:
     envVars:
       - key: API_UPSTREAM
         value: https://smartschool-transit-api.onrender.com
+      - key: PORT
+        value: "10000"
