@@ -2,12 +2,12 @@
 
 ## Repository and Agile evidence
 
-- [ ] Root README and API documentation are current.
+- [x] Root README and API documentation are current.
 - [ ] Sprint parent issues link to their children; native GitHub sub-issue relationships are visible where configured.
-- [ ] Each completed implementation issue has its own branch and linked PR.
-- [ ] Each PR has backend/frontend CI evidence as appropriate.
-- [ ] Completed issues have Definition of Done and delivery history.
-- [ ] Deferred stretch work is explicitly closed as not planned, not falsely marked implemented.
+- [x] Each completed implementation issue has its own branch and linked PR.
+- [x] Each PR has backend/frontend CI evidence as appropriate.
+- [x] Completed issues have Definition of Done and delivery history.
+- [x] Deferred stretch work is explicitly closed as not planned, not falsely marked implemented.
 
 ## MVP functionality
 
@@ -27,11 +27,11 @@
 
 ## Build, container and deployment evidence
 
-- [ ] Backend GitHub Actions tests pass.
-- [ ] Frontend GitHub Actions lint and production build pass.
-- [ ] Backend and frontend Docker images build.
-- [ ] GHCR images are tagged with the exact source commit SHA.
-- [ ] Render free-tier plan and temporary database limits are disclosed.
+- [x] Backend GitHub Actions tests pass.
+- [x] Frontend GitHub Actions lint and production build pass.
+- [x] Backend and frontend Docker images build.
+- [x] GHCR images are tagged with the exact source commit SHA.
+- [x] Render free-tier plan and temporary database limits are disclosed.
 - [ ] If deployed, record the actual frontend/backend URLs, health checks and database read/write evidence.
 - [ ] Never expose JWT, PostgreSQL, Atlas or registry credentials in screenshots or logs.
 
