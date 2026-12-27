@@ -43,6 +43,9 @@ export function createApp(models = null, options = {}) {
     if (models) {
         app.use("/api/v1/setup", createSetupRouter(models));
         app.use("/api/v1/auth", createAuthRouter(models));
+        // Mount GraphQL before broader /api/v1 routers so their middleware
+        // cannot intercept or reject the /graphql endpoint.
+        app.use("/api/v1/graphql", createGraphqlRouter(models));
         app.use("/api/v1", createGuardianRouter(models));
         app.use("/api/v1", createStudentRouter(models));
         app.use("/api/v1", createManagementRouter(models));
@@ -50,7 +53,6 @@ export function createApp(models = null, options = {}) {
         app.use("/api/v1", createTripRouter(models, options.auditEntryModel ?? AuditEntry));
         app.use("/api/v1", createGpsRouter(models, options.locationPointModel ?? LocationPoint));
         app.use("/api/v1", createReportsRouter(models, options.auditEntryModel ?? AuditEntry));
-        app.use("/api/v1/graphql", createGraphqlRouter(models));
     }
 
     return app;
