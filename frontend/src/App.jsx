@@ -537,8 +537,10 @@ function App() {
             return undefined;
         }
 
-        setGpsError("");
-        setGpsStatus("Waiting for device location...");
+        queueMicrotask(() => {
+            setGpsError("");
+            setGpsStatus("Waiting for device location...");
+        });
 
         watchIdRef.current = navigator.geolocation.watchPosition(
             async (position) => {
@@ -617,7 +619,7 @@ function App() {
                 watchIdRef.current = null;
             }
         };
-    }, [tracking, selectedTrip?.id, selectedTrip?.state, session?.token]);
+    }, [tracking, selectedTrip, selectedTrip?.id, selectedTrip?.state, session?.token]);
 
     if (!session) {
         return <LoginScreen onLogin={login} />;
