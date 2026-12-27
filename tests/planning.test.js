@@ -594,3 +594,78 @@ test("an approved plan cannot be rejected again", async () => {
     assert.equal(plan.status, "approved");
     assert.equal(plan.is_valid, true);
 });
+
+
+test("route plan generation reports direct ride-limit pre-check results", async () => {
+    const models = createMockModels({
+        students: [{
+            id: 1,
+            school_id: 10,
+            ride_limit_minutes: 10,
+            status: "active"
+        }],
+        pickupPoints: [{
+            id: 1,
+            student_id: 1,
+            latitude: 0.9,
+            longitude: 32.58,
+            is_active: true
+        }],
+        vehicles: [{
+            id: 1,
+            school_id: 10,
+            passenger_seats: 2,
+            km_per_litre: 10,
+            status: "active"
+        }]
+    });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: {
+                direction: "AM",
+                effective_from: "2026-12-21"
+            }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.ride_limit_precheck.method, "Haversine straight-line distance");
+    assert.equal(body.ride_limit_precheck.students.length, 1);
+    assert.equal(body.ride_limit_precheck.students[0].student_id, 1);
+    assert.equal(body.ride_limit_precheck.students[0].ride_limit_minutes, 10);
+    assert.equal(body.ride_limit_precheck.students[0].exceeds_ride_limit, true);
+    assert.equal(body.ride_limit_precheck.exceeded_count, 1);
+});
+
+
+test("route plan generation identifies students within the direct ride limit", async () => {
+    const response = await makeRequest(
+        createMockModels(),
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: {
+                direction: "AM",
+                effective_from: "2026-12-21"
+            }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.ride_limit_precheck.students.length, 2);
+    assert.equal(
+        body.ride_limit_precheck.students.every(student => !student.exceeds_ride_limit),
+        true
+    );
+    assert.equal(body.ride_limit_precheck.exceeded_count, 0);
+});
