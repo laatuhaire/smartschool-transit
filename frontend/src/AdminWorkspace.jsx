@@ -523,8 +523,12 @@ export default function AdminWorkspace({ session, onLogout }) {
             }
         };
 
-        setTrackingLocationLoading(true);
-        refreshLocation();
+        queueMicrotask(() => {
+            if (!cancelled) {
+                setTrackingLocationLoading(true);
+                refreshLocation();
+            }
+        });
 
         const intervalId = window.setInterval(refreshLocation, 10000);
 
