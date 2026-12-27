@@ -16,7 +16,7 @@ MongoDB remains on MongoDB Atlas. The Atlas connection string is prompted as a s
 
 The GHCR packages are not assumed to be public. In Render:
 
-1. Open **Account Settings → Registry Credentials**.
+1. Open **Workspace Settings → Container Registry Credentials**.
 2. Add a credential named exactly `ghcr`.
 3. Use GitHub username `laatuhaire`.
 4. Use a GitHub personal access token (classic) with only the `read:packages` scope.
@@ -39,10 +39,10 @@ Do not commit the Atlas URI or database password.
 1. Push/merge the Render Blueprint to the repository's `main` branch.
 2. In Render, choose **New → Blueprint** and connect `laatuhaire/smartschool-transit`.
 3. Review the three resources. Confirm that both web services and the PostgreSQL database use the `free` plan.
-4. Enter the prompted `MONGODB_ATLAS_URI` value. Render generates `JWT_SECRET` automatically.
+4. Enter the prompted `MONGODB_ATLAS_URI` and `CORS_ORIGINS` values. For `CORS_ORIGINS`, use the exact HTTPS frontend URL shown by Render (for example `https://smartschool-transit-web.onrender.com`). Render generates `JWT_SECRET` automatically.
 5. Apply the Blueprint and wait for the database and both services to become healthy.
 
-The backend container runs `sequelize-cli db:migrate` before starting the API. It receives the Render PostgreSQL `DATABASE_URL` connection string and the protected Atlas URI.
+The backend container runs `sequelize-cli db:migrate` before starting the API. It receives the Render PostgreSQL `DATABASE_URL` connection string and the protected Atlas URI. The frontend's Nginx proxy receives the backend's private `host:port` through `API_UPSTREAM` and forwards requests over Render's private network.
 
 ## Pinned images
 
