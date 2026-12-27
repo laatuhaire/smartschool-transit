@@ -52,7 +52,7 @@ services:
     healthCheckPath: /healthz
     envVars:
       - key: PORT
-        value: "80"
+        value: "10000"
       - key: API_UPSTREAM
         fromService:
           name: smartschool-transit-api
