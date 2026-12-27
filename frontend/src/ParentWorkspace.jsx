@@ -3,6 +3,10 @@ import { apiRequest } from "./services/api";
 import "./ParentWorkspace.css";
 
 function formatCoordinate(value) {
+    if (value === null || value === undefined || value === "") {
+        return "Unavailable";
+    }
+
     const coordinate = Number(value);
     return Number.isFinite(coordinate) ? coordinate.toFixed(5) : "Unavailable";
 }
@@ -169,7 +173,12 @@ export default function ParentWorkspace({ session, onLogout }) {
                     <p className="parent-empty-state" role="status">
                         Loading your linked students...
                     </p>
-                ) : students.length === 0 && !error ? (
+                ) : error && students.length === 0 ? (
+                    <p className="parent-empty-state">
+                        We could not load your linked students. Use Try again
+                        above or sign out and sign in again if your session expired.
+                    </p>
+                ) : students.length === 0 ? (
                     <section className="parent-empty-state">
                         <h2>No linked students yet</h2>
                         <p>
