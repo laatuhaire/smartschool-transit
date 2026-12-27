@@ -7,7 +7,7 @@ COPY . .
 RUN npm run lint && npm run build
 
 FROM nginx:1.27-alpine
-ENV API_UPSTREAM=http://backend:5000
+ENV API_UPSTREAM=backend:5000
 ENV NGINX_ENVSUBST_FILTER=^API_UPSTREAM$
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
