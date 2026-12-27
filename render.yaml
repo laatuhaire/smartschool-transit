@@ -4,7 +4,7 @@ databases:
     user: smartschool_user
     plan: free
     region: singapore
-    postgresMajorVersion: 17
+    postgresMajorVersion: "17"
     ipAllowList: []
 
 services:
