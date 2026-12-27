@@ -1,0 +1,71 @@
+databases:
+  - name: smartschool-transit-postgres
+    databaseName: smartschool_transit
+    user: smartschool_user
+    plan: free
+    region: singapore
+    postgresMajorVersion: 17
+    ipAllowList: []
+
+services:
+  - type: web
+    name: smartschool-transit-api
+    runtime: image
+    image:
+      url: ghcr.io/laatuhaire/smartschool-transit-backend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9
+      creds:
+        fromRegistryCreds:
+          name: ghcr
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: smartschool-transit-postgres
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: smartschool-transit-postgres
+          property: port
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: smartschool-transit-postgres
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: smartschool-transit-postgres
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: smartschool-transit-postgres
+          property: password
+      - key: MONGODB_ATLAS_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: CORS_ORIGINS
+        value: https://smartschool-transit-web.onrender.com
+
+  - type: web
+    name: smartschool-transit-web
+    runtime: image
+    image:
+      url: ghcr.io/laatuhaire/smartschool-transit-frontend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9
+      creds:
+        fromRegistryCreds:
+          name: ghcr
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /healthz
+    envVars:
+      - key: API_UPSTREAM
+        value: https://smartschool-transit-api.onrender.com

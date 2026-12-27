@@ -1,0 +1,58 @@
+name: Render Blueprint Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "render.yaml"
+      - ".github/workflows/render-blueprint-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "render.yaml"
+      - ".github/workflows/render-blueprint-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-blueprint:
+    name: Validate Render Blueprint structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate YAML and required deployment invariants
+        run: |
+          ruby -ryaml -e '
+            blueprint = YAML.load_file("render.yaml")
+            services = blueprint.fetch("services")
+            databases = blueprint.fetch("databases")
+
+            abort "Expected one database" unless databases.length == 1
+            abort "Expected API and frontend services" unless services.length == 2
+            abort "All Render resources must use the free plan" unless
+              (services + databases).all? { |resource| resource["plan"] == "free" }
+
+            services.each do |service|
+              image = service.dig("image", "url")
+              abort "Image must be pinned to a full SHA tag" unless
+                image&.match?(/:sha-[0-9a-f]{40}\z/)
+              abort "Private GHCR credential reference is missing" unless
+                service.dig("image", "creds", "fromRegistryCreds", "name") == "ghcr"
+            end
+
+            api = services.find { |service| service["name"] == "smartschool-transit-api" }
+            web = services.find { |service| service["name"] == "smartschool-transit-web" }
+            abort "API health check is missing" unless api["healthCheckPath"] == "/api/v1/health"
+            abort "Frontend health check is missing" unless web["healthCheckPath"] == "/healthz"
+            abort "Production CORS origin must use HTTPS" unless
+              api.fetch("envVars").any? { |entry| entry["key"] == "CORS_ORIGINS" && entry["value"].start_with?("https://") }
+            %w[JWT_SECRET MONGODB_ATLAS_URI].each do |secret_key|
+              entry = api.fetch("envVars").find { |item| item["key"] == secret_key }
+              abort "#{secret_key} must be entered as a secret" unless entry && entry["sync"] == false && !entry.key?("value")
+            end
+
+            puts "Render Blueprint YAML and deployment invariants are valid."
+          '
