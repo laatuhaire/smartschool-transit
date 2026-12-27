@@ -19,7 +19,9 @@
 
 **Sprint Goal:**
 
-Deliver the core of the system: the route planning engine (pre-check, grouping, vehicle assignment, stop sequencing, and validation) and the trip lifecycle with the safety check, the stop recording, the exceptions, and the main reports, all tested.
+Verify the route-planning engine and trip lifecycle already integrated through the earlier backend sprint, close confirmed business-rule and safety gaps, and record reliable regression/CI evidence for planning, capacity allocation, stop sequencing, plan approval, trip operation, incidents and reporting.
+
+**Execution scope refinement (27 December 2026):** Existing route-planning and trip-lifecycle implementation was already merged. The eight Sprint 5 child issues therefore focused on verification and targeted gap closure rather than duplicating those modules. All changes were delivered through dedicated issue branches and pull requests.
 
 The sprint goal must be:
 - Clear and understandable to all team members.
@@ -38,14 +40,14 @@ for this sprint.
 
 | ID | User Story / Backlog Item | GitHub Issue | Priority | SP |
 |---|---|---|---|---|
-| SST-S5-01-01 | Implement the pre-check of students who cannot meet the ride limit | To be created | High | 90 |
-| SST-S5-01-02 | Implement the grouping step | To be created | High | 150 |
-| SST-S5-01-03 | Implement the vehicle assignment step | To be created | High | 150 |
-| SST-S5-01-04 | Implement the stop sequencing and the ride-time validation | To be created | High | 210 |
-| SST-S5-01-05 | Implement plan generation, review, approval, and trip creation | To be created | High | 180 |
-| SST-S5-01-06 | Implement the trip lifecycle API | To be created | High | 300 |
-| SST-S5-01-07 | Implement the exceptions and the reports API | To be created | Medium | 150 |
-| SST-S5-01-08 | Add tests for the planning engine and the trip lifecycle | To be created | High | 180 |
+| SST-S5-01-01 | Verify ride-limit pre-check and documented exceptions | #67 | High | 90 |
+| SST-S5-01-02 | Verify deterministic student grouping | #68 | High | 150 |
+| SST-S5-01-03 | Verify capacity-aware vehicle assignment | #69 | High | 150 |
+| SST-S5-01-04 | Verify stop sequencing and ride-time validation | #70 | High | 210 |
+| SST-S5-01-05 | Verify plan generation, approval and trip creation | #71 | High | 180 |
+| SST-S5-01-06 | Verify trip lifecycle and safety checks | #72 | High | 300 |
+| SST-S5-01-07 | Verify incident handling and reporting integration | #73 | Medium | 150 |
+| SST-S5-01-08 | Verify planning and trip lifecycle tests and CI coverage | #74 | High | 180 |
 |  | **Total** |  |  | **1410** |
 
 **Story Points Summary:**
@@ -124,7 +126,7 @@ Before planning, list every student whose direct travel time to school already e
 **Technical Considerations:**
 
 - FR-17. Travel time is a straight-line estimate with a documented speed.
-- Branch: feat/SST-S5-01-01-precheck-ride-limit.
+- Branch: feat/SST-S5-01-01-ride-limit-precheck.
 
 ### SST-S5-01-02 – Implement the grouping step
 
@@ -142,7 +144,7 @@ Group the active students who live near one another.
 **Technical Considerations:**
 
 - FR-18 and BR-06. Absent students are excluded.
-- Branch: feat/SST-S5-01-02-grouping-step.
+- Branch: feat/SST-S5-01-02-deterministic-student-grouping.
 
 ### SST-S5-01-03 – Implement the vehicle assignment step
 
@@ -160,7 +162,7 @@ Assign each group to an available vehicle without exceeding its seats.
 **Technical Considerations:**
 
 - FR-19, BR-01, and BR-14.
-- Branch: feat/SST-S5-01-03-vehicle-assignment-step.
+- Branch: feat/SST-S5-01-03-capacity-aware-vehicle-assignment.
 
 ### SST-S5-01-04 – Implement the stop sequencing and the ride-time validation
 
@@ -180,7 +182,7 @@ Order the stops of each route and calculate the ride time of every student.
 **Technical Considerations:**
 
 - FR-20, FR-21, FR-22, BR-02, BR-03, and BR-17.
-- Branch: feat/SST-S5-01-04-stop-sequencing.
+- Branch: feat/SST-S5-01-04-stop-sequencing-ride-time.
 
 ### SST-S5-01-05 – Implement plan generation, review, approval, and trip creation
 
@@ -199,7 +201,7 @@ Expose the planning engine through the API and let the administrator review and 
 **Technical Considerations:**
 
 - FR-25, FR-26, BR-15, and NFR-17. Use a database transaction.
-- Branch: feat/SST-S5-01-05-plan-generation-approval.
+- Branch: feat/SST-S5-01-05-transactional-plan-approval.
 
 ### SST-S5-01-06 – Implement the trip lifecycle API
 
@@ -220,7 +222,7 @@ Implement the states and transitions of a trip with the safety check and the sto
 **Technical Considerations:**
 
 - FR-28 to FR-36, BR-07, BR-08, and BR-09. The safety-critical commands are only in the REST API (BR-22).
-- Branch: feat/SST-S5-01-06-trip-lifecycle-api.
+- Branch: feat/SST-S5-01-06-trip-safety-and-handover.
 
 ### SST-S5-01-07 – Implement the exceptions and the reports API
 
@@ -239,7 +241,7 @@ Record the exceptional situations and provide the main reports.
 **Technical Considerations:**
 
 - FR-37 to FR-42, FR-55, FR-56, and FR-58.
-- Branch: feat/SST-S5-01-07-exceptions-reports-api.
+- Branch: feat/SST-S5-01-07-incident-audit-and-reporting.
 
 ### SST-S5-01-08 – Add tests for the planning engine and the trip lifecycle
 
@@ -256,7 +258,7 @@ Test every business rule of the planning engine and of the trip lifecycle.
 **Technical Considerations:**
 
 - node:test and supertest.
-- Branch: feat/SST-S5-01-08-planning-lifecycle-tests.
+- Branch: docs/SST-S5-01-08-verification-and-ci-evidence.
 
 ## 5. Definition of Done (DoD)
 
@@ -432,3 +434,12 @@ meeting and their agreement with the established plan.
 | Preparation Note | This document was prepared retroactively on 2026-12-15 from the project history and the instructor's instructions. Estimates, effort points and reflections are reconstructed and must be confirmed by the author. |
 
 **End of Document**
+
+
+## Execution result — 27 December 2026
+- All eight child issues (#67–#74) are closed and registered as native children of #65.
+- Each child has a dedicated issue-specific branch and merged PR: #97, #98, #99, #100, #101, #103, #104 and #106.
+- Backend and frontend GitHub Actions checks passed on the respective delivery PRs.
+- Issue #70 corrected AM/PM stop sequencing, made planning buffer/dwell settings affect estimates, exposed arrival-window violations and rejected invalid coordinates/settings.
+- The final evidence report is docs/testing/sprint-5-verification-and-ci-evidence.md.
+- Known limitations remain explicit: estimates are straight-line calculations; administrator exception records are not persisted; no browser E2E or physical-device GPS certification is claimed; no map/road-routing provider or electronic sobriety/vehicle inspection is implemented.
