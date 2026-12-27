@@ -662,6 +662,20 @@ router.patch("/trips/:tripId/complete", asyncHandler(async (req, res) => {
         });
     }
 
+    const openIncidents = await models.Incident.findAll({
+        where: {
+            trip_id: context.trip.id,
+            state: "open"
+        }
+    });
+
+    if (openIncidents.length) {
+        return res.status(409).json({
+            message: "The trip cannot be completed while an incident remains open. An authorised administrator must record the incident outcome first.",
+            open_incident_ids: openIncidents.map(incident => Number(incident.id))
+        });
+    }
+
     const routeStops = await models.RouteStop.findAll({
         where: { route_id: context.route.id }
     });
