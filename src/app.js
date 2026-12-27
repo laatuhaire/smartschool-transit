@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { getAllowedOrigins } from "./config/cors.js";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import createAuthRouter from "./routes/auth.routes.js";
@@ -19,7 +20,17 @@ export function createApp(models = null, options = {}) {
     const app = express();
 
     app.use(helmet());
-    app.use(cors());
+    const allowedOrigins = getAllowedOrigins();
+
+    app.use(cors({
+        origin(origin, callback) {
+            if (!origin || allowedOrigins.has(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(null, false);
+        }
+    }));
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
 
