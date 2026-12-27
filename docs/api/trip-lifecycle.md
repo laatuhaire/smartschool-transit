@@ -90,3 +90,18 @@ The API records an inspection declaration and manager confirmation. It does not 
 - `PATCH /trips/:tripId/incidents/:incidentId`: only a school-scoped transport manager may update an incident. Resolving requires a non-empty outcome and records the resolving manager and timestamp. Reopening clears the previous resolution actor/time and outcome.
 - `GET /reports/incidents`: management reporting endpoint with date and state filters; it is the central incident report and should not be duplicated in the trip-specific API.
 - An in-progress trip cannot be completed while it has open incidents. The completion response identifies the unresolved incident IDs.
+
+
+## Driver trip detail response
+
+`GET /trips/:tripId` returns the authorised trip, route, plan direction, safety check, assigned route stops, recorded stop events and trip incidents. Drivers receive this response only for trips assigned to their linked driver profile.
+
+The driver web workflow uses the returned `routeStops` and `stopEvents` to show each assigned student by real student ID and the recorded outcome. It does not invent student names or pickup locations.
+
+## Driver stop, incident and completion actions
+
+- `POST /trips/:tripId/stops`: AM trips record `picked_up` or `absent`; PM trips record `dropped_off` or `absent`. Absence requires a reason.
+- `POST /trips/:tripId/incidents`: an assigned driver reports an incident while the trip is in progress.
+- `PATCH /trips/:tripId/complete`: completion is accepted only when all assigned students have the correct outcome and no incident remains open. The API returns HTTP 409 with the outstanding student or incident IDs when reconciliation is incomplete.
+
+The browser shows server responses and does not mark an action complete until the API confirms it.

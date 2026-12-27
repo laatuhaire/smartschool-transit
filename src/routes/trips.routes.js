@@ -291,15 +291,27 @@ router.get("/trips/:tripId", asyncHandler(async (req, res) => {
         where: { trip_id: context.trip.id }
     });
 
-    const stopEvents = await models.StopEvent.findAll({
-        where: { trip_id: context.trip.id }
-    });
+    const [stopEvents, routeStops, incidents] = await Promise.all([
+        models.StopEvent.findAll({
+            where: { trip_id: context.trip.id }
+        }),
+        models.RouteStop.findAll({
+            where: { route_id: context.route.id },
+            order: [["sequence_number", "ASC"]]
+        }),
+        models.Incident.findAll({
+            where: { trip_id: context.trip.id }
+        })
+    ]);
 
     return res.status(200).json({
         trip: context.trip,
         route: context.route,
+        direction: context.plan.direction,
         safetyCheck,
-        stopEvents
+        routeStops,
+        stopEvents,
+        incidents
     });
 }));
 
