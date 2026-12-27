@@ -747,61 +747,94 @@ function createPlanningRouter(models) {
                 }
             }
 
-            const allPlans = await models.Plan.findAll({
-                where: {
-                    school_id: plan.school_id,
-                    direction: plan.direction
+            const approvalResult = await models.Plan.sequelize.transaction(async transaction => {
+                const lockedPlan = await models.Plan.findByPk(plan.id, {
+                    transaction,
+                    lock: transaction.LOCK.UPDATE
+                });
+
+                if (!lockedPlan || lockedPlan.status !== "draft") {
+                    return {
+                        status: 409,
+                        message: "The plan is no longer a draft and cannot be approved."
+                    };
                 }
+
+                const allPlans = await models.Plan.findAll({
+                    where: {
+                        school_id: lockedPlan.school_id,
+                        direction: lockedPlan.direction
+                    },
+                    transaction,
+                    lock: transaction.LOCK.UPDATE
+                });
+
+                const previousPlans = allPlans.filter(previous =>
+                    Number(previous.id) !== Number(lockedPlan.id) &&
+                    Number(previous.school_id) === Number(lockedPlan.school_id) &&
+                    previous.direction === lockedPlan.direction &&
+                    previous.status === "approved" &&
+                    previous.is_valid === true
+                );
+
+                const newStart = new Date(String(lockedPlan.effective_from) + "T00:00:00.000Z");
+
+                if (Number.isNaN(newStart.getTime())) {
+                    return {
+                        status: 400,
+                        message: "The plan effective date is invalid."
+                    };
+                }
+
+                for (const previous of previousPlans) {
+                    const previousStart = new Date(
+                        String(previous.effective_from) + "T00:00:00.000Z"
+                    );
+
+                    if (
+                        Number.isNaN(previousStart.getTime()) ||
+                        previousStart >= newStart
+                    ) {
+                        return {
+                            status: 409,
+                            message: "The new plan must start after the currently approved plan."
+                        };
+                    }
+                }
+
+                const dayBefore = new Date(newStart);
+                dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
+                const previousEnd = dayBefore.toISOString().slice(0, 10);
+
+                for (const previous of previousPlans) {
+                    await previous.update({
+                        status: "superseded",
+                        is_valid: false,
+                        effective_until: previousEnd
+                    }, { transaction });
+                }
+
+                await lockedPlan.update({
+                    status: "approved",
+                    is_valid: true,
+                    effective_until: null
+                }, { transaction });
+
+                return {
+                    status: 200,
+                    plan: lockedPlan
+                };
             });
 
-            const previousPlans = allPlans.filter(previous =>
-                Number(previous.id) !== Number(plan.id) &&
-                Number(previous.school_id) === Number(plan.school_id) &&
-                previous.direction === plan.direction &&
-                previous.status === "approved" &&
-                previous.is_valid === true
-            );
-
-            const newStart = new Date(`${plan.effective_from}T00:00:00.000Z`);
-
-            if (Number.isNaN(newStart.getTime())) {
-                return res.status(400).json({ message: "The plan effective date is invalid." });
-            }
-
-            for (const previous of previousPlans) {
-                const previousStart = new Date(`${previous.effective_from}T00:00:00.000Z`);
-
-                if (
-                    Number.isNaN(previousStart.getTime()) ||
-                    previousStart >= newStart
-                ) {
-                    return res.status(409).json({
-                        message: "The new plan must start after the currently approved plan."
-                    });
-                }
-            }
-
-            const dayBefore = new Date(newStart);
-            dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
-            const previousEnd = dayBefore.toISOString().slice(0, 10);
-
-            for (const previous of previousPlans) {
-                await previous.update({
-                    status: "superseded",
-                    is_valid: false,
-                    effective_until: previousEnd
+            if (approvalResult.status !== 200) {
+                return res.status(approvalResult.status).json({
+                    message: approvalResult.message
                 });
             }
 
-            await plan.update({
-                status: "approved",
-                is_valid: true,
-                effective_until: null
-            });
-
             return res.json({
                 message: "Plan approved successfully.",
-                plan
+                plan: approvalResult.plan
             });
         } catch (error) {
             return res.status(500).json({

@@ -11,7 +11,8 @@ function record(data) {
         toJSON() {
             return { ...this };
         },
-        update: async function (updates) {
+        update: async function (updates, updateOptions = {}) {
+            this.lastUpdateOptions = updateOptions;
             Object.assign(this, updates);
             return this;
         }
@@ -64,6 +65,7 @@ function createMockModels(options = {}) {
     const plans = options.plans ?? [];
     const routes = options.routes ?? [];
     const stops = options.stops ?? [];
+    const transactionCalls = options.transactionCalls ?? [];
 
     return {
         User: {
@@ -118,6 +120,13 @@ function createMockModels(options = {}) {
         },
 
         Plan: {
+            sequelize: {
+                transaction: async callback => {
+                    const transaction = { LOCK: { UPDATE: "UPDATE" } };
+                    transactionCalls.push(transaction);
+                    return callback(transaction);
+                }
+            },
             create: async data => {
                 const plan = record({ id: plans.length + 1, ...data });
                 plans.push(plan);
