@@ -199,8 +199,10 @@ Do not treat mocked model tests as proof of a live production database integrati
 
 The intended hosted architecture uses two independently versioned images:
 
-- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:<commit-sha>`
-- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:<commit-sha>`
+- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-<full-commit-sha>`
+- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-<full-commit-sha>`
+
+The workflow also updates a `latest` convenience tag. Deploy the immutable `sha-<full-commit-sha>` tag, not `latest` alone.
 
 The production Compose reference is `docker-compose.production.yml`. It expects externally managed PostgreSQL and MongoDB Atlas; it does not create production database containers. Set the required values through protected deployment environment settings, including:
 - `BACKEND_IMAGE`, `FRONTEND_IMAGE`, `API_UPSTREAM`
