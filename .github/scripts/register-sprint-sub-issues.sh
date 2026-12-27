@@ -82,14 +82,12 @@ for child in 67 68 69 70 71 72 73 74; do
 done
 
 # Sprint 6 parent and its fifteen planned delivery items, including item 16.
-for child in 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 91; do
+for child in 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 91 92; do
   add_sub_issue 66 "$child"
 done
 
-# The production MongoDB connection implementation is a nested technical task
-# within the broader Atlas provisioning and live-persistence issue.
-add_sub_issue 87 90
+# PR #90 is a pull request, not an issue, so it remains linked in #87's
+# delivery history and is intentionally not registered as a native sub-issue.
 
 verify_children 65 67 68 69 70 71 72 73 74
-verify_children 66 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 91
-verify_children 87 90
+verify_children 66 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 91 92
