@@ -28,7 +28,11 @@ function createToken(overrides = {}) {
 }
 
 async function makeRequest(models, method, path, options = {}) {
-    const app = createApp(models);
+    const app = createApp(models, {
+        auditEntryModel: options.auditEntryModel ?? {
+            create: async () => ({})
+        }
+    });
     const server = app.listen(0);
 
     try {
@@ -242,6 +246,66 @@ function createScheduledTrip() {
     });
 }
 
+test("successful trip creation writes an audit entry", async () => {
+    const models = createMockModels();
+    const auditEntries = [];
+
+    const auditEntryModel = {
+        create: async entry => {
+            auditEntries.push(entry);
+            return entry;
+        }
+    };
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips",
+        {
+            token: createToken(),
+            auditEntryModel,
+            body: {
+                route_id: 1,
+                driver_id: 5,
+                vehicle_id: 1,
+                trip_date: "2026-12-18"
+            }
+        }
+    );
+
+    assert.equal(response.status, 201);
+    assert.equal(auditEntries.length, 1);
+    assert.equal(auditEntries[0].actor_id, 1);
+    assert.equal(auditEntries[0].action, "trip.created");
+    assert.equal(auditEntries[0].entity, "Trip");
+    assert.equal(auditEntries[0].entity_id, 1);
+});
+
+test("trip creation succeeds even when audit storage is unavailable", async () => {
+    const models = createMockModels();
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips",
+        {
+            token: createToken(),
+            auditEntryModel: {
+                create: async () => {
+                    throw new Error("Audit database unavailable");
+                }
+            },
+            body: {
+                route_id: 1,
+                driver_id: 5,
+                vehicle_id: 1,
+                trip_date: "2026-12-18"
+            }
+        }
+    );
+
+    assert.equal(response.status, 201);
+});
 test("trip endpoints require authentication", async () => {
     const response = await makeRequest(
         createMockModels(),
