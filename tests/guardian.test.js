@@ -93,7 +93,23 @@ test("guardian endpoint returns only linked student and pickup information", asy
 
     const query = getStudentQuery();
     assert.equal(query.where.guardian_id, 21);
+    assert.deepEqual(query.attributes, ["relationship", "is_primary"]);
     assert.equal(query.include[0].where.school_id, 3);
+    assert.deepEqual(query.include[0].attributes, [
+        "id",
+        "full_name",
+        "class_name",
+        "age_group",
+        "ride_limit_minutes",
+        "status"
+    ]);
+    assert.deepEqual(query.include[0].include[0].attributes, [
+        "id",
+        "label",
+        "latitude",
+        "longitude",
+        "is_active"
+    ]);
 });
 
 test("guardian endpoint rejects unauthenticated requests", async () => {
