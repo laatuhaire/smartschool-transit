@@ -101,6 +101,8 @@ export function initializeModels(sequelize) {
     belongsTo("StopEvent", "Student", "student_id", "student");
 
     belongsTo("Incident", "Trip", "trip_id", "trip");
+    belongsTo("Incident", "User", "reported_by", "reporter");
+    belongsTo("Incident", "User", "resolved_by", "resolver");
 
     belongsTo("LocationReport", "Trip", "trip_id", "trip");
     belongsTo("LocationReport", "Student", "student_id", "student");
