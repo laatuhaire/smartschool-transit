@@ -21,6 +21,9 @@
 - [ ] Incident report, manager resolution and trip completion safeguards.
 - [ ] Actual browser GPS submission and latest-location freshness, where permission is granted.
 - [ ] Reports and audit history.
+- [ ] Parent/Guardian sign-in and authenticated linked-student list.
+- [ ] Parent/Guardian cannot view another guardian's students; empty/error states are clear.
+- [ ] Parent portal displays only API-backed pickup information and does not invent trip status or notifications.
 
 ## Build, container and deployment evidence
 
