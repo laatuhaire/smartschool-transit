@@ -460,18 +460,27 @@ export default function AdminWorkspace({ session, onLogout }) {
     }, [session.token]);
 
     useEffect(() => {
-        if (activePage === "settings") loadSettings();
-        if (activePage === "vehicles") loadVehicles();
-        if (activePage === "drivers") loadDrivers();
-        if (activePage === "students") loadStudents();
-        if (activePage === "planning") {
-            loadPlans();
-            if (!isSystemAdmin) {
-                loadVehicles();
-                loadDrivers();
+        let cancelled = false;
+
+        queueMicrotask(() => {
+            if (cancelled) return;
+            if (activePage === "settings") loadSettings();
+            if (activePage === "vehicles") loadVehicles();
+            if (activePage === "drivers") loadDrivers();
+            if (activePage === "students") loadStudents();
+            if (activePage === "planning") {
+                loadPlans();
+                if (!isSystemAdmin) {
+                    loadVehicles();
+                    loadDrivers();
+                }
             }
-        }
-        if (activePage === "tracking") loadTrackingTrips();
+            if (activePage === "tracking") loadTrackingTrips();
+        });
+
+        return () => {
+            cancelled = true;
+        };
     }, [
         activePage,
         loadSettings,
@@ -486,7 +495,6 @@ export default function AdminWorkspace({ session, onLogout }) {
     // Refresh the selected trip's latest GPS position every 10 seconds.
     useEffect(() => {
         if (activePage !== "tracking" || !selectedTrackingTripId) {
-            setTrackingLocation(null);
             return undefined;
         }
 
