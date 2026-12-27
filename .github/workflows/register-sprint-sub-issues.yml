@@ -1,0 +1,40 @@
+name: Register native Sprint parent-child issue relationships
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/register-sprint-sub-issues.yml"
+      - ".github/scripts/register-sprint-sub-issues.sh"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/register-sprint-sub-issues.yml"
+      - ".github/scripts/register-sprint-sub-issues.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate hierarchy script syntax
+        run: bash -n .github/scripts/register-sprint-sub-issues.sh
+
+  register:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Register and verify native sub-issue relationships
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bash .github/scripts/register-sprint-sub-issues.sh
