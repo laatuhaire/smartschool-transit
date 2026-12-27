@@ -499,7 +499,6 @@ export default function AdminWorkspace({ session, onLogout }) {
         let cancelled = false;
 
         if (activePage !== "tracking" || !selectedTrackingTripId) {
-            setSelectedTripDetails(null);
             return undefined;
         }
 
