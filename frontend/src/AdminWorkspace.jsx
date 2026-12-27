@@ -2100,7 +2100,7 @@ export default function AdminWorkspace({ session, onLogout }) {
                                                     <p className="muted">Awaiting the assigned driver's safety declaration.</p>
                                                 ) : selectedTripDetails.safetyCheck.confirmed_by &&
                                                     selectedTripDetails.safetyCheck.confirmed_at ? (
-                                                    <p className="success-text">
+                                                    <p className="muted">
                                                         Confirmed by administrator (user #{selectedTripDetails.safetyCheck.confirmed_by})
                                                         {" "}at {new Date(selectedTripDetails.safetyCheck.confirmed_at).toLocaleString()}.
                                                     </p>
