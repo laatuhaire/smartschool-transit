@@ -348,10 +348,17 @@ router.post("/trips/:tripId/safety-check", asyncHandler(async (req, res) => {
     }
 
     const driver = await getDriverProfile(models, req);
+    const driverUser = driver
+        ? await models.User.findByPk(driver.user_id)
+        : null;
     const licenceValid = Boolean(
         driver &&
+        driver.verification_status === "verified" &&
         driver.licence_expiry &&
-        driver.licence_expiry >= context.trip.trip_date
+        driver.licence_expiry >= context.trip.trip_date &&
+        driverUser &&
+        typeof driverUser.status === "string" &&
+        driverUser.status.toLowerCase() === "active"
     );
 
     const now = new Date();
@@ -478,6 +485,52 @@ router.post("/trips/:tripId/stops", asyncHandler(async (req, res) => {
         });
     }
 
+    const studentEvents = await models.StopEvent.findAll({
+        where: {
+            trip_id: context.trip.id,
+            student_id: Number(student_id)
+        }
+    });
+
+    const previousStatuses = studentEvents.map(event => event.status);
+    const terminalStatuses = ["dropped_off", "absent"];
+
+    if (previousStatuses.some(eventStatus => terminalStatuses.includes(eventStatus))) {
+        return res.status(409).json({
+            message: "This student's stop record is already complete for the trip."
+        });
+    }
+
+    const direction = context.plan.direction;
+
+    if (direction === "AM") {
+        const validMorningTransition =
+            (status === "picked_up" && previousStatuses.length === 0) ||
+            (status === "absent" && previousStatuses.length === 0) ||
+            (status === "dropped_off" && previousStatuses.length === 1 &&
+                previousStatuses[0] === "picked_up");
+
+        if (!validMorningTransition) {
+            return res.status(409).json({
+                message: "Morning stop events must be recorded as picked_up then dropped_off, or absent."
+            });
+        }
+    } else if (direction === "PM") {
+        const validAfternoonTransition =
+            (status === "dropped_off" && previousStatuses.length === 0) ||
+            (status === "absent" && previousStatuses.length === 0);
+
+        if (!validAfternoonTransition) {
+            return res.status(409).json({
+                message: "Afternoon stop events must be recorded once as dropped_off or absent."
+            });
+        }
+    } else {
+        return res.status(400).json({
+            message: "The trip plan has an unsupported direction."
+        });
+    }
+
     const eventDeviceTime = device_time ? new Date(device_time) : new Date();
 
     if (Number.isNaN(eventDeviceTime.getTime())) {
@@ -524,6 +577,29 @@ router.patch("/trips/:tripId/complete", asyncHandler(async (req, res) => {
     if (context.trip.state !== "in_progress") {
         return res.status(400).json({
             message: "Only trips in progress can be completed."
+        });
+    }
+
+    const routeStops = await models.RouteStop.findAll({
+        where: { route_id: context.route.id }
+    });
+    const stopEvents = await models.StopEvent.findAll({
+        where: { trip_id: context.trip.id }
+    });
+
+    const completedStudentIds = new Set(
+        stopEvents
+            .filter(event => event.status === "dropped_off" || event.status === "absent")
+            .map(event => Number(event.student_id))
+    );
+    const outstandingStudentIds = routeStops
+        .map(stop => Number(stop.student_id))
+        .filter(studentId => !completedStudentIds.has(studentId));
+
+    if (outstandingStudentIds.length) {
+        return res.status(409).json({
+            message: "The trip cannot be completed until every assigned student is recorded as dropped_off or absent.",
+            outstanding_student_ids: outstandingStudentIds
         });
     }
 
