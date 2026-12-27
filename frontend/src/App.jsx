@@ -148,15 +148,27 @@ function TripDetails({
     gpsLocation,
     gpsStatus,
     gpsError,
+    onRecordStop,
+    onReportIncident,
+    onCompleteTrip,
 }) {
     const safetyCheck = details?.safetyCheck;
     const route = details?.route;
+    const routeStops = details?.routeStops ?? [];
+    const stopEvents = details?.stopEvents ?? [];
+    const incidents = details?.incidents ?? [];
+    const direction = details?.direction ?? "AM";
+    const [absenceReasons, setAbsenceReasons] = useState({});
+    const [incidentType, setIncidentType] = useState("vehicle_breakdown");
+    const stopEventsByStudent = new Map(
+        stopEvents.map(event => [Number(event.student_id), event])
+    );
 
     const canStart =
         trip.state === "scheduled" &&
         safetyCheck?.licence_valid === true &&
         safetyCheck?.inspection_recorded === true &&
-        Boolean(safetyCheck?.confirmed_at);
+        Boolean(safetyCheck?.confirmed_by && safetyCheck?.confirmed_at);
 
     return (
         <section className="details-panel">
@@ -218,8 +230,8 @@ function TripDetails({
                     {safetyCheck ? (
                         <div className="safety-result">
                             <p>
-                                Declaration recorded:{" "}
-                                {formatDateTime(safetyCheck.confirmed_at)}
+                                Driver declaration:{" "}
+                                {formatDateTime(safetyCheck.driver_declared_at)}
                             </p>
                             <p>
                                 Licence valid:{" "}
@@ -233,12 +245,20 @@ function TripDetails({
                                     {safetyCheck.inspection_recorded ? "Yes" : "No"}
                                 </strong>
                             </p>
+                            <p>
+                                Administrator confirmation:{" "}
+                                <strong>
+                                    {safetyCheck.confirmed_by
+                                        ? "Confirmed " + formatDateTime(safetyCheck.confirmed_at)
+                                        : "Awaiting transport administrator"}
+                                </strong>
+                            </p>
 
                             {!canStart && (
-                                <div className="alert error">
-                                    The server has not authorised this trip to
-                                    start. Contact your transport administrator
-                                    if the licence status is incorrect.
+                                <div className={safetyCheck.licence_valid && safetyCheck.inspection_recorded ? "alert info" : "alert error"}>
+                                    {safetyCheck.licence_valid && safetyCheck.inspection_recorded
+                                        ? "Your declaration is recorded. The trip can start after a transport administrator confirms the safety check."
+                                        : "The safety declaration did not pass the server checks. Contact your transport administrator before the trip."}
                                 </div>
                             )}
                         </div>
@@ -336,6 +356,142 @@ function TripDetails({
                         {tracking ? "Stop GPS sharing" : "Start GPS sharing"}
                     </button>
                 </section>
+            )}
+
+            {trip.state === "in_progress" && (
+                <>
+                    <section className="subsection handover-section">
+                        <div className="section-heading">
+                            <div>
+                                <h3>Student handover</h3>
+                                <p className="muted">
+                                    Record the actual outcome for every student assigned to this route.
+                                </p>
+                            </div>
+                            <span className="status-pill">{direction} route</span>
+                        </div>
+
+                        {routeStops.length === 0 ? (
+                            <p className="empty-state">
+                                No route stops were returned for this trip. Contact transport management before completing the trip.
+                            </p>
+                        ) : (
+                            <div className="handover-list">
+                                {routeStops
+                                    .slice()
+                                    .sort((a, b) => Number(a.sequence_number) - Number(b.sequence_number))
+                                    .map(stop => {
+                                        const event = stopEventsByStudent.get(Number(stop.student_id));
+                                        const expectedOutcome = direction === "AM" ? "picked_up" : "dropped_off";
+                                        const isAccountedFor = event && (
+                                            event.status === expectedOutcome || event.status === "absent"
+                                        );
+
+                                        return (
+                                            <article className="handover-item" key={stop.id}>
+                                                <div className="handover-item-heading">
+                                                    <div>
+                                                        <strong>Stop {stop.sequence_number} · Student #{stop.student_id}</strong>
+                                                        <span>Planned time: {stop.planned_time || "Not recorded"}</span>
+                                                    </div>
+                                                    {event ? <StatusPill state={event.status} /> : <span className="status-pill">Not recorded</span>}
+                                                </div>
+
+                                                {!isAccountedFor && (
+                                                    <div className="handover-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="primary-button"
+                                                            disabled={busy}
+                                                            onClick={() => onRecordStop(stop.student_id, expectedOutcome)}
+                                                        >
+                                                            Mark {expectedOutcome.replace("_", " ")}
+                                                        </button>
+                                                        <div className="absence-action">
+                                                            <input
+                                                                type="text"
+                                                                maxLength={100}
+                                                                value={absenceReasons[stop.student_id] || ""}
+                                                                onChange={event => setAbsenceReasons(current => ({
+                                                                    ...current,
+                                                                    [stop.student_id]: event.target.value
+                                                                }))}
+                                                                placeholder="Reason if student is absent"
+                                                                aria-label={"Absence reason for student " + stop.student_id}
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                className="secondary-button"
+                                                                disabled={busy || !absenceReasons[stop.student_id]?.trim()}
+                                                                onClick={() => onRecordStop(stop.student_id, "absent", absenceReasons[stop.student_id].trim())}
+                                                            >
+                                                                Mark absent
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {event?.reason && <p className="muted small-text">Recorded reason: {event.reason}</p>}
+                                            </article>
+                                        );
+                                    })}
+                            </div>
+                        )}
+                    </section>
+
+                    <section className="subsection incident-section">
+                        <h3>Report an incident</h3>
+                        <p className="muted">
+                            Report a problem on this active trip. An administrator must record the outcome before the trip can be completed.
+                        </p>
+                        <form
+                            className="incident-form"
+                            onSubmit={event => {
+                                event.preventDefault();
+                                onReportIncident(incidentType);
+                            }}
+                        >
+                            <label htmlFor="incident-type">Incident type</label>
+                            <input
+                                id="incident-type"
+                                type="text"
+                                maxLength={20}
+                                value={incidentType}
+                                onChange={event => setIncidentType(event.target.value)}
+                                required
+                            />
+                            <button type="submit" className="secondary-button" disabled={busy || !incidentType.trim()}>
+                                Report incident
+                            </button>
+                        </form>
+
+                        {incidents.length > 0 && (
+                            <div className="incident-list">
+                                <h4>Reported incidents</h4>
+                                {incidents.map(incident => (
+                                    <article className="incident-item" key={incident.id}>
+                                        <div>
+                                            <strong>{incident.incident_type.replaceAll("_", " ")}</strong>
+                                            <span>{formatDateTime(incident.reported_at)}</span>
+                                        </div>
+                                        <StatusPill state={incident.state} />
+                                        {incident.outcome && <p className="muted small-text">{incident.outcome}</p>}
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+
+                    <section className="subsection completion-section">
+                        <h3>Complete trip</h3>
+                        <p className="muted">
+                            The server checks that every assigned student is accounted for and all reported incidents have been resolved.
+                        </p>
+                        <button type="button" className="primary-button" disabled={busy} onClick={onCompleteTrip}>
+                            Complete trip
+                        </button>
+                    </section>
+                </>
             )}
 
             {trip.state === "completed" && (
@@ -510,6 +666,67 @@ function App() {
                 { method: "PATCH" }
             );
 
+            setTracking(false);
+            await refreshDetails();
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function recordStop(studentId, status, reason = null) {
+        if (!selectedTrip) return;
+
+        setBusy(true);
+        setError("");
+
+        try {
+            await apiRequest(
+                `/trips/${selectedTrip.id}/stops`,
+                session.token,
+                { method: "POST", body: JSON.stringify({ student_id: studentId, status, reason }) }
+            );
+            await refreshDetails();
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function reportIncident(incidentTypeValue) {
+        if (!selectedTrip || !incidentTypeValue.trim()) return;
+
+        setBusy(true);
+        setError("");
+
+        try {
+            await apiRequest(
+                `/trips/${selectedTrip.id}/incidents`,
+                session.token,
+                { method: "POST", body: JSON.stringify({ incident_type: incidentTypeValue.trim() }) }
+            );
+            await refreshDetails();
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function completeTrip() {
+        if (!selectedTrip) return;
+
+        setBusy(true);
+        setError("");
+
+        try {
+            await apiRequest(
+                `/trips/${selectedTrip.id}/complete`,
+                session.token,
+                { method: "PATCH", body: JSON.stringify({}) }
+            );
             setTracking(false);
             await refreshDetails();
         } catch (requestError) {
@@ -769,6 +986,9 @@ function App() {
                                 gpsLocation={gpsLocation}
                                 gpsStatus={gpsStatus}
                                 gpsError={gpsError}
+                                onRecordStop={recordStop}
+                                onReportIncident={reportIncident}
+                                onCompleteTrip={completeTrip}
                             />
                         ) : (
                             <section className="details-panel">
