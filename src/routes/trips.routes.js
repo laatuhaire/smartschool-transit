@@ -190,6 +190,20 @@ router.post("/trips", asyncHandler(async (req, res) => {
         });
     }
 
+    const existingTrip = await models.Trip.findOne({
+        where: {
+            route_id: route.id,
+            trip_date
+        }
+    });
+
+    if (existingTrip) {
+        return res.status(409).json({
+            message: "A trip already exists for this route and date.",
+            existing_trip_id: existingTrip.id
+        });
+    }
+
     const driver = await models.Driver.findByPk(driver_id);
 
     if (!driver) {
