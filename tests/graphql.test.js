@@ -123,16 +123,24 @@ test("GraphQL retrieves an individual trip and plan", async () => {
 
 test("Parent/Guardian cannot access GraphQL trip or plan queries", async () => {
     const credentials = token(5, "Parent/Guardian", 10);
-    const result = await graphqlRequest(
+
+    const tripsResult = await graphqlRequest(
         createModels(),
-        "{ trips { id } plans { id } }",
+        "{ trips { id } }",
         credentials
     );
+    assert.equal(tripsResult.status, 200);
+    assert.ok(tripsResult.body.errors?.length);
+    assert.equal(tripsResult.body.data, null);
 
-    assert.equal(result.status, 200);
-    assert.ok(result.body.errors?.length >= 2);
-    assert.equal(result.body.data.trips, null);
-    assert.equal(result.body.data.plans, null);
+    const plansResult = await graphqlRequest(
+        createModels(),
+        "{ plans { id } }",
+        credentials
+    );
+    assert.equal(plansResult.status, 200);
+    assert.ok(plansResult.body.errors?.length);
+    assert.equal(plansResult.body.data, null);
 });
 
 test("GraphQL rejects requests without a query document", async () => {
