@@ -420,13 +420,23 @@ function App() {
 
 
     useEffect(() => {
-        if (session?.token && session.user?.role === "Driver") {
-            loadTrips(session.token);
-        } else {
-            setTrips([]);
-            setSelectedTrip(null);
-            setDetails(null);
-        }
+        let cancelled = false;
+
+        queueMicrotask(() => {
+            if (cancelled) return;
+
+            if (session?.token && session.user?.role === "Driver") {
+                loadTrips(session.token);
+            } else {
+                setTrips([]);
+                setSelectedTrip(null);
+                setDetails(null);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
     }, [session?.token, session?.user?.role, loadTrips]);
 
     async function openTrip(trip) {
@@ -519,9 +529,11 @@ function App() {
         }
 
         if (!navigator.geolocation) {
-            setGpsError("This browser does not support geolocation.");
-            setGpsStatus("GPS unavailable.");
-            setTracking(false);
+            queueMicrotask(() => {
+                setGpsError("This browser does not support geolocation.");
+                setGpsStatus("GPS unavailable.");
+                setTracking(false);
+            });
             return undefined;
         }
 
