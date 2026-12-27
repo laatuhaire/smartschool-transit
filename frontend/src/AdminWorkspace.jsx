@@ -103,7 +103,9 @@ export default function AdminWorkspace({ session, onLogout }) {
     const schoolId = session.user?.school_id;
     const isSystemAdmin = session.user?.role === "System Administrator";
 
-    const [activePage, setActivePage] = useState("settings");
+    const [activePage, setActivePage] = useState("dashboard");
+    const [dashboardSummary, setDashboardSummary] = useState(null);
+    const [dashboardLoading, setDashboardLoading] = useState(false);
 
     const [settings, setSettings] = useState(emptySettings);
     const [settingsLoading, setSettingsLoading] = useState(false);
@@ -252,6 +254,38 @@ export default function AdminWorkspace({ session, onLogout }) {
             setError(requestError.message);
         } finally {
             setDriversLoading(false);
+        }
+    }, [session.token, clearFeedback]);
+
+    const loadDashboard = useCallback(async () => {
+        setDashboardLoading(true);
+        clearFeedback();
+
+        try {
+            const [vehicleResult, driverResult, studentResult, tripResult] =
+                await Promise.all([
+                    apiRequest("/vehicles", session.token),
+                    apiRequest("/drivers", session.token),
+                    apiRequest("/students?page=1&limit=1", session.token),
+                    apiRequest("/trips", session.token)
+                ]);
+
+            const tripsForAccessScope = Array.isArray(tripResult.trips)
+                ? tripResult.trips
+                : [];
+
+            setDashboardSummary({
+                vehicles: Array.isArray(vehicleResult.data) ? vehicleResult.data.length : 0,
+                drivers: Array.isArray(driverResult.data) ? driverResult.data.length : 0,
+                students: Number(studentResult.pagination?.total ?? studentResult.data?.length ?? 0),
+                trips: tripsForAccessScope.length,
+                activeTrips: tripsForAccessScope.filter(trip => trip.state === "in_progress").length
+            });
+        } catch (requestError) {
+            setDashboardSummary(null);
+            setError(requestError.message);
+        } finally {
+            setDashboardLoading(false);
         }
     }, [session.token, clearFeedback]);
 
@@ -467,6 +501,7 @@ export default function AdminWorkspace({ session, onLogout }) {
 
         queueMicrotask(() => {
             if (cancelled) return;
+            if (activePage === "dashboard") loadDashboard();
             if (activePage === "settings") loadSettings();
             if (activePage === "vehicles") loadVehicles();
             if (activePage === "drivers") loadDrivers();
@@ -486,6 +521,7 @@ export default function AdminWorkspace({ session, onLogout }) {
         };
     }, [
         activePage,
+        loadDashboard,
         loadSettings,
         loadVehicles,
         loadDrivers,
@@ -1114,6 +1150,7 @@ export default function AdminWorkspace({ session, onLogout }) {
     }
 
     const navigation = [
+        { id: "dashboard", label: "Overview", icon: "▦" },
         { id: "settings", label: "School settings", icon: "⚙" },
         { id: "vehicles", label: "Vehicle management", icon: "▰" },
         { id: "drivers", label: "Driver profiles", icon: "♙" },
@@ -1126,6 +1163,7 @@ export default function AdminWorkspace({ session, onLogout }) {
     ];
 
     const pageTitles = {
+        dashboard: "Transport overview",
         settings: "School settings",
         vehicles: "Vehicle management",
         drivers: "Driver profiles",
@@ -1196,6 +1234,70 @@ export default function AdminWorkspace({ session, onLogout }) {
 
                 {error && <div className="alert error admin-feedback">{error}</div>}
                 {message && <div className="alert success admin-feedback">{message}</div>}
+
+                {activePage === "dashboard" && (
+                    <section className="admin-panel dashboard-panel">
+                        <div className="section-heading">
+                            <div>
+                                <p className="eyebrow">OVERVIEW</p>
+                                <h2>School transport at a glance</h2>
+                                <p className="muted">
+                                    Live totals from the records your account is authorised to access.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                className="secondary-button"
+                                onClick={loadDashboard}
+                                disabled={dashboardLoading}
+                            >
+                                {dashboardLoading ? "Refreshing..." : "Refresh overview"}
+                            </button>
+                        </div>
+
+                        {dashboardLoading ? (
+                            <p className="empty-state">Loading transport overview...</p>
+                        ) : dashboardSummary ? (
+                            <div className="dashboard-summary-grid">
+                                <article className="dashboard-summary-card">
+                                    <span>Students</span>
+                                    <strong>{dashboardSummary.students}</strong>
+                                    <small>Student records</small>
+                                </article>
+                                <article className="dashboard-summary-card">
+                                    <span>Vehicles</span>
+                                    <strong>{dashboardSummary.vehicles}</strong>
+                                    <small>Registered vehicles</small>
+                                </article>
+                                <article className="dashboard-summary-card">
+                                    <span>Drivers</span>
+                                    <strong>{dashboardSummary.drivers}</strong>
+                                    <small>Driver profiles</small>
+                                </article>
+                                <article className="dashboard-summary-card">
+                                    <span>Trips</span>
+                                    <strong>{dashboardSummary.trips}</strong>
+                                    <small>Recorded trips</small>
+                                </article>
+                                <article className="dashboard-summary-card dashboard-summary-highlight">
+                                    <span>In-progress trips</span>
+                                    <strong>{dashboardSummary.activeTrips}</strong>
+                                    <small>Trips currently marked in progress</small>
+                                </article>
+                            </div>
+                        ) : (
+                            <p className="empty-state">
+                                Overview data is unavailable. Refresh the page or check the API connection.
+                            </p>
+                        )}
+
+                        <p className="muted small-text dashboard-scope-note">
+                            {isSystemAdmin
+                                ? "These totals include records across schools that the System Administrator can access."
+                                : "These totals are restricted to your assigned school."}
+                        </p>
+                    </section>
+                )}
 
                 {activePage === "settings" && (
                     <section className="admin-panel">
