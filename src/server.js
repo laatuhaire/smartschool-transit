@@ -31,7 +31,7 @@ const startServer = async () => {
 
         const app = createApp(models);
 
-        app.listen(PORT, () => {
+        app.listen(PORT, "0.0.0.0", () => {
             console.log(`SmartSchool Transit API running on port ${PORT}`);
         });
     } catch (error) {
