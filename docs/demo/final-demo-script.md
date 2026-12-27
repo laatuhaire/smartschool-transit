@@ -1,0 +1,81 @@
+# SmartSchool Transit MVP demonstration script
+
+**Target presentation window:** 28–30 December 2026  
+**Recommended duration:** 7–10 minutes  
+**Demonstration mode:** local Docker Compose or the verified Render deployment, if the deployment smoke checks have passed.
+
+## Before the demonstration
+
+1. Use a clean demo school and accounts. Prefix demo records with `DEMO` so they cannot be confused with real school data.
+2. Start the full Docker Compose stack or confirm that the Render frontend, backend, PostgreSQL and Atlas checks are healthy.
+3. Create the first System Administrator through the first-run setup screen/API. Do not use shared/default credentials.
+4. Create a Transport Administrator and a Driver account with the required school and driver-profile relationships.
+5. Create a small set of demo students, guardian links, pickup points and an active vehicle with a valid capacity.
+6. Use only test data. Do not enter real children's names, addresses, phone numbers or medical details.
+7. On the driver's browser, grant location permission only if you intend to show actual browser GPS. Do not inject or fabricate coordinates.
+
+## Walkthrough
+
+### 1. Administrator sign-in and school setup
+
+- Sign in as the System Administrator.
+- Show the role-aware administrator workspace and school settings.
+- Open the account/management areas and show the demo driver, vehicle, students and pickup points.
+- Explain that role, school and assigned-trip access is enforced by the backend, not merely by hidden UI controls.
+
+### 2. Planning and vehicle allocation
+
+- Open planning and generate a small AM plan for the demo students.
+- Show student grouping, capacity-aware vehicle assignment and the route sequence.
+- Point out any ride-time pre-check warnings and the configured buffer/arrival window.
+- Review and approve the plan before creating the trip.
+- Explain that distance/time estimates use straight-line Haversine calculations, not road-navigation ETAs.
+
+### 3. Trip creation and safety handover
+
+- Create a trip from the approved route and assign the demo driver and active vehicle.
+- Sign out of the administrator workspace and sign in as the assigned driver in a phone-sized browser view.
+- Open the assigned trip and submit the driver's safety declaration.
+- Return to the administrator workspace, select the trip and confirm the declaration after reviewing the recorded licence and inspection status.
+- Return to the driver view and refresh trip details. Show that Start trip becomes available only after the administrator confirmation is present.
+
+### 4. Driver trip operation
+
+- Start the trip as the assigned driver.
+- If showing GPS, allow the browser to share its actual location and show the last-received coordinates and freshness. Do not claim native background tracking or a live map.
+- Record the correct AM pickup or PM drop-off outcome for a demo student.
+- If demonstrating absence, provide a clear reason and show the saved outcome.
+- Explain that a student must be on the trip's route and duplicate stop outcomes are rejected.
+
+### 5. Incident handling and completion
+
+- Report a demo incident from the active trip.
+- Sign in as the Transport Administrator and show the incident with its trip, reporter and timestamp.
+- Record a resolution outcome as the administrator.
+- Return to the driver and complete the trip only after all route students have an outcome and all incidents are resolved.
+- Show the trip history/report/audit entry created by the workflow.
+
+### 6. Close with honest limitations
+
+State clearly:
+- The current UI is a browser MVP for administrators and drivers; Parent/Guardian API access exists, but a dedicated parent browser workspace is not included.
+- There is no configured map provider, address search, road routing or live map.
+- GPS is browser geolocation while the driver uses the app and grants permission; native background tracking is not implemented.
+- The safety workflow records a driver declaration and administrator confirmation; it does not measure sobriety or electronically inspect a vehicle or physical licence.
+- Real-time push updates are deferred; the dashboard uses its supported polling/refresh behaviour.
+- Render free web services can sleep after inactivity, and the free PostgreSQL database is temporary. If presenting locally, say it is a local Docker demonstration rather than a deployed production service.
+
+## If Render deployment is not ready
+
+Use the local Docker Compose stack for the browser walkthrough. Say explicitly that production Render/Atlas deployment remains a separate verification task. Do not show a guessed URL, fabricated health response or simulated database record.
+
+## Evidence to capture
+
+- Administrator workspace showing actual demo-school records.
+- Approved plan and generated route/vehicle allocation.
+- Driver phone-width trip view and actual safety declaration status.
+- Administrator safety confirmation and driver start readiness.
+- Actual GPS freshness if device permission is granted.
+- Student stop outcomes, incident resolution and completed trip.
+- Relevant CI runs and GHCR image SHA tags.
+- Deployment health and database read/write evidence only if those checks have genuinely passed.
