@@ -281,6 +281,22 @@ function createPlanningRouter(models) {
                 });
             }
 
+            // This pre-check is an estimate only: it uses straight-line distance and
+            // the documented average speed, not a road-network route.
+            const rideLimitPrecheck = eligibleStudents.map(student => {
+                const directDistance = distanceKm(school, student.pickup);
+                const directRideMinutes = travelMinutes(directDistance);
+                const rideLimitMinutes = Number(student.ride_limit_minutes);
+
+                return {
+                    student_id: student.id,
+                    direct_distance_km: Number(directDistance.toFixed(2)),
+                    direct_ride_minutes: directRideMinutes,
+                    ride_limit_minutes: rideLimitMinutes,
+                    exceeds_ride_limit: directRideMinutes > rideLimitMinutes
+                };
+            });
+
             const availableVehicles = vehicles.filter(vehicle =>
                 Number(vehicle.passenger_seats) > 0 &&
                 Number(vehicle.km_per_litre) > 0
@@ -373,6 +389,11 @@ function createPlanningRouter(models) {
                 message: "Proposed route plan generated.",
                 plan: plan.toJSON(),
                 routes: createdRoutes,
+                ride_limit_precheck: {
+                    method: "Haversine straight-line distance",
+                    students: rideLimitPrecheck,
+                    exceeded_count: rideLimitPrecheck.filter(item => item.exceeds_ride_limit).length
+                },
                 estimates: {
                     method: "Haversine straight-line distance",
                     assumed_average_speed_kmh: AVERAGE_SPEED_KMH,
