@@ -156,7 +156,7 @@ function TripDetails({
         trip.state === "scheduled" &&
         safetyCheck?.licence_valid === true &&
         safetyCheck?.inspection_recorded === true &&
-        Boolean(safetyCheck?.confirmed_at);
+        Boolean(safetyCheck?.confirmed_by && safetyCheck?.confirmed_at);
 
     return (
         <section className="details-panel">
@@ -218,8 +218,16 @@ function TripDetails({
                     {safetyCheck ? (
                         <div className="safety-result">
                             <p>
-                                Declaration recorded:{" "}
-                                {formatDateTime(safetyCheck.confirmed_at)}
+                                Driver declaration submitted:{" "}
+                                {formatDateTime(safetyCheck.driver_declared_at)}
+                            </p>
+                            <p>
+                                Administrator confirmation:{" "}
+                                <strong>
+                                    {safetyCheck.confirmed_by && safetyCheck.confirmed_at
+                                        ? `Confirmed at ${formatDateTime(safetyCheck.confirmed_at)}`
+                                        : "Awaiting transport administrator"}
+                                </strong>
                             </p>
                             <p>
                                 Licence valid:{" "}
@@ -236,9 +244,11 @@ function TripDetails({
 
                             {!canStart && (
                                 <div className="alert error">
-                                    The server has not authorised this trip to
-                                    start. Contact your transport administrator
-                                    if the licence status is incorrect.
+                                    {!safetyCheck.inspection_recorded
+                                        ? "The vehicle inspection is not recorded as complete. Contact your transport administrator."
+                                        : !safetyCheck.licence_valid
+                                            ? "The assigned driver's licence is not valid for this trip date. Contact your transport administrator."
+                                            : "Your declaration is recorded and is awaiting transport administrator confirmation. Refresh trip details after the administrator confirms it."}
                                 </div>
                             )}
                         </div>
