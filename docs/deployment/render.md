@@ -8,7 +8,7 @@ The Render Blueprint in the repository root defines three resources:
 - `smartschool-transit-web`: free web service using the immutable GHCR frontend image and Nginx API proxy.
 - `smartschool-transit-postgres`: free PostgreSQL 17 database with internal-only access.
 
-MongoDB remains on MongoDB Atlas. The Atlas connection string and JWT secret are prompted as secrets and are never committed.
+MongoDB remains on MongoDB Atlas. The Atlas connection string is prompted as a secret. Render generates the JWT secret automatically; neither value is committed.
 
 ## Before creating the Blueprint
 
@@ -39,19 +39,19 @@ Do not commit the Atlas URI or database password.
 1. Push/merge the Render Blueprint to the repository's `main` branch.
 2. In Render, choose **New → Blueprint** and connect `laatuhaire/smartschool-transit`.
 3. Review the three resources. Confirm that both web services and the PostgreSQL database use the `free` plan.
-4. Enter the prompted `MONGODB_ATLAS_URI` and `JWT_SECRET` values.
+4. Enter the prompted `MONGODB_ATLAS_URI` value. Render generates `JWT_SECRET` automatically.
 5. Apply the Blueprint and wait for the database and both services to become healthy.
 
-The backend container runs `sequelize-cli db:migrate` before starting the API. It requires the Render PostgreSQL settings and Atlas URI to be present.
+The backend container runs `sequelize-cli db:migrate` before starting the API. It receives the Render PostgreSQL `DATABASE_URL` connection string and the protected Atlas URI.
 
 ## Pinned images
 
-The Blueprint pins both services to the same verified main commit:
+The Blueprint pins both services to the same verified main commit with managed-Postgres URL support:
 
-`3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9`
+`10b4aabca97fe7f706d9d8e27b496059388ac9e1`
 
-- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9`
-- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9`
+- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1`
+- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1`
 
 To deploy a later release, update both image URLs to the same successful main-branch publication SHA. Do not use `latest` as the production pin.
 
