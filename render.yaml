@@ -4,7 +4,7 @@ databases:
     user: smartschool_user
     plan: free
     region: singapore
-    postgresMajorVersion: 17
+    postgresMajorVersion: "17"
     ipAllowList: []
 
 services:
@@ -36,7 +36,7 @@ services:
       - key: JWT_EXPIRES_IN
         value: 15m
       - key: CORS_ORIGINS
-        value: https://smartschool-transit-web.onrender.com
+        sync: false
 
   - type: web
     name: smartschool-transit-web
@@ -52,6 +52,9 @@ services:
     healthCheckPath: /healthz
     envVars:
       - key: API_UPSTREAM
-        value: https://smartschool-transit-api.onrender.com
+        fromService:
+          name: smartschool-transit-api
+          type: web
+          property: hostport
       - key: PORT
         value: "10000"
