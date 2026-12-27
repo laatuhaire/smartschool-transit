@@ -30,7 +30,7 @@ The project is being delivered as a student MVP. It uses real backend APIs and p
 - **System Administrator** — first-run school setup and school administration.
 - **Transport Administrator** — school transport settings, fleet, drivers, students, planning, trip assignment and oversight.
 - **Driver** — assigned trips, safety declaration, student stop outcomes, incident reporting and trip completion.
-- **Parent/Guardian** — sign-in and access to students linked to the authenticated guardian record.
+- **Parent/Guardian** — API authentication and access to students linked to the authenticated guardian record. A dedicated Parent/Guardian browser workspace is not part of the current administrator/driver MVP.
 
 Role, school and assigned-trip restrictions are enforced by the backend; hiding a button in the browser is not treated as an access-control boundary.
 
@@ -199,7 +199,7 @@ GitHub Actions is the automated verification gate:
 
 Do not treat mocked model tests as proof of a live production database integration. The current verification report records focused planning, trip, GPS and reporting cases and explains what CI does not exercise:
 
-[ Sprint 5 verification and CI evidence](docs/testing/sprint-5-verification-and-ci-evidence.md)
+[Sprint 5 verification and CI evidence](docs/testing/sprint-5-verification-and-ci-evidence.md)
 
 ## Deployment status
 
