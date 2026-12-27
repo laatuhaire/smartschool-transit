@@ -42,3 +42,11 @@
 - [ ] Known limitations and deferred features are stated honestly.
 - [ ] Screenshots or short screen recording are captured from the actual application.
 - [ ] Final documentation and evidence are ready by 30 December 2026.
+
+
+## Latest immutable GHCR release
+
+- [x] Backend and frontend images published from commit `58c8c67ef0e2d01ee3cead1cf117282fdaca74dd` by [GHCR workflow run #52113949169](https://github.com/laatuhaire/smartschool-transit/actions/runs/52113949169).
+- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-58c8c67ef0e2d01ee3cead1cf117282fdaca74dd`.
+- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-58c8c67ef0e2d01ee3cead1cf117282fdaca74dd`.
+- The Render Blueprint image references are being updated to this same verified source SHA; no live Render deployment is claimed.
