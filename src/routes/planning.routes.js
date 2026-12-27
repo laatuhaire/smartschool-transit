@@ -350,7 +350,9 @@ function createPlanningRouter(models) {
                 return res.status(400).json({
                     message: "There are not enough active vehicle seats for all eligible students.",
                     eligible_students: eligibleStudents.length,
-                    available_seats: totalCapacity
+                    available_seats: totalCapacity,
+                    capacity_shortfall: Math.max(0, eligibleStudents.length - totalCapacity),
+                    unassigned_student_ids: eligibleStudents.map(student => student.id)
                 });
             }
 
