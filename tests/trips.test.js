@@ -70,7 +70,8 @@ function createMockModels(options = {}) {
         status: "approved",
         is_valid: true,
         effective_from: "2026-01-01",
-        effective_until: "2027-12-31"
+        effective_until: "2027-12-31",
+        direction: options.planDirection ?? "AM"
     });
 
     const route = record({
@@ -84,13 +85,13 @@ function createMockModels(options = {}) {
         user_id: 2,
         licence_number: "DL-12345",
         licence_expiry: "2027-12-31",
-        verification_status: "verified"
+        verification_status: options.driverVerificationStatus ?? "verified"
     });
 
     const vehicle = record({
         id: 1,
         school_id: 10,
-        status: "active"
+        status: options.vehicleStatus ?? "active"
     });
 
     return {
@@ -199,10 +200,22 @@ function createMockModels(options = {}) {
                         id: 1,
                         route_id: query.where.route_id,
                         student_id: query.where.student_id
-                    }
+                    },
+            findAll: async () => options.routeStops ?? [{
+                id: 1,
+                route_id: 1,
+                student_id: 1,
+                sequence_number: 1
+            }]
         },
 
         StopEvent: {
+            findOne: async query =>
+                stopEvents.find(item =>
+                    Number(item.trip_id) === Number(query.where.trip_id) &&
+                    Number(item.student_id) === Number(query.where.student_id)
+                ) ?? null,
+
             findAll: async query =>
                 stopEvents.filter(item =>
                     Number(item.trip_id) === Number(query.where.trip_id)
@@ -463,7 +476,9 @@ test("Driver can submit a safety declaration for an assigned trip", async () => 
     assert.equal(response.status, 201);
     assert.equal(body.safetyCheck.licence_valid, true);
     assert.equal(body.safetyCheck.inspection_recorded, true);
-    assert.equal(body.canStartTrip, true);
+    assert.equal(body.safetyCheck.driver_declared_by, 2);
+    assert.equal(body.safetyCheck.confirmed_by, null);
+    assert.equal(body.canStartTrip, false);
 });
 
 test("Trip cannot start without a valid safety check", async () => {
@@ -511,6 +526,18 @@ test("Driver can complete the trip lifecycle and record a stop event", async () 
     );
 
     assert.equal(safetyResponse.status, 201);
+
+    const confirmationResponse = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/safety-check/confirm",
+        {
+            token: createToken(),
+            body: {}
+        }
+    );
+
+    assert.equal(confirmationResponse.status, 200);
 
     const startResponse = await makeRequest(
         models,
@@ -757,4 +784,149 @@ test("trip creation rejects a duplicate route and date", async () => {
 
     assert.equal(response.status, 409);
     assert.equal(body.existing_trip_id, existingTrip.id);
+});
+
+
+test("administrator confirmation is required before a driver can start", async () => {
+    const trip = createScheduledTrip();
+    const models = createMockModels({ trips: [trip] });
+    const driverToken = createToken({ id: 2, role: "Driver" });
+
+    await makeRequest(models, "POST", "/api/v1/trips/1/safety-check", {
+        token: driverToken,
+        body: { inspection_recorded: true }
+    });
+
+    const startResponse = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/start",
+        { token: driverToken }
+    );
+
+    assert.equal(startResponse.status, 400);
+});
+
+test("administrator cannot confirm an incomplete inspection", async () => {
+    const trip = createScheduledTrip();
+    const safetyCheck = record({
+        id: 1,
+        trip_id: 1,
+        driver_declared_by: 2,
+        confirmed_by: null,
+        confirmed_at: null,
+        licence_valid: true,
+        inspection_recorded: false
+    });
+    const models = createMockModels({
+        trips: [trip],
+        safetyChecks: [safetyCheck]
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/safety-check/confirm",
+        { token: createToken(), body: {} }
+    );
+
+    assert.equal(response.status, 409);
+    assert.equal(safetyCheck.confirmed_by, null);
+});
+
+test("trip start rejects an inactive assigned vehicle", async () => {
+    const trip = createScheduledTrip();
+    const safetyCheck = record({
+        id: 1,
+        trip_id: 1,
+        driver_declared_by: 2,
+        confirmed_by: 1,
+        confirmed_at: new Date(),
+        licence_valid: true,
+        inspection_recorded: true
+    });
+    const models = createMockModels({
+        trips: [trip],
+        safetyChecks: [safetyCheck],
+        vehicleStatus: "inactive"
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/start",
+        { token: createToken({ id: 2, role: "Driver" }) }
+    );
+
+    assert.equal(response.status, 400);
+    assert.equal(trip.state, "scheduled");
+});
+
+test("PM trips accept drop-off events and reject pickup events", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+    const models = createMockModels({ trips: [trip], planDirection: "PM" });
+    const token = createToken({ id: 2, role: "Driver" });
+
+    const pickupResponse = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/stops",
+        { token, body: { student_id: 1, status: "picked_up" } }
+    );
+    assert.equal(pickupResponse.status, 400);
+
+    const dropoffResponse = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/stops",
+        { token, body: { student_id: 1, status: "dropped_off" } }
+    );
+    assert.equal(dropoffResponse.status, 201);
+});
+
+test("trip completion rejects students who have not been accounted for", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+    const models = createMockModels({
+        trips: [trip],
+        routeStops: [
+            { id: 1, route_id: 1, student_id: 1 },
+            { id: 2, route_id: 1, student_id: 2 }
+        ],
+        stopEvents: [
+            { id: 1, trip_id: 1, student_id: 1, status: "picked_up" }
+        ]
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/complete",
+        {
+            token: createToken({ id: 2, role: "Driver" }),
+            body: {}
+        }
+    );
+
+    const body = await response.json();
+    assert.equal(response.status, 409);
+    assert.deepEqual(body.unaccounted_student_ids, [2]);
+    assert.equal(trip.state, "in_progress");
+});
+
+test("an in-progress trip cannot be cancelled", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+    const models = createMockModels({ trips: [trip] });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/cancel",
+        { token: createToken(), body: { reason: "Attempted cancellation." } }
+    );
+
+    assert.equal(response.status, 400);
+    assert.equal(trip.state, "in_progress");
 });
