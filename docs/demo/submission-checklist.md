@@ -3,7 +3,7 @@
 ## Repository and Agile evidence
 
 - [x] Root README and API documentation are current.
-- [ ] Sprint parent issues link to their children; native GitHub sub-issue relationships are visible where configured.
+- [x] Sprint 5 parent #65 and Sprint 6 parent #66 have verified native expandable child relationships (8 and 17 children respectively).
 - [x] Each completed implementation issue has its own branch and linked PR.
 - [x] Each PR has backend/frontend CI evidence as appropriate.
 - [x] Completed issues have Definition of Done and delivery history.
@@ -32,7 +32,7 @@
 - [x] Backend and frontend Docker images build.
 - [x] GHCR images are tagged with the exact source commit SHA.
 - [x] Render free-tier plan and temporary database limits are disclosed.
-- [ ] If deployed, record the actual frontend/backend URLs, health checks and database read/write evidence.
+- [ ] If deployed after tutor review, record the actual frontend/backend URLs, health checks and production database read/write evidence. Local Docker CI smoke verification is not deployment evidence.
 - [ ] Never expose JWT, PostgreSQL, Atlas or registry credentials in screenshots or logs.
 
 ## Presentation and academic submission
