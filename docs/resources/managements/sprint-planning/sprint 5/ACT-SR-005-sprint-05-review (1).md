@@ -1,299 +1,81 @@
 # Sprint Review Meeting Minutes – Sprint 5
 
 **Document Code:** ACT-SR-005  
-**Project:** SmartSchool Transit API  
-**Sprint:** Sprint 5 – Frontend Dashboard and iOS Driver Application Development  
-**Review Date:** 2026-12-15  
-**Sprint Start Date:** 2026-12-14  
-**Sprint End Date:** 2026-12-18  
-**Scrum Master:** Atuhaire Lucky Abigail  
-**Product Owner:** Not assigned (individual project). Cristian Camilo Corte Ortiz acts as project reviewer.  
-**Repository:** https://github.com/laatuhaire/smartschool-transit  
-**GitHub Project:** https://github.com/users/laatuhaire/projects/2
+**Project:** SmartSchool Transit  
+**Sprint:** Sprint 5 – Route Planning Engine and Trip Lifecycle Verification  
+**Review Date:** 2026-12-27 (final outcome update)  
+**Planned Sprint:** 2026-12-14 to 2026-12-18  
+**Scrum Master / Developer:** Atuhaire Lucky Abigail  
+**Product Owner:** Not assigned (individual capstone project)  
+**Project Reviewer:** Cristian Camilo Corte Ortiz  
+**Repository:** https://github.com/laatuhaire/smartschool-transit
 
 ---
 
-## 1. Participants
+## 1. Sprint Goal Evaluation
 
-Record the participants who attended the Sprint Review.
+The sprint goal was to verify and close gaps in the route-planning engine and trip lifecycle: ride-limit pre-check, deterministic grouping, capacity-aware vehicle assignment, stop sequencing, planning approval, driver safety and stop outcomes, incident handling, reporting integration and CI coverage.
 
-| Name | Role | Attendance |
-|---|---|---|
-| Not assigned (individual project) | Product Owner | Not applicable |
-| Atuhaire Lucky Abigail | Scrum Master and Developer | Remote (document prepared individually) |
+**Outcome:** All eight Sprint 5 child issues (#67–#74) are closed. Each has its own issue-specific branch and merged pull request. Backend and frontend GitHub Actions checks passed for the respective PRs. Sprint 5's native parent/child relationship is verified: parent #65 contains exactly #67–#74.
 
-**Additional Stakeholders:**
+## 2. Sprint Backlog Review
 
-No additional stakeholders are recorded for this sprint.
-
-## 2. Sprint Goal Evaluation
-
-**Original Sprint Goal:**
-
-Develop the user interfaces of the system: the React administrator dashboard and the native iOS driver application, following the wireframes.
-
-**General Outcome:**
-
-Catch-up record: the sprint is planned and documented, and its implementation has not started. No functionality of this sprint is reported as implemented or technically verified.
-
-**Sprint Performance Summary:**
-
-- Planned Story Points: 1500
-- Completed Story Points: 0
-- Incomplete Story Points: 1500
-- Number of Planned Backlog Items: 10
-- Number of Completed Backlog Items: 0
-
-**Sprint Goal Achievement:**
-
-The sprint is defined with its goal, backlog, tasks, and acceptance criteria. The implementation follows the earlier sprints and will be recorded here when the items are done.
-
-## 3. Sprint Backlog Review
-
-Evaluate the status of every backlog item selected during
-Sprint Planning.
-
-| ID | Backlog Item | Status | Planned SP | Completed SP |
-|---|---|---|---|---|
-| SST-S5-01 | Set up the React administrator dashboard | Not Started | 120 | 0 |
-| SST-S5-02 | Implement administrator login and authentication | Not Started | 120 | 0 |
-| SST-S5-03 | Implement dashboard and navigation | Not Started | 150 | 0 |
-| SST-S5-04 | Implement school, user and driver management interfaces | Not Started | 180 | 0 |
-| SST-S5-05 | Implement student and guardian management interfaces | Not Started | 180 | 0 |
-| SST-S5-06 | Implement vehicle and pickup-point management interfaces | Not Started | 150 | 0 |
-| SST-S5-07 | Implement transport planning and route interfaces | Not Started | 210 | 0 |
-| SST-S5-08 | Set up the native iOS driver application | Not Started | 150 | 0 |
-| SST-S5-09 | Implement driver login and trip interfaces | Not Started | 120 | 0 |
-| SST-S5-10 | Implement the planned driver workflows and location reporting | Not Started | 120 | 0 |
-|  | **Total** |  | **1500** | **0** |
-
-**Status Definitions:**
-
-- **Done:** The item satisfies its acceptance criteria and
-  the Definition of Done.
-- **In Progress:** Implementation has started, but the item
-  does not satisfy all completion requirements.
-- **Not Started:** Implementation has not started.
-- **Blocked:** Work cannot continue due to an identified
-  impediment or dependency.
-
-**Important Considerations:**
-
-- Only completed backlog items should count as completed
-  Story Points.
-- Partially implemented items must not be presented as
-  completed increments.
-- Incomplete items must return to the Product Backlog for
-  prioritization and future consideration.
-- The Product Owner is responsible for reviewing and
-  accepting the delivered functionality.
-
-## 4. Product Increment Demonstration
-
-Document the functionality, improvements, and technical
-deliverables demonstrated during the Sprint Review.
-
-| ID | Increment / Functionality | Description | Evidence |
+| Issue | Backlog item | Status | Delivery |
 |---|---|---|---|
-| INC-001 | Sprint planning document | Goal, backlog, tasks, acceptance criteria, and plan of the sprint | docs/management/records/sprints/sprint-05 |
-
-**Demonstration Environment:**
-
-- Application URL: http://localhost (development)
-- API Documentation: Not available yet
-- Repository: https://github.com/laatuhaire/smartschool-transit
-- Deployment Environment: Development (Docker Compose on the developer's laptop)
-- Demonstration Date: Not available (no formal demonstration meeting is recorded)
-
-**Demonstration Notes:**
-
-No software functionality is demonstrated for this sprint, because its implementation has not started.
-
-**Technical Evidence:**
-
-- The sprint planning document in docs/management/records/sprints/sprint-05.
-
-## 5. Acceptance Criteria Validation
-
-Evaluate whether each selected backlog item satisfies its
-previously established acceptance criteria.
-
-| Backlog Item | Acceptance Criteria | Result | Observations |
-|---|---|---|---|
-| SST-S5-01 | Set up the React administrator dashboard | Pending | Implementation has not started. |
-| SST-S5-02 | Implement administrator login and authentication | Pending | Implementation has not started. |
-| SST-S5-03 | Implement dashboard and navigation | Pending | Implementation has not started. |
-| SST-S5-04 | Implement school, user and driver management interfaces | Pending | Implementation has not started. |
-| SST-S5-05 | Implement student and guardian management interfaces | Pending | Implementation has not started. |
-| SST-S5-06 | Implement vehicle and pickup-point management interfaces | Pending | Implementation has not started. |
-| SST-S5-07 | Implement transport planning and route interfaces | Pending | Implementation has not started. |
-| SST-S5-08 | Set up the native iOS driver application | Pending | Implementation has not started. |
-| SST-S5-09 | Implement driver login and trip interfaces | Pending | Implementation has not started. |
-| SST-S5-10 | Implement the planned driver workflows and location reporting | Pending | Implementation has not started. |
-
-**Validation Results:**
-
-- **Accepted:** The functionality satisfies the agreed
-  acceptance criteria and Definition of Done.
-- **Pending:** The functionality requires additional work
-  or verification.
-- **Rejected:** The demonstrated functionality does not
-  satisfy the agreed requirements.
-
-**Product Owner Feedback:**
-
-No written feedback from the instructor is recorded for this sprint.
-
-**Note:** An item that does not meet the Definition of Done
-cannot be considered a completed product increment, even
-if some functionality was demonstrated.
-
-## 6. Product Owner and Stakeholder Feedback
-
-Document the feedback received during the Sprint Review.
-
-**Positive Feedback:**
-
-- The sprint follows the original project definition, the wireframes, the UML diagrams, and the database diagram.
-
-**Observations and Recommendations:**
-
-- Every issue must have its own branch named after the issue, with a pull request and checks.
-- Tests and continuous integration must run in GitHub Actions.
-
-**New Requirements and Feature Requests:**
-
-- None recorded.
-
-**Priority Assessment:**
-
-Complete the backend functionality first, then develop the dashboard and the driver application.
-
-## 7. Pending Items and Unfinished Work
-
-Identify all backlog items that were not completed during
-the sprint and establish how they will be handled.
-
-| ID | Pending Item | Reason | Proposed Action |
-|---|---|---|---|
-| PEND-001 | Set up the React administrator dashboard | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-002 | Implement administrator login and authentication | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-003 | Implement dashboard and navigation | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-004 | Implement school, user and driver management interfaces | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-005 | Implement student and guardian management interfaces | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-006 | Implement vehicle and pickup-point management interfaces | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-007 | Implement transport planning and route interfaces | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-008 | Set up the native iOS driver application | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-009 | Implement driver login and trip interfaces | Implementation has not started | Implement one issue per branch and update this document |
-| PEND-010 | Implement the planned driver workflows and location reporting | Implementation has not started | Implement one issue per branch and update this document |
-
-**Pending Work Guidelines:**
-
-- Incomplete items must not automatically carry over to
-  the next sprint.
-- The Product Owner must reassess their priority.
-- Remaining work must be estimated when necessary.
-- Relevant GitHub Issues must be updated.
-- Dependencies and blockers must be documented.
-
-## 8. Product Backlog Updates
-
-Document the changes to the Product Backlog resulting from
-the Sprint Review.
-
-| ID | Backlog Change | Type | Priority | GitHub Issue |
-|---|---|---|---|---|
-| PB-001 | Frontend Dashboard and iOS Driver Application Development (parent issue and sub-issues) | Pending Work | High | SST-S5 |
-
-**Backlog Changes:**
-
-- New user stories or requirements identified.
-- Existing user stories modified or clarified.
-- Priorities adjusted according to stakeholder feedback.
-- Incomplete items returned for future prioritization.
-- Technical debt or improvement opportunities identified.
-
-**Note:** Sprint Review feedback may change the Product
-Backlog. However, it does not automatically authorize
-changes to an ongoing sprint.
-
-## 9. Agreements and Decisions
-
-Record the decisions established during the Sprint Review.
-
-| ID | Agreement / Decision | Responsible | Expected Date |
-|---|---|---|---|
-| DEC-001 | Implement the sprints in order and update the documents with the real results | Atuhaire Lucky Abigail | 2026-12-18 |
-
-**General Agreements:**
-
-- The status of each item is updated on the project board when it is implemented.
-
-## 10. Release and Delivery Assessment
-
-Evaluate whether the delivered increment is ready for release
-or requires additional work before deployment.
-
-**Release Status:**
-
-Not applicable. No software was delivered in this sprint.
-
-**Version:** Not applicable
-
-**Release Notes:**
-
-No release.
-
-**Deployment Information:**
-
-- Deployment Environment: Not applicable
-- Deployment URL: Not applicable
-- Release Date: Not applicable
-- Related Pull Requests: Not applicable (no code was integrated for this sprint yet)
-- Known Issues: The implementation of this sprint has not started.
-
-**Release Decisions:**
-
-No release decision was required in this sprint.
-
-## 11. Sprint Review Summary
-
-Provide a concise summary of the sprint results and the
-decisions established during the meeting.
-
-**Delivered Value:**
-
-A defined and documented sprint, ready to be implemented.
-
-**Main Achievements:**
-
-1. The sprint goal, backlog, and acceptance criteria were defined.
-2. The tasks follow the original architecture.
-
-**Outstanding Items:**
-
-1. 10 backlog items pending implementation.
-
-**Priority for the Next Sprint:**
-
-Complete the backend functionality first, then develop the dashboard and the driver application.
-
-**Product Owner Final Assessment:**
-
-No final assessment by the instructor is recorded for this sprint.
-
----
-
-## 12. Approval and Attendance Confirmation
-
-Record the participants' confirmation of the meeting minutes.
-
-| Participant | Role | Approval / Confirmation | Date |
-|---|---|---|---|
-| Not assigned (individual project) | Product Owner | Not applicable | - |
-| Atuhaire Lucky Abigail | Scrum Master and Developer | Confirmed | 2026-12-15 |
-
----
+| #67 | Ride-limit pre-check and documented exceptions | Done with limitation recorded | PR #97 |
+| #68 | Deterministic student grouping | Done | PR #98 |
+| #69 | Capacity-aware vehicle assignment | Done | PR #99 |
+| #70 | Stop sequencing and ride-time validation | Done | PR #100 |
+| #71 | Plan generation, approval and trip creation | Done | PR #101 |
+| #72 | Trip lifecycle and safety checks | Done | PR #103 |
+| #73 | Incident handling and reporting integration | Done | PR #104 |
+| #74 | Planning/trip tests and CI evidence | Done | PR #106 |
+
+Story-point estimates in the original planning document are retained as planning estimates, not measured velocity or independently verified hours.
+
+## 3. Delivered Increment
+
+- Ride-limit pre-check reports students whose direct straight-line travel estimate exceeds the configured limit. The lack of persisted administrator exception records is explicitly documented.
+- Grouping is deterministic for the same eligible students, pickup points and settings.
+- Vehicle assignment respects active vehicle capacity and reports shortfalls rather than silently dropping students.
+- Morning collection starts at the farthest pickup and progresses toward school; afternoon drop-off follows the approved school-outward order.
+- Configured planning buffer and dwell settings affect route and ride-time estimates.
+- Arrival-window and per-student ride-limit violations are exposed.
+- Invalid coordinates and planning settings are rejected.
+- Plan approval is transactional and duplicate trip creation is rejected.
+- Driver safety declaration and administrator confirmation are separate; start readiness is server-authoritative.
+- AM pickup, PM drop-off, absence reasons, incident reporting/resolution and completion safeguards are covered.
+- Existing Sprint 4 reports/audit endpoints are reused rather than duplicated.
+- Focused test and CI evidence is recorded in docs/testing/sprint-5-verification-and-ci-evidence.md.
+
+## 4. Verification Evidence
+
+| Issue | Branch | Merged PR |
+|---|---|---:|
+| #67 | feat/SST-S5-01-01-ride-limit-precheck | #97 |
+| #68 | feat/SST-S5-01-02-deterministic-student-grouping | #98 |
+| #69 | feat/SST-S5-01-03-capacity-aware-vehicle-assignment | #99 |
+| #70 | feat/SST-S5-01-04-stop-sequencing-ride-time | #100 |
+| #71 | feat/SST-S5-01-05-transactional-plan-approval | #101 |
+| #72 | feat/SST-S5-01-06-trip-safety-and-handover | #103 |
+| #73 | feat/SST-S5-01-07-incident-audit-and-reporting | #104 |
+| #74 | docs/SST-S5-01-08-verification-and-ci-evidence | #106 |
+
+All listed PRs are merged. Their backend/frontend CI outcomes are recorded in the child issues and Sprint 5 evidence report.
+
+## 5. Known Limitations
+
+- Travel distances and times are straight-line estimates, not road-network routing or navigation ETAs.
+- Administrator exception records are not persisted as a complete workflow.
+- No automated browser E2E or physical-device GPS certification is claimed.
+- No map provider, address search, road routing, electronic vehicle inspection or sobriety measurement is implemented.
+- Mocked model tests are not represented as production database integration tests.
+
+These limitations do not invalidate the completed Sprint 5 backend verification scope; they remain documented for the MVP and tutor review.
+
+## 6. Sprint Review Decision
+
+**Sprint 5 is complete.** All eight child issues are closed, issue-specific PRs are merged, CI evidence is recorded and the native expandable child list is verified under #65. No Sprint 5 child issue remains open.
 
 ## Document Control
 
@@ -301,12 +83,10 @@ Record the participants' confirmation of the meeting minutes.
 |---|---|
 | Document Title | Sprint Review Meeting Minutes |
 | Document Code | ACT-SR-005 |
-| Version | 1.0 |
-| Project | SmartSchool Transit API |
-| Organization | PrimeTek Africa - Codecamp Academy |
-| Program | Advanced Full-Stack Software Development |
-| Prepared By | Atuhaire Lucky Abigail (Scrum Master) |
-| Last Updated | 2026-12-15 |
-| Preparation Note | Catch-up documentation prepared on 2026-12-15, after three missed weeks, as part of following the software development methodology. The status values reflect the real state of the project at that date: items marked In Progress or Not Started are planned activities and are not reported as implemented or technically verified. Estimates, effort points and reflections are reconstructed and must be confirmed by the author. The document will be updated with the real results when the items are implemented. |
+| Version | 2.0 |
+| Project | SmartSchool Transit |
+| Prepared By | Scrum Master / Developer |
+| Last Updated | 2026-12-27 |
+| Status | Sprint complete; known limitations documented |
 
 **End of Document**
