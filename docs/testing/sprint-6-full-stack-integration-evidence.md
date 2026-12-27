@@ -17,6 +17,7 @@
 | Initial React administrator/driver workspaces | [#96](https://github.com/laatuhaire/smartschool-transit/pull/96) | Passed before merge | Passed before merge |
 | Administrator safety confirmation | [#107](https://github.com/laatuhaire/smartschool-transit/pull/107) | [Passed](https://github.com/laatuhaire/smartschool-transit/actions/runs/52108607936/job/161126141497) | [Passed](https://github.com/laatuhaire/smartschool-transit/actions/runs/52108607862/job/161126141295) |
 | Driver handover, incidents and completion | [#109](https://github.com/laatuhaire/smartschool-transit/pull/109) | [Passed](https://github.com/laatuhaire/smartschool-transit/actions/runs/52108558993/job/161125984984) | [Passed](https://github.com/laatuhaire/smartschool-transit/actions/runs/52108558785/job/161125984028) |
+| Parent/Guardian family workspace | [#138](https://github.com/laatuhaire/smartschool-transit/pull/138) | Passed before merge | Passed before merge |
 | Production CORS/security configuration | [#112](https://github.com/laatuhaire/smartschool-transit/pull/112) | [Passed](https://github.com/laatuhaire/smartschool-transit/actions/runs/52109614423/job/161129308464) | [Passed](https://github.com/laatuhaire/smartschool-transit/actions/runs/52109614406/job/161129308599) |
 
 ## API and authorization integration reviewed
@@ -69,4 +70,14 @@ This verifies the local Docker Compose startup and API proxy path in a GitHub-ho
 
 - Production Render resource creation, protected GHCR credential, Atlas URI and actual PostgreSQL/Atlas read/write checks remain in #87/#89.
 - The final demo guide and submission checklist are in `docs/demo/final-demo-script.md` and `docs/demo/submission-checklist.md`.
-- Parent #66 still lacks GitHub's native expandable sub-issue relationships; the linked child index is present, but the API available to this workspace cannot create the native relationship.
+- GitHub's native sub-issue API verifies that Sprint 5 parent #65 contains all eight children (#67–#74), and Sprint 6 parent #66 contains all 17 children (#75–#89, #91 and #92). Both parents display their expandable child lists.
+
+
+## Current deployment and demonstration decision — 27 December 2026
+
+- Local Docker Compose is the approved immediate demonstration path while the tutor reviews Render/Atlas deployment on Monday, 28 December 2026.
+- Full-stack Compose smoke test: [PR #136 workflow run #52112393117](https://github.com/laatuhaire/smartschool-transit/actions/runs/52112393117). The workflow started PostgreSQL, MongoDB, backend and frontend containers; verified backend/frontend health and the Nginx API proxy; then stopped services without deleting named volumes.
+- Latest port-ready backend/frontend GHCR image publication: [run #52112608031](https://github.com/laatuhaire/smartschool-transit/actions/runs/52112608031). This proves image publication, not hosted service deployment.
+- Demo guide update: [PR #144](https://github.com/laatuhaire/smartschool-transit/pull/144), merged. It explicitly distinguishes local Docker demonstration from Render production deployment.
+- Issues #87 and #89 remain open pending tutor review and real production database/service checks. Issue #86 remains open for the actual browser walkthrough and presentation capture.
+- No manual browser E2E, physical-phone certification, live Render deployment or production Atlas/PostgreSQL read/write test is claimed.
