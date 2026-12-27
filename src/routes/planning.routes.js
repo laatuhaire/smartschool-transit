@@ -63,6 +63,43 @@ function orderStops(students, school) {
     return ordered;
 }
 
+function groupStudents(students, capacity, school) {
+    const remaining = [...students].sort((a, b) => a.id - b.id);
+
+    if (!remaining.length || capacity <= 0) {
+        return [];
+    }
+
+    // Seed each group with the farthest remaining pickup from school.
+    // Student ID is the deterministic tie-breaker for equal distances.
+    let seedIndex = 0;
+    let farthestDistance = distanceKm(school, remaining[0].pickup);
+
+    for (let index = 1; index < remaining.length; index++) {
+        const distance = distanceKm(school, remaining[index].pickup);
+
+        if (
+            distance > farthestDistance ||
+            (distance === farthestDistance &&
+                remaining[index].id < remaining[seedIndex].id)
+        ) {
+            farthestDistance = distance;
+            seedIndex = index;
+        }
+    }
+
+    const [seed] = remaining.splice(seedIndex, 1);
+    const nearestFirst = remaining.sort((a, b) => {
+        const distanceDifference =
+            distanceKm(seed.pickup, a.pickup) -
+            distanceKm(seed.pickup, b.pickup);
+
+        return distanceDifference || (a.id - b.id);
+    });
+
+    return [seed, ...nearestFirst.slice(0, capacity - 1)];
+}
+
 function calculateRoute(ordered, school, direction, settings, vehicle) {
     const points = direction === "AM"
         ? [school, ...ordered.map(item => item.pickup), school]
@@ -297,10 +334,12 @@ function createPlanningRouter(models) {
                 };
             });
 
-            const availableVehicles = vehicles.filter(vehicle =>
-                Number(vehicle.passenger_seats) > 0 &&
-                Number(vehicle.km_per_litre) > 0
-            );
+            const availableVehicles = vehicles
+                .filter(vehicle =>
+                    Number(vehicle.passenger_seats) > 0 &&
+                    Number(vehicle.km_per_litre) > 0
+                )
+                .sort((a, b) => Number(a.id) - Number(b.id));
 
             const totalCapacity = availableVehicles.reduce(
                 (total, vehicle) => total + Number(vehicle.passenger_seats),
@@ -332,8 +371,11 @@ function createPlanningRouter(models) {
                 if (!remainingStudents.length) break;
 
                 const capacity = Number(vehicle.passenger_seats);
-                const group = orderStops(remainingStudents, school)
-                    .slice(0, capacity);
+                const group = groupStudents(
+                    remainingStudents,
+                    capacity,
+                    school
+                );
 
                 const groupIds = new Set(group.map(student => student.id));
                 remainingStudents = remainingStudents.filter(

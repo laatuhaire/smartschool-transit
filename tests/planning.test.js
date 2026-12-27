@@ -669,3 +669,56 @@ test("route plan generation identifies students within the direct ride limit", a
     );
     assert.equal(body.ride_limit_precheck.exceeded_count, 0);
 });
+
+
+test("student grouping is deterministic and seeds each group with the farthest pickup", async () => {
+    async function generate(options) {
+        const response = await makeRequest(
+            createMockModels(options),
+            "POST",
+            "/api/v1/plans/generate",
+            {
+                token: createToken(),
+                body: {
+                    direction: "AM",
+                    effective_from: "2026-12-21"
+                }
+            }
+        );
+
+        assert.equal(response.status, 201);
+        const body = await response.json();
+
+        return body.routes.map(route =>
+            route.stops.map(stop => Number(stop.student_id)).sort((a, b) => a - b)
+        );
+    }
+
+    const students = [
+        { id: 1, school_id: 10, ride_limit_minutes: 30, status: "active" },
+        { id: 2, school_id: 10, ride_limit_minutes: 30, status: "active" },
+        { id: 3, school_id: 10, ride_limit_minutes: 30, status: "active" },
+        { id: 4, school_id: 10, ride_limit_minutes: 30, status: "active" }
+    ];
+    const pickupPoints = [
+        { id: 1, student_id: 1, latitude: 0.31, longitude: 32.58, is_active: true },
+        { id: 2, student_id: 2, latitude: 0.32, longitude: 32.59, is_active: true },
+        { id: 3, student_id: 3, latitude: 0.80, longitude: 32.58, is_active: true },
+        { id: 4, student_id: 4, latitude: 0.81, longitude: 32.59, is_active: true }
+    ];
+    const vehicles = [
+        { id: 1, school_id: 10, passenger_seats: 2, km_per_litre: 10, status: "active" },
+        { id: 2, school_id: 10, passenger_seats: 2, km_per_litre: 10, status: "active" }
+    ];
+
+    const first = await generate({ students, pickupPoints, vehicles });
+    const shuffled = await generate({
+        students: [...students].reverse(),
+        pickupPoints: [...pickupPoints].reverse(),
+        vehicles: [...vehicles].reverse()
+    });
+
+    assert.deepEqual(first, shuffled);
+    assert.deepEqual(first[0], [3, 4]);
+    assert.deepEqual(first[1], [1, 2]);
+});
