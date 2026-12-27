@@ -44,6 +44,8 @@ Do not commit the Atlas URI or database password.
 
 The backend container runs `sequelize-cli db:migrate` before starting the API. It receives the Render PostgreSQL `DATABASE_URL` connection string and the protected Atlas URI. The frontend's Nginx proxy receives the backend's private `host:port` through `API_UPSTREAM` and forwards requests over Render's private network.
 
+Both Render web services are configured to listen on `PORT=10000`. The backend binds to `0.0.0.0`; the frontend Nginx template substitutes the configured port and uses the internal backend `hostport` reference. The local Compose stack overrides these ports to 5000 (API) and 80 (Nginx) while preserving its existing host mappings.
+
 ## Pinned images
 
 The Blueprint pins both services to the same verified main commit with managed-Postgres URL support:
