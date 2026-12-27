@@ -39,14 +39,14 @@ Do not commit the Atlas URI or database password.
 1. Push/merge the Render Blueprint to the repository's `main` branch.
 2. In Render, choose **New → Blueprint** and connect `laatuhaire/smartschool-transit`.
 3. Review the three resources. Confirm that both web services and the PostgreSQL database use the `free` plan.
-4. Enter the prompted `MONGODB_ATLAS_URI` and `JWT_SECRET` values.
+4. Enter the prompted `MONGODB_ATLAS_URI`, `JWT_SECRET` and `CORS_ORIGINS` values. For `CORS_ORIGINS`, use the exact HTTPS frontend URL shown by Render, such as `https://smartschool-transit-web.onrender.com`.
 5. Apply the Blueprint and wait for the database and both services to become healthy.
 
-The backend container runs `sequelize-cli db:migrate` before starting the API. It requires the Render PostgreSQL settings and Atlas URI to be present.
+The backend container runs `sequelize-cli db:migrate` before starting the API. The Blueprint injects the managed PostgreSQL `DATABASE_URL` and prompts for the Atlas URI and other secrets.
 
 ## Pinned images
 
-The Blueprint pins both services to the same verified main commit:
+The Blueprint pins both services to the same verified main commit. Update these immutable tags after the next successful main-branch image publication:
 
 `3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9`
 
