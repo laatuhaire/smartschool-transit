@@ -643,3 +643,29 @@ test("route plan generation reports direct ride-limit pre-check results", async 
     assert.equal(body.ride_limit_precheck.students[0].exceeds_ride_limit, true);
     assert.equal(body.ride_limit_precheck.exceeded_count, 1);
 });
+
+
+test("route plan generation identifies students within the direct ride limit", async () => {
+    const response = await makeRequest(
+        createMockModels(),
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: {
+                direction: "AM",
+                effective_from: "2026-12-21"
+            }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.ride_limit_precheck.students.length, 2);
+    assert.equal(
+        body.ride_limit_precheck.students.every(student => !student.exceeds_ride_limit),
+        true
+    );
+    assert.equal(body.ride_limit_precheck.exceeded_count, 0);
+});
