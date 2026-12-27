@@ -135,32 +135,6 @@ function orderStops(students, school, direction) {
     return ordered;
 }
 
-
-    const remaining = [...students];
-    const ordered = [];
-    let current = school;
-
-    while (remaining.length) {
-        let nearestIndex = 0;
-        let nearestDistance = distanceKm(current, remaining[0].pickup);
-
-        for (let index = 1; index < remaining.length; index++) {
-            const distance = distanceKm(current, remaining[index].pickup);
-
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearestIndex = index;
-            }
-        }
-
-        const [next] = remaining.splice(nearestIndex, 1);
-        ordered.push(next);
-        current = next.pickup;
-    }
-
-    return ordered;
-}
-
 function groupStudents(students, capacity, school) {
     const remaining = [...students].sort((a, b) => a.id - b.id);
 
