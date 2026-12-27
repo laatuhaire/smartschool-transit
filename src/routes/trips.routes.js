@@ -662,6 +662,17 @@ router.patch("/trips/:tripId/complete", asyncHandler(async (req, res) => {
         });
     }
 
+    const openIncidents = await models.Incident.findAll({
+        where: { trip_id: context.trip.id, state: "open" }
+    });
+
+    if (openIncidents.length) {
+        return res.status(409).json({
+            message: "The trip cannot be completed until all reported incidents are resolved by transport management.",
+            open_incident_ids: openIncidents.map(incident => Number(incident.id))
+        });
+    }
+
     const routeStops = await models.RouteStop.findAll({
         where: { route_id: context.route.id }
     });
@@ -787,9 +798,12 @@ router.post("/trips/:tripId/incidents", asyncHandler(async (req, res) => {
     const incident = await models.Incident.create({
         trip_id: context.trip.id,
         incident_type: incidentType.trim(),
+        reported_by: req.auth.id,
         reported_at: new Date(),
         state: "open",
-        outcome: null
+        outcome: null,
+        resolved_by: null,
+        resolved_at: null
     });
 
     await writeAudit(req, "incident.reported", "Incident", incident.id);
@@ -876,7 +890,9 @@ router.patch("/trips/:tripId/incidents/:incidentId", asyncHandler(async (req, re
 
     await incident.update({
         state,
-        outcome: outcome === undefined ? incident.outcome : outcome.trim() || null
+        outcome: state === "resolved" ? outcome.trim() : null,
+        resolved_by: state === "resolved" ? req.auth.id : null,
+        resolved_at: state === "resolved" ? new Date() : null
     });
 
     await writeAudit(req, "incident.updated", "Incident", incident.id);

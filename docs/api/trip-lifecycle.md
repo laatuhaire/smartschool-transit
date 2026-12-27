@@ -81,3 +81,12 @@ Requires a school-scoped transport manager. Only scheduled trips can be cancelle
 ## Important limitation
 
 The API records an inspection declaration and manager confirmation. It does not electronically inspect a vehicle, measure driver sobriety, validate a physical licence document, or provide an independent roadworthiness assessment. Those checks remain operational responsibilities and must not be represented as automated integrations.
+
+
+## Incidents
+
+- `POST /trips/:tripId/incidents`: only the assigned driver may report an incident while the trip is in progress. The persisted incident includes the trip ID, reporting user ID and report timestamp.
+- `GET /trips/:tripId/incidents`: returns incident records only to users authorised to access that trip.
+- `PATCH /trips/:tripId/incidents/:incidentId`: only a school-scoped transport manager may update an incident. Resolving requires a non-empty outcome and records the resolving manager and timestamp. Reopening clears the previous resolution actor/time and outcome.
+- `GET /reports/incidents`: management reporting endpoint with date and state filters; it is the central incident report and should not be duplicated in the trip-specific API.
+- An in-progress trip cannot be completed while it has open incidents. The completion response identifies the unresolved incident IDs.
