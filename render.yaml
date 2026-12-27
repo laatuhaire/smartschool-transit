@@ -12,7 +12,7 @@ services:
     name: smartschool-transit-api
     runtime: image
     image:
-      url: ghcr.io/laatuhaire/smartschool-transit-backend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9
+      url: ghcr.io/laatuhaire/smartschool-transit-backend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1
       creds:
         fromRegistryCreds:
           name: ghcr
@@ -25,30 +25,14 @@ services:
         value: production
       - key: PORT
         value: "10000"
-      - key: POSTGRES_HOST
+      - key: DATABASE_URL
         fromDatabase:
           name: smartschool-transit-postgres
-          property: host
-      - key: POSTGRES_PORT
-        fromDatabase:
-          name: smartschool-transit-postgres
-          property: port
-      - key: POSTGRES_DB
-        fromDatabase:
-          name: smartschool-transit-postgres
-          property: database
-      - key: POSTGRES_USER
-        fromDatabase:
-          name: smartschool-transit-postgres
-          property: user
-      - key: POSTGRES_PASSWORD
-        fromDatabase:
-          name: smartschool-transit-postgres
-          property: password
+          property: connectionString
       - key: MONGODB_ATLAS_URI
         sync: false
       - key: JWT_SECRET
-        sync: false
+        generateValue: true
       - key: JWT_EXPIRES_IN
         value: 15m
       - key: CORS_ORIGINS
@@ -58,7 +42,7 @@ services:
     name: smartschool-transit-web
     runtime: image
     image:
-      url: ghcr.io/laatuhaire/smartschool-transit-frontend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9
+      url: ghcr.io/laatuhaire/smartschool-transit-frontend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1
       creds:
         fromRegistryCreds:
           name: ghcr
