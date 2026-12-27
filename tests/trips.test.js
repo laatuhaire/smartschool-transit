@@ -970,3 +970,40 @@ test("an open incident blocks trip completion until a manager records its outcom
     assert.deepEqual(body.open_incident_ids, [7]);
     assert.equal(trip.state, "in_progress");
 });
+
+
+test("assigned driver trip details include route stops, direction and incident history", async () => {
+    const trip = createScheduledTrip();
+    const incident = record({
+        id: 4,
+        trip_id: 1,
+        incident_type: "vehicle_breakdown",
+        state: "open",
+        outcome: null
+    });
+    const models = createMockModels({
+        trips: [trip],
+        incidents: [incident],
+        routeStops: [
+            { id: 11, route_id: 1, student_id: 23, sequence_number: 1 },
+            { id: 12, route_id: 1, student_id: 24, sequence_number: 2 }
+        ]
+    });
+
+    const response = await makeRequest(
+        models,
+        "GET",
+        "/api/v1/trips/1",
+        { token: createToken({ id: 2, role: "Driver" }) }
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.direction, "AM");
+    assert.deepEqual(
+        body.routeStops.map(stop => Number(stop.student_id)),
+        [23, 24]
+    );
+    assert.equal(body.incidents.length, 1);
+    assert.equal(body.incidents[0].id, 4);
+});
