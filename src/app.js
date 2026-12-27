@@ -11,6 +11,7 @@ import createPlanningRouter from "./routes/planning.routes.js";
 import createTripRouter from "./routes/trips.routes.js";
 import createGpsRouter from "./routes/gps.routes.js";
 import createReportsRouter from "./routes/reports.routes.js";
+import createGraphqlRouter from "./routes/graphql.routes.js";
 import AuditEntry from "./models/auditEntry.js";
 import LocationPoint from "./models/locationPoint.js";
 
@@ -49,6 +50,7 @@ export function createApp(models = null, options = {}) {
         app.use("/api/v1", createTripRouter(models, options.auditEntryModel ?? AuditEntry));
         app.use("/api/v1", createGpsRouter(models, options.locationPointModel ?? LocationPoint));
         app.use("/api/v1", createReportsRouter(models, options.auditEntryModel ?? AuditEntry));
+        app.use("/api/v1/graphql", createGraphqlRouter(models));
     }
 
     return app;
