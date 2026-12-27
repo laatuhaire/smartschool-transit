@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./services/api";
 import AdminWorkspace from "./AdminWorkspace";
+import ParentWorkspace from "./ParentWorkspace";
 import "./App.css";
 
 function readSavedSession() {
@@ -95,7 +96,7 @@ function LoginScreen({ onLogin }) {
                 </form>
 
                 <p className="login-footnote">
-                    Secure access for authorised transport personnel.
+                    Secure access for authorised school transport and family accounts.
                 </p>
             </section>
         </main>
@@ -843,6 +844,7 @@ function App() {
     }
 
     const isDriver = session.user?.role === "Driver";
+    const isParentGuardian = session.user?.role === "Parent/Guardian";
 
     const isAdministrator = [
         "System Administrator",
@@ -852,6 +854,15 @@ function App() {
     if (isAdministrator) {
         return (
             <AdminWorkspace
+                session={session}
+                onLogout={logout}
+            />
+        );
+    }
+
+    if (isParentGuardian) {
+        return (
+            <ParentWorkspace
                 session={session}
                 onLogout={logout}
             />
