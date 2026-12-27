@@ -50,10 +50,14 @@ jobs:
             cors = api.fetch("envVars").find { |entry| entry["key"] == "CORS_ORIGINS" }
             abort "Production CORS origin must be supplied as a secret/config value" unless
               cors && (cors["sync"] == false || cors["value"]&.start_with?("https://"))
-            %w[JWT_SECRET MONGODB_ATLAS_URI].each do |secret_key|
+            %w[JWT_SECRET MONGODB_ATLAS_URI CORS_ORIGINS].each do |secret_key|
               entry = api.fetch("envVars").find { |item| item["key"] == secret_key }
               abort "#{secret_key} must be entered as a secret" unless entry && entry["sync"] == false && !entry.key?("value")
             end
+
+            database_url = api.fetch("envVars").find { |item| item["key"] == "DATABASE_URL" }
+            abort "DATABASE_URL must reference the managed Postgres connection string" unless
+              database_url && database_url.dig("fromDatabase", "property") == "connectionString"
 
             puts "Render Blueprint YAML and deployment invariants are valid."
           '
