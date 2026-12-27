@@ -18,6 +18,24 @@ const startServer = async () => {
             );
         }
 
+        if (process.env.NODE_ENV === "production") {
+            const origins = (process.env.CORS_ORIGIN || "")
+                .split(",")
+                .map(origin => origin.trim())
+                .filter(Boolean);
+
+            if (!origins.length) {
+                throw new Error("CORS_ORIGIN must contain the deployed frontend origin in production.");
+            }
+
+            for (const origin of origins) {
+                const parsedOrigin = new URL(origin);
+                if (parsedOrigin.protocol !== "https:" || parsedOrigin.origin !== origin) {
+                    throw new Error("Production CORS_ORIGIN values must be HTTPS origins without paths.");
+                }
+            }
+        }
+
         await sequelize.authenticate();
         console.log("PostgreSQL connected successfully");
 
