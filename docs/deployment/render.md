@@ -42,16 +42,16 @@ Do not commit the Atlas URI or database password.
 4. Enter the prompted `MONGODB_ATLAS_URI`, `JWT_SECRET` and `CORS_ORIGINS` values. For `CORS_ORIGINS`, use the exact HTTPS frontend URL shown by Render, such as `https://smartschool-transit-web.onrender.com`.
 5. Apply the Blueprint and wait for the database and both services to become healthy.
 
-The backend container runs `sequelize-cli db:migrate` before starting the API. The Blueprint injects the managed PostgreSQL `DATABASE_URL` and prompts for the Atlas URI and other secrets.
+The backend container runs `sequelize-cli db:migrate` before starting the API. The Blueprint injects the managed PostgreSQL `DATABASE_URL` and prompts for the Atlas URI, JWT secret and exact frontend CORS origin.
 
 ## Pinned images
 
-The Blueprint pins both services to the same verified main commit. Update these immutable tags after the next successful main-branch image publication:
+The Blueprint pins both services to the same verified main commit. The Blueprint pins the latest successfully published images for the managed-Postgres configuration:
 
-`3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9`
+`10b4aabca97fe7f706d9d8e27b496059388ac9e1`
 
-- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9`
-- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-3464fa8d0130a86aff74cdbe1dafddc64c2ab3d9`
+- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1`
+- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1`
 
 To deploy a later release, update both image URLs to the same successful main-branch publication SHA. Do not use `latest` as the production pin.
 
@@ -61,7 +61,7 @@ After deployment, verify:
 
 - `https://smartschool-transit-api.onrender.com/api/v1/health` returns a healthy response.
 - `https://smartschool-transit-web.onrender.com` loads the browser application.
-- The frontend reaches the backend through the same-origin `/api/v1` proxy. Render injects the backend's private `host:port` into `API_UPSTREAM`; Nginx uses the Render private network instead of making a second public HTTPS request.
+- The frontend reaches the backend through the same-origin `/api/v1` proxy. Render injects the backend's private `host:port` into `API_UPSTREAM`; Nginx uses Render private networking rather than making a second public HTTPS request.
 - Initial System Administrator setup works once; then sign-in and role provisioning work.
 - An administrator can manage school data, review a plan and create/assign a trip.
 - A driver can sign in, submit a safety declaration, wait for manager confirmation, start a trip, record outcomes and report incidents.
