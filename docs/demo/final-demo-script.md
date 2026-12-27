@@ -10,7 +10,7 @@
 2. Start the full Docker Compose stack or confirm that the Render frontend, backend, PostgreSQL and Atlas checks are healthy.
 3. Create the first System Administrator through the first-run setup screen/API. Do not use shared/default credentials.
 4. Create a Transport Administrator and a Driver account with the required school and driver-profile relationships.
-5. Create a small set of demo students, guardian links, pickup points and an active vehicle with a valid capacity.
+5. Create a small set of demo students, guardian links, pickup points and an active vehicle with a valid capacity. Create a Parent/Guardian login linked to one demo student.
 6. Use only test data. Do not enter real children's names, addresses, phone numbers or medical details.
 7. On the driver's browser, grant location permission only if you intend to show actual browser GPS. Do not inject or fabricate coordinates.
 
@@ -55,10 +55,18 @@
 - Return to the driver and complete the trip only after all route students have an outcome and all incidents are resolved.
 - Show the trip history/report/audit entry created by the workflow.
 
-### 6. Close with honest limitations
+### 6. Parent/Guardian family workspace
+
+- Sign in with the Parent/Guardian account linked to the demo student.
+- Show that the portal loads only students linked to this authenticated guardian profile.
+- Open the student card and show the class, age group, ride-time limit and active registered pickup-point labels/coordinates.
+- If no student is linked, show the honest empty state and explain that the school transport administrator must create the guardian relationship.
+- Explain that the current guardian API does not expose trip progress, notifications or a live map, so the portal does not invent or display those details.
+
+### 7. Close with honest limitations
 
 State clearly:
-- The current UI is a browser MVP for administrators and drivers; Parent/Guardian API access exists, but a dedicated parent browser workspace is not included.
+- The browser MVP has separate administrator, driver and Parent/Guardian workspaces. Parent/Guardian access is limited to linked students and available pickup-point information.
 - There is no configured map provider, address search, road routing or live map.
 - GPS is browser geolocation while the driver uses the app and grants permission; native background tracking is not implemented.
 - The safety workflow records a driver declaration and administrator confirmation; it does not measure sobriety or electronically inspect a vehicle or physical licence.
