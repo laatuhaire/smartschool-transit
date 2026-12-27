@@ -165,6 +165,9 @@ export default function AdminWorkspace({ session, onLogout }) {
     const [trackingLocation, setTrackingLocation] = useState(null);
     const [trackingLocationLoading, setTrackingLocationLoading] = useState(false);
     const [trackingLocationError, setTrackingLocationError] = useState("");
+    const [selectedTripDetails, setSelectedTripDetails] = useState(null);
+    const [safetyConfirmationBusy, setSafetyConfirmationBusy] = useState(false);
+    const [safetyConfirmationFeedback, setSafetyConfirmationFeedback] = useState("");
 
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [guardians, setGuardians] = useState([]);
@@ -491,6 +494,59 @@ export default function AdminWorkspace({ session, onLogout }) {
         loadTrackingTrips,
         isSystemAdmin,
     ]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        if (activePage !== "tracking" || !selectedTrackingTripId) {
+            return undefined;
+        }
+
+        apiRequest(`/trips/${selectedTrackingTripId}`, session.token)
+            .then((result) => {
+                if (!cancelled) setSelectedTripDetails(result);
+            })
+            .catch((requestError) => {
+                if (!cancelled) {
+                    setSelectedTripDetails(null);
+                    setSafetyConfirmationFeedback(requestError.message);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [activePage, selectedTrackingTripId, session.token]);
+
+    async function confirmSelectedTripSafety() {
+        if (!selectedTrackingTripId) return;
+
+        setSafetyConfirmationBusy(true);
+        setSafetyConfirmationFeedback("");
+
+        try {
+            const result = await apiRequest(
+                `/trips/${selectedTrackingTripId}/safety-check/confirm`,
+                session.token,
+                { method: "PATCH" }
+            );
+
+            const details = await apiRequest(
+                `/trips/${selectedTrackingTripId}`,
+                session.token
+            );
+
+            setSelectedTripDetails(details);
+            setSafetyConfirmationFeedback(
+                result.message || "Safety declaration confirmed."
+            );
+            await loadTrackingTrips();
+        } catch (requestError) {
+            setSafetyConfirmationFeedback(requestError.message);
+        } finally {
+            setSafetyConfirmationBusy(false);
+        }
+    }
 
     // Refresh the selected trip's latest GPS position every 10 seconds.
     useEffect(() => {
@@ -1995,6 +2051,8 @@ export default function AdminWorkspace({ session, onLogout }) {
                                             value={selectedTrackingTripId}
                                             onChange={(event) => {
                                                 setSelectedTrackingTripId(event.target.value);
+                                                setSelectedTripDetails(null);
+                                                setSafetyConfirmationFeedback("");
                                                 setTrackingLocation(null);
                                                 setTrackingLocationError("");
                                                 setTrackingLocationLoading(true);
@@ -2032,6 +2090,55 @@ export default function AdminWorkspace({ session, onLogout }) {
                                                     {String(selectedTrip.state || "unknown").replaceAll("_", " ")}
                                                 </span>
                                             </div>
+
+                                            <section className="subsection safety-section">
+                                                <h3>Pre-trip safety confirmation</h3>
+                                                {!selectedTripDetails ? (
+                                                    <p className="muted">Loading the driver's safety declaration...</p>
+                                                ) : !selectedTripDetails.safetyCheck ? (
+                                                    <p className="muted">Awaiting the assigned driver's safety declaration.</p>
+                                                ) : selectedTripDetails.safetyCheck.confirmed_by &&
+                                                    selectedTripDetails.safetyCheck.confirmed_at ? (
+                                                    <p className="muted">
+                                                        Confirmed by administrator (user #{selectedTripDetails.safetyCheck.confirmed_by})
+                                                        {" "}at {new Date(selectedTripDetails.safetyCheck.confirmed_at).toLocaleString()}.
+                                                    </p>
+                                                ) : (
+                                                    <>
+                                                        <p className="muted">
+                                                            Driver declaration received at{" "}
+                                                            {selectedTripDetails.safetyCheck.driver_declared_at
+                                                                ? new Date(selectedTripDetails.safetyCheck.driver_declared_at).toLocaleString()
+                                                                : "an unrecorded time"}.
+                                                        </p>
+                                                        <p>
+                                                            Licence valid:{" "}
+                                                            <strong>{selectedTripDetails.safetyCheck.licence_valid ? "Yes" : "No"}</strong>
+                                                            {" · "}Vehicle inspection recorded:{" "}
+                                                            <strong>{selectedTripDetails.safetyCheck.inspection_recorded ? "Yes" : "No"}</strong>
+                                                        </p>
+                                                        {selectedTrip.state === "scheduled" &&
+                                                            selectedTripDetails.safetyCheck.licence_valid === true &&
+                                                            selectedTripDetails.safetyCheck.inspection_recorded === true && (
+                                                            <button
+                                                                type="button"
+                                                                className="primary-button"
+                                                                onClick={confirmSelectedTripSafety}
+                                                                disabled={safetyConfirmationBusy}
+                                                            >
+                                                                {safetyConfirmationBusy
+                                                                    ? "Confirming..."
+                                                                    : "Confirm safety declaration"}
+                                                            </button>
+                                                        )}
+                                                    </>
+                                                )}
+                                                {safetyConfirmationFeedback && (
+                                                    <p className="muted" role="status">
+                                                        {safetyConfirmationFeedback}
+                                                    </p>
+                                                )}
+                                            </section>
 
                                             {selectedTrip.state !== "in_progress" && (
                                                 <p className="muted">
