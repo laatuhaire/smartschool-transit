@@ -47,7 +47,7 @@ jobs:
             web = services.find { |service| service["name"] == "smartschool-transit-web" }
             abort "API health check is missing" unless api["healthCheckPath"] == "/api/v1/health"
             abort "Frontend health check is missing" unless web["healthCheckPath"] == "/healthz"
-            abort "Frontend must bind to Render's configured PORT" unless
+            abort "Frontend must bind to the configured Render PORT" unless
               web.fetch("envVars").any? { |entry| entry["key"] == "PORT" && entry["value"] == "10000" }
             abort "Production CORS origin must use HTTPS" unless
               api.fetch("envVars").any? { |entry| entry["key"] == "CORS_ORIGINS" && entry["value"].start_with?("https://") }
