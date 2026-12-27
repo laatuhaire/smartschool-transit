@@ -350,6 +350,7 @@ router.post("/trips/:tripId/safety-check", asyncHandler(async (req, res) => {
     const driver = await getDriverProfile(models, req);
     const licenceValid = Boolean(
         driver &&
+        driver.verification_status === "verified" &&
         driver.licence_expiry &&
         driver.licence_expiry >= context.trip.trip_date
     );
@@ -359,18 +360,110 @@ router.post("/trips/:tripId/safety-check", asyncHandler(async (req, res) => {
     const safetyCheck = await models.SafetyCheck.create({
         trip_id: context.trip.id,
         driver_declared_at: now,
-        confirmed_by: req.auth.id,
-        confirmed_at: now,
+        driver_declared_by: req.auth.id,
+        confirmed_by: null,
+        confirmed_at: null,
         licence_valid: licenceValid,
         inspection_recorded: req.body.inspection_recorded
     });
 
     return res.status(201).json({
-        message: "Safety declaration recorded.",
+        message: "Driver safety declaration recorded; administrator confirmation is still required.",
         safetyCheck,
-        canStartTrip: licenceValid && req.body.inspection_recorded
+        canStartTrip: false
     });
 }));
+
+/*
+ * PATCH /trips/:tripId/safety-check/confirm
+ * A school transport manager confirms the driver's declaration and inspection.
+ */
+router.patch("/trips/:tripId/safety-check/confirm", asyncHandler(async (req, res) => {
+    if (!requireManager(req, res)) return;
+
+    const models = req.models;
+    const context = await getTripContext(models, req.params.tripId);
+
+    if (!context) {
+        return res.status(404).json({ message: "Trip not found." });
+    }
+
+    if (
+        req.auth.role !== "System Administrator" &&
+        Number(context.plan.school_id) !== Number(req.auth.school_id)
+    ) {
+        return res.status(403).json({ message: "This trip belongs to another school." });
+    }
+
+    if (context.trip.state !== "scheduled") {
+        return res.status(409).json({
+            message: "Safety confirmation is only available before the trip starts."
+        });
+    }
+
+    const safetyCheck = await models.SafetyCheck.findOne({
+        where: { trip_id: context.trip.id }
+    });
+
+    if (!safetyCheck) {
+        return res.status(404).json({
+            message: "The driver must submit a safety declaration before administrator confirmation."
+        });
+    }
+
+    if (safetyCheck.confirmed_by || safetyCheck.confirmed_at) {
+        return res.status(409).json({
+            message: "The safety declaration has already been confirmed."
+        });
+    }
+
+    if (safetyCheck.inspection_recorded !== true) {
+        return res.status(409).json({
+            message: "The vehicle inspection must be recorded as complete before confirmation."
+        });
+    }
+
+    const driver = await models.Driver.findByPk(context.trip.driver_id);
+    const driverUser = driver
+        ? await models.User.findByPk(driver.user_id)
+        : null;
+    const vehicle = await models.Vehicle.findByPk(context.trip.vehicle_id);
+
+    const driverReady = Boolean(
+        driver &&
+        driver.verification_status === "verified" &&
+        driver.licence_expiry &&
+        driver.licence_expiry >= context.trip.trip_date &&
+        driverUser &&
+        typeof driverUser.status === "string" &&
+        driverUser.status.toLowerCase() === "active"
+    );
+
+    if (!driverReady || safetyCheck.licence_valid !== true) {
+        return res.status(409).json({
+            message: "The assigned driver must have an active account, verified profile and valid licence."
+        });
+    }
+
+    if (!vehicle || vehicle.status !== "active") {
+        return res.status(409).json({
+            message: "The assigned vehicle must be active before safety confirmation."
+        });
+    }
+
+    await safetyCheck.update({
+        confirmed_by: req.auth.id,
+        confirmed_at: new Date()
+    });
+
+    await writeAudit(req, "trip.safety_confirmed", "Trip", context.trip.id);
+
+    return res.status(200).json({
+        message: "Driver safety declaration confirmed.",
+        safetyCheck
+    });
+}));
+
 
 /*
  * PATCH /trips/:tripId/start
@@ -403,15 +496,34 @@ router.patch("/trips/:tripId/start", asyncHandler(async (req, res) => {
     const safetyCheck = await models.SafetyCheck.findOne({
         where: { trip_id: context.trip.id }
     });
+    const driver = await models.Driver.findByPk(context.trip.driver_id);
+    const driverUser = driver
+        ? await models.User.findByPk(driver.user_id)
+        : null;
+    const vehicle = await models.Vehicle.findByPk(context.trip.vehicle_id);
+
+    const driverReady = Boolean(
+        driver &&
+        driver.verification_status === "verified" &&
+        driver.licence_expiry &&
+        driver.licence_expiry >= context.trip.trip_date &&
+        driverUser &&
+        typeof driverUser.status === "string" &&
+        driverUser.status.toLowerCase() === "active"
+    );
 
     if (
         !safetyCheck ||
         safetyCheck.licence_valid !== true ||
         safetyCheck.inspection_recorded !== true ||
-        !safetyCheck.confirmed_at
+        !safetyCheck.confirmed_by ||
+        !safetyCheck.confirmed_at ||
+        !driverReady ||
+        !vehicle ||
+        vehicle.status !== "active"
     ) {
         return res.status(400).json({
-            message: "A valid licence and completed vehicle inspection are required before starting the trip."
+            message: "A manager-confirmed safety declaration, verified driver with a valid licence and active vehicle are required before starting the trip."
         });
     }
 
@@ -457,11 +569,21 @@ router.post("/trips/:tripId/stops", asyncHandler(async (req, res) => {
     }
 
     const { student_id, status, reason, device_time } = req.body;
-    const allowedStatuses = ["picked_up", "dropped_off", "absent"];
+    const allowedStatuses = context.plan.direction === "AM"
+        ? ["picked_up", "absent"]
+        : ["dropped_off", "absent"];
 
     if (!student_id || !allowedStatuses.includes(status)) {
         return res.status(400).json({
-            message: "student_id and a valid status (picked_up, dropped_off or absent) are required."
+            message: context.plan.direction === "AM"
+                ? "student_id and a valid AM status (picked_up or absent) are required."
+                : "student_id and a valid PM status (dropped_off or absent) are required."
+        });
+    }
+
+    if (status === "absent" && (!reason || !String(reason).trim())) {
+        return res.status(400).json({
+            message: "A reason is required when recording a student as absent."
         });
     }
 
@@ -475,6 +597,19 @@ router.post("/trips/:tripId/stops", asyncHandler(async (req, res) => {
     if (!routeStop) {
         return res.status(400).json({
             message: "The student is not assigned to this trip's route."
+        });
+    }
+
+    const existingStopEvent = await models.StopEvent.findOne({
+        where: {
+            trip_id: context.trip.id,
+            student_id
+        }
+    });
+
+    if (existingStopEvent) {
+        return res.status(409).json({
+            message: "A stop outcome has already been recorded for this student."
         });
     }
 
@@ -524,6 +659,31 @@ router.patch("/trips/:tripId/complete", asyncHandler(async (req, res) => {
     if (context.trip.state !== "in_progress") {
         return res.status(400).json({
             message: "Only trips in progress can be completed."
+        });
+    }
+
+    const routeStops = await models.RouteStop.findAll({
+        where: { route_id: context.route.id }
+    });
+    const stopEvents = await models.StopEvent.findAll({
+        where: { trip_id: context.trip.id }
+    });
+    const expectedOutcome = context.plan.direction === "AM"
+        ? "picked_up"
+        : "dropped_off";
+    const outcomesByStudent = new Map(
+        stopEvents.map(event => [Number(event.student_id), event.status])
+    );
+    const unaccountedStudentIds = routeStops
+        .filter(stop => !["absent", expectedOutcome].includes(
+            outcomesByStudent.get(Number(stop.student_id))
+        ))
+        .map(stop => Number(stop.student_id));
+
+    if (unaccountedStudentIds.length) {
+        return res.status(409).json({
+            message: "The trip cannot be completed until every assigned student is accounted for.",
+            unaccounted_student_ids: unaccountedStudentIds
         });
     }
 
