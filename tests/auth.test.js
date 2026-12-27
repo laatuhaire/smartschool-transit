@@ -184,3 +184,33 @@ test("GET /api/v1/auth/me rejects accounts that have been deactivated", async ()
 });
 
 
+
+
+test("API CORS allows the configured frontend origin and rejects unlisted origins", async () => {
+    const previousOrigins = process.env.CORS_ORIGIN;
+    process.env.CORS_ORIGIN = "https://school.example";
+
+    try {
+        const app = createTestApp();
+
+        const allowed = await request(app)
+            .get("/api/v1/health")
+            .set("Origin", "https://school.example");
+
+        assert.equal(allowed.status, 200);
+        assert.equal(
+            allowed.headers["access-control-allow-origin"],
+            "https://school.example"
+        );
+
+        const denied = await request(app)
+            .get("/api/v1/health")
+            .set("Origin", "https://untrusted.example");
+
+        assert.equal(denied.status, 403);
+        assert.match(denied.body.message, /origin is not allowed/i);
+    } finally {
+        if (previousOrigins === undefined) delete process.env.CORS_ORIGIN;
+        else process.env.CORS_ORIGIN = previousOrigins;
+    }
+});
