@@ -16,13 +16,13 @@ MongoDB remains on MongoDB Atlas. The Atlas connection string and JWT secret are
 
 The GHCR packages are not assumed to be public. In Render:
 
-1. Open **Account Settings → Registry Credentials**.
+1. Open **Workspace Settings → Container Registry Credentials**.
 2. Add a credential named exactly `ghcr`.
 3. Use GitHub username `laatuhaire`.
 4. Use a GitHub personal access token (classic) with only the `read:packages` scope.
 5. Store the token only in Render's credential form. Do not paste it into GitHub, this repository or this chat.
 
-The Blueprint references this workspace-level credential for both private images.
+The Blueprint references this workspace-level credential for both private images. Keep the token in Render only; do not add it to the repository or a GitHub Actions secret.
 
 ### 2. Prepare MongoDB Atlas
 
@@ -61,7 +61,7 @@ After deployment, verify:
 
 - `https://smartschool-transit-api.onrender.com/api/v1/health` returns a healthy response.
 - `https://smartschool-transit-web.onrender.com` loads the browser application.
-- The frontend can reach the API through its same-origin `/api/v1` proxy.
+- The frontend reaches the backend through the same-origin `/api/v1` proxy. Render injects the backend's private `host:port` into `API_UPSTREAM`; Nginx uses the Render private network instead of making a second public HTTPS request.
 - Initial System Administrator setup works once; then sign-in and role provisioning work.
 - An administrator can manage school data, review a plan and create/assign a trip.
 - A driver can sign in, submit a safety declaration, wait for manager confirmation, start a trip, record outcomes and report incidents.
