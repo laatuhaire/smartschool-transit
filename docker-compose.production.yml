@@ -1,0 +1,34 @@
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE to the published GHCR backend image}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      POSTGRES_HOST: ${POSTGRES_HOST:?Set the managed PostgreSQL host}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      MONGODB_ATLAS_URI: ${MONGODB_ATLAS_URI:?Set the MongoDB Atlas URI}
+      JWT_SECRET: ${JWT_SECRET:?Set a strong JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/v1/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE to the published GHCR frontend image}
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:?Set API_UPSTREAM to the backend origin, e.g. https://your-api.onrender.com}
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
