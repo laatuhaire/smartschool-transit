@@ -11,7 +11,8 @@ function record(data) {
         toJSON() {
             return { ...this };
         },
-        update: async function (updates) {
+        update: async function (updates, updateOptions = {}) {
+            this.lastUpdateOptions = updateOptions;
             Object.assign(this, updates);
             return this;
         }
@@ -164,6 +165,12 @@ function createMockModels(options = {}) {
 
             findByPk: async id =>
                 trips.find(item => Number(item.id) === Number(id)) ?? null,
+
+            findOne: async query =>
+                trips.find(item =>
+                    Number(item.route_id) === Number(query.where.route_id) &&
+                    item.trip_date === query.where.trip_date
+                ) ?? null,
 
             findAll: async () => trips
         },
@@ -725,4 +732,29 @@ test("Driver cannot resolve a trip incident", async () => {
 
     assert.equal(response.status, 403);
     assert.equal(incident.state, "open");
+});
+
+test("trip creation rejects a duplicate route and date", async () => {
+    const existingTrip = createScheduledTrip();
+    const models = createMockModels({ trips: [existingTrip] });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips",
+        {
+            token: createToken(),
+            body: {
+                route_id: 1,
+                driver_id: 5,
+                vehicle_id: 1,
+                trip_date: "2026-12-18"
+            }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 409);
+    assert.equal(body.existing_trip_id, existingTrip.id);
 });
