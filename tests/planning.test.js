@@ -80,7 +80,7 @@ function createMockModels(options = {}) {
 
         School: {
             findByPk: async id => Number(id) === 10
-                ? { id: 10, latitude: 0.30, longitude: 32.57 }
+                ? (options.school ?? { id: 10, latitude: 0.30, longitude: 32.57 })
                 : null
         },
 
@@ -94,7 +94,8 @@ function createMockModels(options = {}) {
                 arrival_window_start: "07:00:00",
                 arrival_window_end: "08:00:00",
                 dismissal_time: "16:00:00",
-                max_wait_stop_minutes: 5
+                max_wait_stop_minutes: 5,
+                ...(options.settings ?? {})
             }
         },
 
@@ -817,4 +818,169 @@ test("route plan generation never assigns more students than active vehicle seat
         body.routes.map(route => Number(route.vehicle_id)),
         [1, 2]
     );
+});
+
+
+test("AM pickup sequencing starts at the farthest stop while PM dropoff starts nearest school", async () => {
+    const students = [
+        { id: 1, school_id: 10, ride_limit_minutes: 600, status: "active" },
+        { id: 2, school_id: 10, ride_limit_minutes: 600, status: "active" }
+    ];
+    const pickupPoints = [
+        { id: 1, student_id: 1, latitude: 0.31, longitude: 32.58, is_active: true },
+        { id: 2, student_id: 2, latitude: 0.90, longitude: 32.58, is_active: true }
+    ];
+    const vehicles = [{
+        id: 1, school_id: 10, passenger_seats: 2, km_per_litre: 10, status: "active"
+    }];
+
+    async function generate(direction) {
+        const response = await makeRequest(
+            createMockModels({ students, pickupPoints, vehicles }),
+            "POST",
+            "/api/v1/plans/generate",
+            {
+                token: createToken(),
+                body: { direction, effective_from: "2026-12-21" }
+            }
+        );
+        assert.equal(response.status, 201);
+        return response.json();
+    }
+
+    const am = await generate("AM");
+    const pm = await generate("PM");
+
+    assert.deepEqual(
+        am.routes[0].stops.map(stop => Number(stop.student_id)),
+        [2, 1]
+    );
+    assert.deepEqual(
+        pm.routes[0].stops.map(stop => Number(stop.student_id)),
+        [1, 2]
+    );
+});
+
+test("planning buffer increases estimated ride times and route duration", async () => {
+    const students = [{
+        id: 1, school_id: 10, ride_limit_minutes: 600, status: "active"
+    }];
+    const pickupPoints = [{
+        id: 1, student_id: 1, latitude: 0.90, longitude: 32.58, is_active: true
+    }];
+    const vehicles = [{
+        id: 1, school_id: 10, passenger_seats: 2, km_per_litre: 10, status: "active"
+    }];
+
+    async function generate(buffer) {
+        const response = await makeRequest(
+            createMockModels({
+                students,
+                pickupPoints,
+                vehicles,
+                settings: { planning_buffer_percent: buffer }
+            }),
+            "POST",
+            "/api/v1/plans/generate",
+            {
+                token: createToken(),
+                body: { direction: "AM", effective_from: "2026-12-21" }
+            }
+        );
+        assert.equal(response.status, 201);
+        return response.json();
+    }
+
+    const withoutBuffer = await generate(0);
+    const withBuffer = await generate(50);
+
+    assert.ok(
+        withBuffer.routes[0].stops[0].planned_ride_minutes >
+        withoutBuffer.routes[0].stops[0].planned_ride_minutes
+    );
+    assert.ok(
+        withBuffer.routes[0].estimated_minutes >
+        withoutBuffer.routes[0].estimated_minutes
+    );
+});
+
+test("AM plan exposes arrival-window violations", async () => {
+    const response = await makeRequest(
+        createMockModels({
+            students: [{
+                id: 1, school_id: 10, ride_limit_minutes: 600, status: "active"
+            }],
+            pickupPoints: [{
+                id: 1, student_id: 1, latitude: 0.90, longitude: 32.58, is_active: true
+            }],
+            vehicles: [{
+                id: 1, school_id: 10, passenger_seats: 2, km_per_litre: 10, status: "active"
+            }],
+            settings: { planning_buffer_percent: 0 }
+        }),
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: { direction: "AM", effective_from: "2026-12-21" }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.routes[0].arrival_window.violated, true);
+    assert.ok(
+        body.routes[0].arrival_window.estimated_school_arrival_time >
+        body.routes[0].arrival_window.end
+    );
+});
+
+test("route plan generation rejects invalid school and pickup coordinates", async () => {
+    const invalidSchool = await makeRequest(
+        createMockModels({
+            school: { id: 10, latitude: 95, longitude: 32.57 }
+        }),
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: { direction: "AM", effective_from: "2026-12-21" }
+        }
+    );
+    assert.equal(invalidSchool.status, 400);
+
+    const invalidPickup = await makeRequest(
+        createMockModels({
+            pickupPoints: [
+                { id: 1, student_id: 1, latitude: 100, longitude: 32.58, is_active: true },
+                { id: 2, student_id: 2, latitude: 0.32, longitude: 32.59, is_active: true }
+            ]
+        }),
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: { direction: "AM", effective_from: "2026-12-21" }
+        }
+    );
+    const pickupBody = await invalidPickup.json();
+    assert.equal(invalidPickup.status, 400);
+    assert.deepEqual(pickupBody.invalid_student_ids, [1]);
+});
+
+test("route plan generation rejects invalid planning settings", async () => {
+    const response = await makeRequest(
+        createMockModels({
+            settings: { planning_buffer_percent: -1 }
+        }),
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: { direction: "AM", effective_from: "2026-12-21" }
+        }
+    );
+
+    assert.equal(response.status, 400);
 });

@@ -37,10 +37,78 @@ function travelMinutes(distance) {
     return Math.ceil((distance / AVERAGE_SPEED_KMH) * 60);
 }
 
-function orderStops(students, school) {
-    const remaining = [...students];
+function bufferedTravelMinutes(distance, bufferPercent) {
+    return Math.ceil(travelMinutes(distance) * (1 + (bufferPercent / 100)));
+}
+
+function routeTravelMinutes(points, bufferPercent) {
+    let total = 0;
+
+    for (let index = 1; index < points.length; index++) {
+        total += bufferedTravelMinutes(
+            distanceKm(points[index - 1], points[index]),
+            bufferPercent
+        );
+    }
+
+    return total;
+}
+
+function validTime(value) {
+    return typeof value === "string" &&
+        /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value);
+}
+
+function validCoordinates(point) {
+    if (
+        !point ||
+        point.latitude === null ||
+        point.latitude === undefined ||
+        point.longitude === null ||
+        point.longitude === undefined ||
+        point.latitude === "" ||
+        point.longitude === ""
+    ) {
+        return false;
+    }
+
+    const latitude = Number(point.latitude);
+    const longitude = Number(point.longitude);
+
+    return Number.isFinite(latitude) &&
+        Number.isFinite(longitude) &&
+        latitude >= -90 && latitude <= 90 &&
+        longitude >= -180 && longitude <= 180;
+}
+
+function orderStops(students, school, direction) {
+    const remaining = [...students].sort((a, b) => a.id - b.id);
     const ordered = [];
     let current = school;
+
+    if (direction === "AM" && remaining.length) {
+        // Morning collection begins at the farthest pickup and works back
+        // toward school. Student ID resolves equal-distance ties.
+        let farthestIndex = 0;
+        let farthestDistance = distanceKm(school, remaining[0].pickup);
+
+        for (let index = 1; index < remaining.length; index++) {
+            const distance = distanceKm(school, remaining[index].pickup);
+
+            if (
+                distance > farthestDistance ||
+                (distance === farthestDistance &&
+                    remaining[index].id < remaining[farthestIndex].id)
+            ) {
+                farthestDistance = distance;
+                farthestIndex = index;
+            }
+        }
+
+        const [farthest] = remaining.splice(farthestIndex, 1);
+        ordered.push(farthest);
+        current = farthest.pickup;
+    }
 
     while (remaining.length) {
         let nearestIndex = 0;
@@ -49,7 +117,11 @@ function orderStops(students, school) {
         for (let index = 1; index < remaining.length; index++) {
             const distance = distanceKm(current, remaining[index].pickup);
 
-            if (distance < nearestDistance) {
+            if (
+                distance < nearestDistance ||
+                (distance === nearestDistance &&
+                    remaining[index].id < remaining[nearestIndex].id)
+            ) {
                 nearestDistance = distance;
                 nearestIndex = index;
             }
@@ -101,74 +173,60 @@ function groupStudents(students, capacity, school) {
 }
 
 function calculateRoute(ordered, school, direction, settings, vehicle) {
+    const bufferPercent = Number(settings.planning_buffer_percent);
     const points = direction === "AM"
         ? [school, ...ordered.map(item => item.pickup), school]
         : [school, ...ordered.map(item => item.pickup)];
 
-    let totalDistance = 0;
-
-    for (let index = 1; index < points.length; index++) {
-        totalDistance += distanceKm(points[index - 1], points[index]);
-    }
+    const totalDistance = points.slice(1).reduce(
+        (total, point, index) =>
+            total + distanceKm(points[index], point),
+        0
+    );
 
     const dwellMinutes = Number(settings.dwell_seconds || 0) / 60;
-    const totalTravelMinutes = travelMinutes(totalDistance);
+    const totalTravelMinutes = routeTravelMinutes(points, bufferPercent);
     const estimatedMinutes = Math.ceil(
         totalTravelMinutes + (Math.max(0, ordered.length - 1) * dwellMinutes)
     );
 
-    let elapsedMinutes = 0;
-    let previous = school;
-    let startTime = timeToMinutes(
+    const startTime = timeToMinutes(
         direction === "AM"
             ? settings.earliest_pickup_time
             : settings.dismissal_time
     );
 
+    let elapsedMinutes = 0;
+    let previous = school;
+
     const stops = ordered.map((student, index) => {
-        const legMinutes = travelMinutes(distanceKm(previous, student.pickup));
+        const legMinutes = bufferedTravelMinutes(
+            distanceKm(previous, student.pickup),
+            bufferPercent
+        );
+
+        elapsedMinutes += legMinutes;
+        const plannedTime = startTime + elapsedMinutes;
+        let rideMinutes;
 
         if (direction === "AM") {
-            elapsedMinutes += legMinutes;
-            const pickupTime = startTime + elapsedMinutes;
             const remainingPoints = [
                 student.pickup,
                 ...ordered.slice(index + 1).map(item => item.pickup),
                 school
             ];
 
-            let remainingDistance = 0;
-
-            for (let point = 1; point < remainingPoints.length; point++) {
-                remainingDistance += distanceKm(
-                    remainingPoints[point - 1],
-                    remainingPoints[point]
-                );
-            }
-
-            const rideMinutes = travelMinutes(remainingDistance) +
+            rideMinutes = routeTravelMinutes(remainingPoints, bufferPercent) +
                 Math.ceil(Math.max(0, ordered.length - index - 1) * dwellMinutes);
+        } else {
+            const travelledPoints = [
+                school,
+                ...ordered.slice(0, index + 1).map(item => item.pickup)
+            ];
 
-            previous = student.pickup;
-
-            const result = {
-                student_id: student.id,
-                sequence_number: index + 1,
-                latitude: student.pickup.latitude,
-                longitude: student.pickup.longitude,
-                planned_time: minutesToTime(pickupTime),
-                planned_ride_minutes: rideMinutes
-            };
-
-            elapsedMinutes += dwellMinutes;
-            return result;
+            rideMinutes = routeTravelMinutes(travelledPoints, bufferPercent) +
+                Math.ceil(index * dwellMinutes);
         }
-
-        elapsedMinutes += legMinutes;
-        const dropTime = startTime + elapsedMinutes;
-        const rideMinutes = travelMinutes(
-            distanceKm(school, student.pickup)
-        ) + Math.ceil(index * dwellMinutes);
 
         previous = student.pickup;
 
@@ -177,7 +235,7 @@ function calculateRoute(ordered, school, direction, settings, vehicle) {
             sequence_number: index + 1,
             latitude: student.pickup.latitude,
             longitude: student.pickup.longitude,
-            planned_time: minutesToTime(dropTime),
+            planned_time: minutesToTime(plannedTime),
             planned_ride_minutes: rideMinutes
         };
 
@@ -185,12 +243,29 @@ function calculateRoute(ordered, school, direction, settings, vehicle) {
         return result;
     });
 
+    let arrivalWindow = null;
+
+    if (direction === "AM") {
+        const estimatedArrivalMinutes = startTime + estimatedMinutes;
+        const arrivalWindowStart = timeToMinutes(settings.arrival_window_start);
+        const arrivalWindowEnd = timeToMinutes(settings.arrival_window_end);
+
+        arrivalWindow = {
+            start: settings.arrival_window_start,
+            end: settings.arrival_window_end,
+            estimated_school_arrival_time: minutesToTime(estimatedArrivalMinutes),
+            violated: estimatedArrivalMinutes < arrivalWindowStart ||
+                estimatedArrivalMinutes > arrivalWindowEnd
+        };
+    }
+
     return {
         distance_km: Number(totalDistance.toFixed(2)),
         estimated_minutes: estimatedMinutes,
         estimated_fuel_l: Number(
             (totalDistance / Number(vehicle.km_per_litre)).toFixed(2)
         ),
+        arrival_window: arrivalWindow,
         stops
     };
 }
@@ -262,6 +337,12 @@ function createPlanningRouter(models) {
                 return res.status(404).json({ message: "School not found." });
             }
 
+            if (!validCoordinates(school)) {
+                return res.status(400).json({
+                    message: "School coordinates must contain valid latitude and longitude values."
+                });
+            }
+
             const settings = await models.SchoolSetting.findOne({
                 where: { school_id: schoolId }
             });
@@ -269,6 +350,26 @@ function createPlanningRouter(models) {
             if (!settings) {
                 return res.status(400).json({
                     message: "School settings must be configured before generating routes."
+                });
+            }
+
+            const validPlanningSettings =
+                Number.isInteger(Number(settings.planning_buffer_percent)) &&
+                Number(settings.planning_buffer_percent) >= 0 &&
+                Number.isFinite(Number(settings.dwell_seconds)) &&
+                Number(settings.dwell_seconds) >= 0 &&
+                Number.isFinite(Number(settings.ride_limit_minutes)) &&
+                Number(settings.ride_limit_minutes) > 0 &&
+                validTime(settings.earliest_pickup_time) &&
+                validTime(settings.arrival_window_start) &&
+                validTime(settings.arrival_window_end) &&
+                validTime(settings.dismissal_time) &&
+                timeToMinutes(settings.arrival_window_end) >
+                    timeToMinutes(settings.arrival_window_start);
+
+            if (!validPlanningSettings) {
+                return res.status(400).json({
+                    message: "School planning settings contain invalid times, ride limits, dwell values or planning buffer."
                 });
             }
 
@@ -290,6 +391,21 @@ function createPlanningRouter(models) {
 
             for (const point of pickupPoints) {
                 pickupByStudent.set(Number(point.student_id), point);
+            }
+
+            const invalidPickupStudentIds = students
+                .filter(student =>
+                    !absentIds.has(Number(student.id)) &&
+                    pickupByStudent.has(Number(student.id)) &&
+                    !validCoordinates(pickupByStudent.get(Number(student.id)))
+                )
+                .map(student => Number(student.id));
+
+            if (invalidPickupStudentIds.length) {
+                return res.status(400).json({
+                    message: "One or more eligible students have invalid pickup coordinates.",
+                    invalid_student_ids: invalidPickupStudentIds
+                });
             }
 
             const eligibleStudents = students
@@ -384,7 +500,7 @@ function createPlanningRouter(models) {
                     student => !groupIds.has(student.id)
                 );
 
-                const ordered = orderStops(group, school);
+                const ordered = orderStops(group, school, direction);
                 const calculation = calculateRoute(
                     ordered,
                     school,
@@ -415,17 +531,23 @@ function createPlanningRouter(models) {
                         ...stop
                     });
 
+                    const effectiveRideLimit = Math.min(
+                        rideLimit,
+                        Number(student.ride_limit_minutes)
+                    );
+
                     savedStops.push({
                         ...savedStop.toJSON(),
+                        ride_limit_minutes: effectiveRideLimit,
                         exceeds_ride_limit:
-                            stop.planned_ride_minutes >
-                            Math.min(rideLimit, student.ride_limit_minutes)
+                            stop.planned_ride_minutes > effectiveRideLimit
                     });
                 }
 
                 createdRoutes.push({
                     ...route.toJSON(),
-                    stops: savedStops
+                    stops: savedStops,
+                    arrival_window: calculation.arrival_window
                 });
             }
 
