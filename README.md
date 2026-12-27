@@ -27,7 +27,7 @@ This is a student demonstration MVP built around real backend APIs and persisted
 - **System Administrator** — first-run school setup and school administration.
 - **Transport Administrator** — school transport settings, fleet, drivers, students, planning, trip assignment and oversight.
 - **Driver** — assigned trips, safety declaration, student stop outcomes, incident reporting and trip completion.
-- **Parent/Guardian** — API authentication and access to linked student records. A dedicated Parent/Guardian browser workspace is outside the current administrator/driver MVP.
+- **Parent/Guardian** — responsive family workspace showing only students linked to the authenticated guardian profile and their active registered pickup points. Trip progress and notifications are not displayed unless the guardian API exposes them.
 
 Role, school and assigned-trip restrictions are enforced by the backend; hiding a button in the browser is not an access-control boundary.
 
