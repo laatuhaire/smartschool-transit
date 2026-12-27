@@ -61,7 +61,7 @@ After deployment, verify:
 
 - `https://smartschool-transit-api.onrender.com/api/v1/health` returns a healthy response.
 - `https://smartschool-transit-web.onrender.com` loads the browser application.
-- The frontend can reach the API through its same-origin `/api/v1` proxy.
+- The frontend reaches the API through its same-origin `/api/v1` proxy. Nginx forwards the API hostname in the HTTP Host header and enables TLS SNI for the HTTPS upstream, so Render routes the request to the backend service rather than back to the frontend service.
 - Initial System Administrator setup works once; then sign-in and role provisioning work.
 - An administrator can manage school data, review a plan and create/assign a trip.
 - A driver can sign in, submit a safety declaration, wait for manager confirmation, start a trip, record outcomes and report incidents.
