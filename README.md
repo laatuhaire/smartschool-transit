@@ -229,3 +229,13 @@ The committed `docker-compose.yml` currently provides the local PostgreSQL and M
 - Keep backend and frontend changes separated where the issue scope allows.
 - Require the relevant GitHub Actions checks to pass before merging.
 - Record actual limitations and external blockers instead of marking unsupported functionality as complete.
+
+
+## Container images (GHCR)
+
+The backend and frontend are built as separate images by `.github/workflows/publish-images.yml`. Pull requests run backend tests, frontend lint/build and both Docker image builds without publishing. A successful push to `main` (or a manual run on `main`) publishes both images to GitHub Container Registry using the source commit SHA as the immutable traceability tag, plus a convenience `latest` tag.
+
+- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-<commit-sha>`
+- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-<commit-sha>`
+
+Replace `<commit-sha>` with the full Git commit SHA shown in the successful workflow run. The workflow uses the repository-scoped `GITHUB_TOKEN` with package-write permission; no separate registry password is committed. For Render image deployment, make both packages public in GitHub Packages or configure supported private-registry credentials in Render. Do not assume package visibility is automatically made public by the build workflow.
