@@ -21,7 +21,7 @@
 
 ## API and authorization integration reviewed
 
-- Frontend API base URL is configurable through `VITE_API_BASE_URL`.
+- Frontend API base URL is configurable through `VITE_API_BASE_URL` and defaults to the same-origin `/api/v1` proxy for the Docker/Nginx deployment.
 - API client sends the bearer token for authenticated requests and handles expired/unauthorized sessions.
 - Backend role middleware and school/assigned-driver scope remain authoritative; UI visibility is not treated as security enforcement.
 - Administrator and driver workspaces call real API routes rather than inventing trip or GPS records.
@@ -48,3 +48,25 @@ No Playwright/Cypress browser E2E suite or manual browser session is currently e
 ## Outcome
 
 Backend and frontend CI are active and have passed on the cited feature PRs. The administrator and driver code is integrated against the API contracts. Production database persistence and live browser/device smoke tests remain pending deployment and must not be represented as completed until executed.
+
+
+## Automated Docker Compose smoke verification
+
+The full-stack container stack was also built and exercised by GitHub Actions on pull request #136:
+
+- Workflow: [Build and smoke-test full local stack](https://github.com/laatuhaire/smartschool-transit/actions/runs/52112393117).
+- Compose configuration validation passed.
+- PostgreSQL, MongoDB, backend and frontend containers built and started successfully.
+- Backend health endpoint passed.
+- Nginx frontend health endpoint passed.
+- Frontend-to-backend `/api/v1` proxy check passed.
+- The workflow stopped services without deleting persistent database volumes.
+- The same PR's backend tests, frontend lint/build, both Docker image builds and Render Blueprint validation all passed.
+
+This verifies the local Docker Compose startup and API proxy path in a GitHub-hosted runner. It is not a live Render deployment, production Atlas persistence test, or browser E2E session.
+
+## Updated remaining verification
+
+- Production Render resource creation, protected GHCR credential, Atlas URI and actual PostgreSQL/Atlas read/write checks remain in #87/#89.
+- The final demo guide and submission checklist are in `docs/demo/final-demo-script.md` and `docs/demo/submission-checklist.md`.
+- Parent #66 still lacks GitHub's native expandable sub-issue relationships; the linked child index is present, but the API available to this workspace cannot create the native relationship.
