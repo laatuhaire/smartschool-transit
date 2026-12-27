@@ -1,0 +1,41 @@
+# Final submission checklist
+
+## Repository and Agile evidence
+
+- [ ] Root README and API documentation are current.
+- [ ] Sprint parent issues link to their children; native GitHub sub-issue relationships are visible where configured.
+- [ ] Each completed implementation issue has its own branch and linked PR.
+- [ ] Each PR has backend/frontend CI evidence as appropriate.
+- [ ] Completed issues have Definition of Done and delivery history.
+- [ ] Deferred stretch work is explicitly closed as not planned, not falsely marked implemented.
+
+## MVP functionality
+
+- [ ] System Administrator first-run bootstrap and sign-in.
+- [ ] Transport Administrator sign-in and school-scoped management.
+- [ ] Student, guardian, vehicle, driver and pickup-point records.
+- [ ] Planning generation, review, approval and vehicle capacity checks.
+- [ ] Trip creation and driver assignment.
+- [ ] Driver safety declaration and administrator confirmation.
+- [ ] Driver AM pickup / PM drop-off and absence outcomes.
+- [ ] Incident report, manager resolution and trip completion safeguards.
+- [ ] Actual browser GPS submission and latest-location freshness, where permission is granted.
+- [ ] Reports and audit history.
+
+## Build, container and deployment evidence
+
+- [ ] Backend GitHub Actions tests pass.
+- [ ] Frontend GitHub Actions lint and production build pass.
+- [ ] Backend and frontend Docker images build.
+- [ ] GHCR images are tagged with the exact source commit SHA.
+- [ ] Render free-tier plan and temporary database limits are disclosed.
+- [ ] If deployed, record the actual frontend/backend URLs, health checks and database read/write evidence.
+- [ ] Never expose JWT, PostgreSQL, Atlas or registry credentials in screenshots or logs.
+
+## Presentation and academic submission
+
+- [ ] Demo records are clearly labelled test data and contain no real children's personal data.
+- [ ] Demonstration uses actual UI/API behaviour; no hidden database edits or fake GPS.
+- [ ] Known limitations and deferred features are stated honestly.
+- [ ] Screenshots or short screen recording are captured from the actual application.
+- [ ] Final documentation and evidence are ready by 30 December 2026.
