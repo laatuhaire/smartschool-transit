@@ -48,10 +48,10 @@ The backend container runs `sequelize-cli db:migrate` before starting the API. I
 
 The Blueprint pins both services to the same verified main commit with managed-Postgres URL support:
 
-`10b4aabca97fe7f706d9d8e27b496059388ac9e1`
+`f3888b4d49b27a6ef3d481259cc2072559a6c66d`
 
-- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1`
-- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1`
+- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-f3888b4d49b27a6ef3d481259cc2072559a6c66d`
+- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-f3888b4d49b27a6ef3d481259cc2072559a6c66d`
 
 To deploy a later release, update both image URLs to the same successful main-branch publication SHA. Do not use `latest` as the production pin.
 
