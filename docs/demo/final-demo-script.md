@@ -2,7 +2,7 @@
 
 **Target presentation window:** 28–30 December 2026  
 **Recommended duration:** 7–10 minutes  
-**Demonstration mode:** local Docker Compose or the verified Render deployment, if the deployment smoke checks have passed.
+**Demonstration mode for the current showcase:** local Docker Compose. Render deployment is intentionally paused pending tutor review on Monday, 28 December 2026.
 
 ## Before the demonstration
 
@@ -73,9 +73,13 @@ State clearly:
 - Real-time push updates are deferred; the dashboard uses its supported polling/refresh behaviour.
 - Render free web services can sleep after inactivity, and the free PostgreSQL database is temporary. If presenting locally, say it is a local Docker demonstration rather than a deployed production service.
 
-## If Render deployment is not ready
+## Current deployment decision — tutor review Monday, 28 December 2026
 
-Use the local Docker Compose stack for the browser walkthrough. Say explicitly that production Render/Atlas deployment remains a separate verification task. Do not show a guessed URL, fabricated health response or simulated database record.
+For the current showcase, use the local Docker Compose stack for the complete browser walkthrough. Render deployment and production Atlas/PostgreSQL provisioning are intentionally paused until the tutor reviews the approach on Monday. Do not create hosted resources, enter production secrets, or present the Blueprint as a live deployment before that review.
+
+Say explicitly: “This is the working local Docker demonstration of the SmartSchool Transit browser MVP. The separate Render and production database deployment is prepared in the repository but is awaiting tutor review.” Do not show a guessed hosted URL, fabricated health response or simulated database record.
+
+The local Compose smoke test has passed in GitHub Actions (PR #140, run #52112393117). This verifies container startup, health endpoints and the frontend API proxy in CI; it is not a physical-device browser E2E test or production deployment check.
 
 ## Evidence to capture
 
