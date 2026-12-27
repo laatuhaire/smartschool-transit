@@ -70,6 +70,26 @@ function validDate(value) {
         !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
 
+async function writeAudit(req, action, entity, entityId) {
+    const auditModel = req.auditEntryModel;
+
+    if (!auditModel || typeof auditModel.create !== "function") {
+        return;
+    }
+
+    try {
+        await auditModel.create({
+            actor_id: Number(req.auth.id),
+            action,
+            entity,
+            entity_id: Number(entityId),
+            time: new Date()
+        });
+    } catch {
+        // Audit storage must not reverse a successful operational action.
+    }
+}
+
 router.use(authenticateToken);
 
 /*
@@ -229,6 +249,8 @@ router.post("/trips", asyncHandler(async (req, res) => {
         completion_reason: null
     });
 
+    await writeAudit(req, "trip.created", "Trip", trip.id);
+
     return res.status(201).json({
         message: "Trip created successfully.",
         trip
@@ -384,6 +406,8 @@ router.patch("/trips/:tripId/start", asyncHandler(async (req, res) => {
         started_at: new Date()
     });
 
+    await writeAudit(req, "trip.started", "Trip", context.trip.id);
+
     return res.status(200).json({
         message: "Trip started successfully.",
         trip: context.trip
@@ -495,6 +519,8 @@ router.patch("/trips/:tripId/complete", asyncHandler(async (req, res) => {
         completion_reason: req.body.completion_reason || null
     });
 
+    await writeAudit(req, "trip.completed", "Trip", context.trip.id);
+
     return res.status(200).json({
         message: "Trip completed successfully.",
         trip: context.trip
@@ -532,6 +558,8 @@ router.patch("/trips/:tripId/cancel", asyncHandler(async (req, res) => {
         state: "cancelled",
         completion_reason: req.body.reason || "Cancelled by transport management."
     });
+
+    await writeAudit(req, "trip.cancelled", "Trip", context.trip.id);
 
     return res.status(200).json({
         message: "Trip cancelled successfully.",
@@ -589,6 +617,8 @@ router.post("/trips/:tripId/incidents", asyncHandler(async (req, res) => {
         state: "open",
         outcome: null
     });
+
+    await writeAudit(req, "incident.reported", "Incident", incident.id);
 
     return res.status(201).json({
         message: "Trip incident reported successfully.",
@@ -675,15 +705,18 @@ router.patch("/trips/:tripId/incidents/:incidentId", asyncHandler(async (req, re
         outcome: outcome === undefined ? incident.outcome : outcome.trim() || null
     });
 
+    await writeAudit(req, "incident.updated", "Incident", incident.id);
+
     return res.status(200).json({
         message: "Incident updated successfully.",
         incident
     });
 }));
-export default (models) => {
+export default (models, auditEntryModel = null) => {
     const tripRouter = express.Router();
     tripRouter.use((req, res, next) => {
         req.models = models;
+        req.auditEntryModel = auditEntryModel;
         next();
     });
     tripRouter.use(router);
