@@ -105,7 +105,7 @@ export default function AdminWorkspace({ session, onLogout }) {
 
     const [activePage, setActivePage] = useState("dashboard");
     const [dashboardSummary, setDashboardSummary] = useState(null);
-    const [dashboardLoading, setDashboardLoading] = useState(false);
+    const [dashboardLoading, setDashboardLoading] = useState(true);
 
     const [settings, setSettings] = useState(emptySettings);
     const [settingsLoading, setSettingsLoading] = useState(false);
