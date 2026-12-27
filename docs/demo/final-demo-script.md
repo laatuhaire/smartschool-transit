@@ -96,7 +96,7 @@ The local Compose smoke test has passed in GitHub Actions (PR #140, run #5211239
 ## Latest verified container and image evidence
 
 - The GitHub Actions full-stack Compose smoke test passed on PR #136: [run #52112393117](https://github.com/laatuhaire/smartschool-transit/actions/runs/52112393117). It started PostgreSQL, MongoDB, backend and frontend; verified backend health, frontend health and the Nginx API proxy; then stopped services without deleting volumes.
-- Latest port-ready images were published from commit `f3888b4d49b27a6ef3d481259cc2072559a6c66d` by [GHCR run #52112608031](https://github.com/laatuhaire/smartschool-transit/actions/runs/52112608031).
-- Backend image: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-f3888b4d49b27a6ef3d481259cc2072559a6c66d`.
-- Frontend image: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-f3888b4d49b27a6ef3d481259cc2072559a6c66d`.
+- Latest port-ready images were published from commit `58c8c67ef0e2d01ee3cead1cf117282fdaca74dd` by [GHCR run #52113949169](https://github.com/laatuhaire/smartschool-transit/actions/runs/52113949169).
+- Backend image: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-58c8c67ef0e2d01ee3cead1cf117282fdaca74dd`.
+- Frontend image: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-58c8c67ef0e2d01ee3cead1cf117282fdaca74dd`.
 - Render Blueprint is SHA-pinned and validated, but live Render services, Atlas/Postgres persistence and the presentation recording are still outstanding. Do not describe them as deployed.
