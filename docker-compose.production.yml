@@ -27,7 +27,7 @@ services:
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE to the published GHCR frontend image}
     restart: unless-stopped
     environment:
-      API_UPSTREAM: ${API_UPSTREAM:?Set API_UPSTREAM to the backend origin, e.g. https://your-api.onrender.com}
+      API_UPSTREAM: ${API_UPSTREAM:?Set API_UPSTREAM to the backend host:port on the private network, e.g. backend:5000}
       PORT: 10000
     ports:
       - "8080:10000"
