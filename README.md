@@ -113,46 +113,45 @@ The example file uses:
 - API port `5000`.
 - A JWT secret of at least 32 characters.
 
-### 2. Start the local databases
+### 2. Start the full Docker Compose stack
 
-The currently committed `docker-compose.yml` starts PostgreSQL and MongoDB with named persistent volumes and health checks:
+The committed `docker-compose.yml` starts PostgreSQL, MongoDB, the backend API and the Nginx-served React frontend. It uses persistent named database volumes and service health checks.
 
 ```powershell
-docker compose up -d
+docker compose up -d --build
+docker compose ps
 ```
 
-Check container status with:
+Local endpoints:
+
+- Frontend: `http://localhost:5173`
+- Backend health: `http://localhost:5000/api/v1/health`
+- PostgreSQL: `localhost:5434`
+- MongoDB: `localhost:27018`
+
+Apply relational migrations inside the backend container:
 
 ```powershell
-docker compose ps
+docker compose exec backend npx sequelize-cli db:migrate
 ```
 
 Do not use volume-pruning or `down -v` commands against a development database containing data.
 
-### 3. Install dependencies and apply database migrations
+### 3. Alternative: run the backend and frontend directly with Node.js
 
-From the repository root:
+If you are not using the application containers, start the local database services with Compose, then install dependencies and apply migrations from the repository root:
 
 ```powershell
 npm ci
 npx sequelize-cli db:migrate
-```
-
-The migration CLI reads `.sequelizerc` and `src/db/config.cjs`.
-
-### 4. Start the backend API
-
-```powershell
 npm start
 ```
 
-The API listens on port `5000` by default. Health check:
+The API listens on port `5000`. Health check:
 
 `http://localhost:5000/api/v1/health`
 
-### 5. Start the frontend
-
-In a second terminal:
+In a second terminal, start Vite:
 
 ```powershell
 cd frontend
@@ -160,17 +159,9 @@ npm ci
 npm run dev
 ```
 
-Vite prints the local browser address. The frontend API client defaults to:
+Vite uses the development proxy in `frontend/vite.config.js` to forward `/api/v1` requests to the local backend. The frontend API client defaults to the same-origin `/api/v1` path.
 
-`http://localhost:5000/api/v1`
-
-To use a different backend, create `frontend/.env` with:
-
-```text
-VITE_API_BASE_URL=http://localhost:5000/api/v1
-```
-
-Do not commit frontend environment files.
+Do not run the Docker frontend and Vite development server on the same host port simultaneously. Do not commit frontend environment files.
 
 ## First administrator setup
 
@@ -210,7 +201,14 @@ The intended deployment architecture is:
 3. Render deploys the published images as separate services.
 4. Production PostgreSQL and MongoDB Atlas are configured through protected environment variables.
 
-The committed `docker-compose.yml` currently provides the local PostgreSQL and MongoDB services. Separate application Dockerfiles, GHCR publishing and Render production verification must be treated as complete only when their issue-specific changes and deployment evidence are merged. Track the deployment work in [Sprint 6 parent issue #66](https://github.com/laatuhaire/smartschool-transit/issues/66), including issues #84 and #87–#89.
+The committed local Compose stack includes PostgreSQL, MongoDB, backend and frontend services. `docker-compose.production.yml` references separate GHCR backend/frontend images and external PostgreSQL/MongoDB Atlas services; it is a deployment reference and does not imply that Render runs Docker Compose as one stack.
+
+GHCR image packages:
+
+- `ghcr.io/laatuhaire/smartschool-transit-backend`
+- `ghcr.io/laatuhaire/smartschool-transit-frontend`
+
+The publishing workflow uses full commit-SHA tags and publishes only after backend and frontend checks pass. See [GHCR image publishing](docs/deployment/ghcr.md). Render production deployment and live service verification remain tracked in issue #89 under [Sprint 6 parent issue #66](https://github.com/laatuhaire/smartschool-transit/issues/66).
 
 ## Known limitations
 
