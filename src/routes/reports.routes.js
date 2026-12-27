@@ -185,7 +185,7 @@ export default function createReportsRouter(models, AuditEntryModel) {
             });
         }
 
-        const { from, to, entity, action } = req.query;
+        const { from, to, entity, action, trip_id } = req.query;
 
         if (!validDate(from) || !validDate(to)) {
             return res.status(400).json({
@@ -197,6 +197,23 @@ export default function createReportsRouter(models, AuditEntryModel) {
             return res.status(400).json({
                 message: "The from date cannot be after the to date."
             });
+        }
+
+        const requestedTripId = trip_id === undefined ? null : Number(trip_id);
+
+        if (trip_id !== undefined) {
+            if (!/^[1-9]\d*$/.test(String(trip_id)) || !Number.isSafeInteger(requestedTripId)) {
+                return res.status(400).json({
+                    message: "trip_id must be a positive integer."
+                });
+            }
+
+            const requestedTrip = await getTripContext(models, requestedTripId);
+            if (!requestedTrip || !belongsToAuthorisedSchool(req, requestedTrip)) {
+                return res.status(404).json({
+                    message: "Trip not found."
+                });
+            }
         }
 
         const auditQuery = {};
@@ -228,6 +245,17 @@ export default function createReportsRouter(models, AuditEntryModel) {
         for (const entry of entries) {
             if (entity && entry.entity !== entity) continue;
             if (action && entry.action !== action) continue;
+
+            if (requestedTripId !== null) {
+                if (entry.entity === "Trip") {
+                    if (Number(entry.entity_id) !== requestedTripId) continue;
+                } else if (entry.entity === "Incident") {
+                    const historyIncident = await models.Incident.findByPk(entry.entity_id);
+                    if (!historyIncident || Number(historyIncident.trip_id) !== requestedTripId) continue;
+                } else {
+                    continue;
+                }
+            }
             if (from || to) {
                 if (!matchesDate(entry.time, from, to)) continue;
             }

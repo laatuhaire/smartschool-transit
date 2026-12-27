@@ -226,6 +226,36 @@ test("audit reports include only authorised trip and incident events", async () 
     );
 });
 
+test("audit reports return the authorised history for an individual trip", async () => {
+    const entries = [
+        { action: "trip.started", entity: "Trip", entity_id: 101, time: "2026-12-26T08:00:00.000Z" },
+        { action: "incident.reported", entity: "Incident", entity_id: 401, time: "2026-12-26T08:05:00.000Z" },
+        { action: "trip.completed", entity: "Trip", entity_id: 102, time: "2026-12-26T09:00:00.000Z" },
+        { action: "incident.reported", entity: "Incident", entity_id: 402, time: "2026-12-26T09:05:00.000Z" }
+    ];
+
+    const auditEntryModel = {
+        find: () => ({
+            sort: () => ({
+                limit: async () => entries
+            })
+        }),
+        create: async () => ({})
+    };
+
+    const response = await request("GET", "/api/v1/reports/audit?trip_id=101", { auditEntryModel });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.count, 2);
+    assert.deepEqual(
+        body.entries.map(entry => entry.action).sort(),
+        ["incident.reported", "trip.started"]
+    );
+
+    const otherSchoolResponse = await request("GET", "/api/v1/reports/audit?trip_id=102", { auditEntryModel });
+    assert.equal(otherSchoolResponse.status, 404);
+});
+
 test("audit reports apply MongoDB filters and remove the result limit", async () => {
     let capturedQuery;
     let capturedLimit;
