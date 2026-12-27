@@ -12,7 +12,7 @@ services:
     name: smartschool-transit-api
     runtime: image
     image:
-      url: ghcr.io/laatuhaire/smartschool-transit-backend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1
+      url: ghcr.io/laatuhaire/smartschool-transit-backend:sha-f3888b4d49b27a6ef3d481259cc2072559a6c66d
       creds:
         fromRegistryCreds:
           name: ghcr
@@ -42,7 +42,7 @@ services:
     name: smartschool-transit-web
     runtime: image
     image:
-      url: ghcr.io/laatuhaire/smartschool-transit-frontend:sha-10b4aabca97fe7f706d9d8e27b496059388ac9e1
+      url: ghcr.io/laatuhaire/smartschool-transit-frontend:sha-f3888b4d49b27a6ef3d481259cc2072559a6c66d
       creds:
         fromRegistryCreds:
           name: ghcr
