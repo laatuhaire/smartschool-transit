@@ -107,7 +107,9 @@ function createMockModels(options = {}) {
         },
 
         Vehicle: {
-            findAll: async () => vehicles
+            findAll: async query => vehicles.filter(vehicle =>
+                !query?.where?.status || vehicle.status === query.where.status
+            )
         },
 
         Absence: {
@@ -721,4 +723,98 @@ test("student grouping is deterministic and seeds each group with the farthest p
     assert.deepEqual(first, shuffled);
     assert.deepEqual(first[0], [3, 4]);
     assert.deepEqual(first[1], [1, 2]);
+});
+
+
+test("route plan generation reports inactive-vehicle capacity shortfalls and unassigned students", async () => {
+    const models = createMockModels({
+        vehicles: [
+            {
+                id: 1,
+                school_id: 10,
+                passenger_seats: 1,
+                km_per_litre: 10,
+                status: "active"
+            },
+            {
+                id: 2,
+                school_id: 10,
+                passenger_seats: 20,
+                km_per_litre: 10,
+                status: "inactive"
+            }
+        ]
+    });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: {
+                direction: "AM",
+                effective_from: "2026-12-21"
+            }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 400);
+    assert.equal(body.eligible_students, 2);
+    assert.equal(body.available_seats, 1);
+    assert.equal(body.capacity_shortfall, 1);
+    assert.deepEqual(body.unassigned_student_ids, [1, 2]);
+});
+
+test("route plan generation never assigns more students than active vehicle seats", async () => {
+    const models = createMockModels({
+        vehicles: [
+            {
+                id: 2,
+                school_id: 10,
+                passenger_seats: 1,
+                km_per_litre: 10,
+                status: "active"
+            },
+            {
+                id: 1,
+                school_id: 10,
+                passenger_seats: 1,
+                km_per_litre: 10,
+                status: "active"
+            },
+            {
+                id: 3,
+                school_id: 10,
+                passenger_seats: 10,
+                km_per_litre: 10,
+                status: "inactive"
+            }
+        ]
+    });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: {
+                direction: "AM",
+                effective_from: "2026-12-21"
+            }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.routes.length, 2);
+    assert.equal(body.routes.every(route => route.seats_used <= 1), true);
+    assert.deepEqual(
+        body.routes.map(route => Number(route.vehicle_id)),
+        [1, 2]
+    );
 });
