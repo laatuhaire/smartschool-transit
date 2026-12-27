@@ -32,3 +32,16 @@
 ## Branch/PR traceability correction
 
 This separate documentation-only branch and pull request provide an issue-specific audit record for #76. They do not rewrite the historical fact that the driver implementation was merged in the combined PR #96, and they do not claim that the original feature code was developed on this audit branch.
+
+
+## Dedicated driver follow-up delivery
+
+The original frontend foundation was shared with the administrator workspace in PR #96. A later driver-specific branch and PR then completed the issue-specific workflow gaps:
+
+- Dedicated branch: `feat/SST-S6-01-02-web-driver-api-integration`
+- Merged PR: [#109 — Driver trip detail, handover and incident workflow](https://github.com/laatuhaire/smartschool-transit/pull/109)
+- Feature head commit: `0cffdeb792c8f954d83462fbecbc8a1ecfde8d1d`
+- Merge commit: `594847dd62575bfacc6170174782cee6a6c6f974`
+- Backend and frontend CI both passed before merge.
+
+PR #109 completed the assigned-driver trip-detail response, direction-aware AM/PM stop workflow, absence reasons, incident history/reporting and server-authoritative trip completion. It also added the dedicated driver branch/PR traceability that was missing from the original combined delivery.
