@@ -19,7 +19,22 @@ export function createApp(models = null, options = {}) {
     const app = express();
 
     app.use(helmet());
-    app.use(cors());
+    const allowedOrigins = (process.env.CORS_ORIGIN || "")
+        .split(",")
+        .map(origin => origin.trim())
+        .filter(Boolean);
+
+    app.use((req, res, next) => {
+        const origin = req.get("Origin");
+
+        if (origin && allowedOrigins.length && !allowedOrigins.includes(origin)) {
+            return res.status(403).json({
+                message: "This origin is not allowed to access the API."
+            });
+        }
+
+        return cors({ origin: origin || false })(req, res, next);
+    });
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
 
