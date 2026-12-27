@@ -786,7 +786,10 @@ test("trip creation rejects a duplicate route and date", async () => {
 
 
 test("safety declaration rejects an unverified driver licence", async () => {
-    const models = createMockModels({ driver: { verification_status: "pending" } });
+    const models = createMockModels({
+        trips: [createScheduledTrip()],
+        driver: { verification_status: "pending" }
+    });
     const response = await makeRequest(
         models,
         "POST",
@@ -803,7 +806,7 @@ test("safety declaration rejects an unverified driver licence", async () => {
     assert.equal(body.safetyCheck.licence_valid, false);
 });
 
-test("safety declaration rejects a driver account that has become inactive", async () => {
+test("authentication rejects a driver account that has become inactive", async () => {
     const models = createMockModels({ driverStatus: "inactive" });
     const response = await makeRequest(
         models,
@@ -815,10 +818,7 @@ test("safety declaration rejects a driver account that has become inactive", asy
         }
     );
 
-    const body = await response.json();
-    assert.equal(response.status, 201);
-    assert.equal(body.canStartTrip, false);
-    assert.equal(body.safetyCheck.licence_valid, false);
+    assert.equal(response.status, 401);
 });
 
 test("AM trip cannot be completed while any route student remains outstanding", async () => {
