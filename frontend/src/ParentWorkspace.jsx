@@ -108,7 +108,9 @@ export default function ParentWorkspace({ session, onLogout }) {
     }, [session.token]);
 
     useEffect(() => {
-        void loadStudents();
+        queueMicrotask(() => {
+            void loadStudents();
+        });
     }, [loadStudents]);
 
     return (
