@@ -1196,13 +1196,16 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                 {error && <div className="alert error admin-feedback">{error}</div>}
                 {message && <div className="alert success admin-feedback">{message}</div>}
 
+                {activePage === "dashboard" && (
                 <DashboardPage
                     dashboardSummary={dashboardSummary}
                     dashboardLoading={dashboardLoading}
                     loadDashboard={loadDashboard}
                     isSystemAdmin={isSystemAdmin}
                 />
+                )}
 
+                {activePage === "settings" && (
                 <SettingsPage
                     settingsLoading={settingsLoading}
                     handleSettingsSubmit={handleSettingsSubmit}
@@ -1212,7 +1215,9 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     settingsSaving={settingsSaving}
                     settingsExist={settingsExist}
                 />
+                )}
 
+                {activePage === "vehicles" && (
                 <VehicleManagementPage
                     editingVehicle={editingVehicle}
                     handleVehicleSubmit={handleVehicleSubmit}
@@ -1225,7 +1230,9 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     loadVehicles={loadVehicles}
                     vehiclesLoading={vehiclesLoading}
                 />
+                )}
 
+                {activePage === "drivers" && (
                 <DriversPage
                     drivers={drivers}
                     loadDrivers={loadDrivers}
@@ -1239,7 +1246,9 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     setEditingDriver={setEditingDriver}
                     startDriverEdit={startDriverEdit}
                 />
+                )}
 
+                {activePage === "students" && (
                 <StudentsPage
                     students={students}
                     editingStudent={editingStudent}
@@ -1277,7 +1286,9 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     emptyPickupPoint={emptyPickupPoint}
                     pickupPointSaving={pickupPointSaving}
                 />
+                )}
 
+                {activePage === "planning" && (
                 <PlanningPage
                     plans={plans}
                     handleGeneratePlan={handleGeneratePlan}
@@ -1305,7 +1316,9 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     tripSavingRoute={tripSavingRoute}
                     handleCreateTrip={handleCreateTrip}
                 />
+                )}
 
+                {activePage === "tracking" && (
                 <TrackingPage
                     loadTrackingTrips={loadTrackingTrips}
                     trackingLoading={trackingLoading}
@@ -1326,6 +1339,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     trackingLocationLoading={trackingLocationLoading}
                     trackingLocation={trackingLocation}
                 />
+                )}
 
                 {activePage === "access" && isSystemAdmin && (
                 <AccessRequestsPage
