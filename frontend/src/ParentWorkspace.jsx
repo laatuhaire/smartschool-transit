@@ -135,7 +135,7 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
             </header>
 
             <main className="parent-main">
-                {sessionWarning && <div className="parent-alert" role="status"><p>Your session will expire in about five minutes. Save your work and sign in again when convenient.</p></div>
+                {sessionWarning && <div className="parent-alert" role="status"><p>Your session will expire in about five minutes. Save your work and sign in again when convenient.</p></div>}
                 <section className="parent-welcome">
                     <p className="parent-card-eyebrow">FAMILY TRANSPORT</p>
                     <h1>Your linked students</h1>
