@@ -1,0 +1,99 @@
+import { useEffect, useState } from "react";
+
+const cards = [
+  ["🚌", "Fleet and drivers", "Keep vehicle, driver and seating information organised."],
+  ["🧒", "Students and guardians", "Connect student records with the guardians authorised to access them."],
+  ["📍", "Pickup planning", "Organise pickup points, student groups and routes for school review."],
+  ["🛡️", "Trip oversight", "Support safety declarations, trip progress and incident records."],
+];
+const stages = [
+  ["01", "Prepare", "School staff maintain student, guardian, driver and vehicle information."],
+  ["02", "Plan", "The transport team organises pickup points, groups, vehicles and routes."],
+  ["03", "Travel", "Drivers review assigned trips, complete safety steps and record trip activity."],
+  ["04", "Stay informed", "Staff oversee operations while guardians access permitted information about their linked child."],
+];
+
+function LoginDialog({ onClose, onLogin }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const handler = (event) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose]);
+  async function submit(event) {
+    event.preventDefault(); setBusy(true); setError("");
+    try { await onLogin(email, password); }
+    catch (requestError) { setError(requestError.message || "Unable to sign in. Check your details and try again."); }
+    finally { setBusy(false); }
+  }
+  return <div className="sst-modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <section className="sst-login-modal" role="dialog" aria-modal="true" aria-labelledby="sst-login-title">
+      <button className="sst-modal-close" type="button" onClick={onClose} aria-label="Close sign in">×</button>
+      <div className="sst-brand-mark">ST</div><p className="sst-eyebrow">YOUR SCHOOL TRANSPORT WORKSPACE</p>
+      <h2 id="sst-login-title">Welcome back</h2><p className="sst-muted">Sign in with the account provided by your school.</p>
+      <form className="sst-login-form" onSubmit={submit}>
+        <label htmlFor="sst-email">Email address</label><input id="sst-email" type="email" autoComplete="username" placeholder="name@school.ug" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+        <label htmlFor="sst-password">Password</label><input id="sst-password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        {error && <div className="sst-login-error" role="alert">{error}</div>}
+        <button className="sst-button sst-button-primary sst-login-submit" disabled={busy}>{busy ? "Signing in…" : "Sign in securely"}</button>
+      </form>
+      <p className="sst-login-note">Accounts are provided by the school. For access or sign-in help, contact your school transport administrator.</p>
+    </section>
+  </div>;
+}
+
+export default function PublicSite({ onLogin }) {
+  const [page, setPage] = useState("home");
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [slide, setSlide] = useState(0);
+  const navigate = (value) => { setPage(value); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  return <div className="sst-public-site">
+    <div className="sst-top-strip"><div className="sst-public-container sst-top-strip-inner"><span>BETTER COORDINATION. MORE CONFIDENT SCHOOL JOURNEYS.</span><span>Made for primary schools in Uganda 🇺🇬</span></div></div>
+    <header className="sst-public-header"><div className="sst-public-container sst-header-inner">
+      <button className="sst-public-brand" onClick={() => navigate("home")} aria-label="SmartSchool Transit home"><span className="sst-brand-mark">ST</span><span><strong>SmartSchool</strong><small>TRANSIT</small></span></button>
+      <nav className="sst-public-nav" aria-label="Main navigation"><button className={page === "home" ? "active" : ""} onClick={() => navigate("home")}>Home</button><button className={page === "about" ? "active" : ""} onClick={() => navigate("about")}>About</button><a href="#sst-support" onClick={() => setPage("home")}>Support</a></nav>
+      <button className="sst-button sst-button-primary sst-header-login" onClick={() => setLoginOpen(true)}>Log in <span>↗</span></button>
+    </div></header>
+    {page === "home" ? <main>
+      <section className="sst-hero"><div className="sst-public-container sst-hero-grid"><div className="sst-hero-copy">
+        <span className="sst-kicker"><i /> SCHOOL TRANSPORT, CONNECTED</span><h1>Every school journey deserves a <em>better plan.</em></h1>
+        <p>SmartSchool Transit helps primary schools organise student transport, coordinate drivers and vehicles, plan routes and keep the right people informed.</p>
+        <div className="sst-hero-actions"><button className="sst-button sst-button-orange" onClick={() => navigate("about")}>Read more <span>→</span></button><button className="sst-button sst-button-outline" onClick={() => setLoginOpen(true)}>Access your workspace</button></div>
+        <div className="sst-hero-proof"><b>✓</b> One coordinated workspace for school teams and families</div>
+      </div><div className="sst-hero-art" aria-label="Illustration of a school minibus travelling to school">
+        <div className="sst-art-sun"/><div className="sst-art-cloud cloud-one"/><div className="sst-art-cloud cloud-two"/><div className="sst-route-line"/>
+        <div className="sst-art-pin pin-one">⌖</div><div className="sst-art-pin pin-two">⌖</div><div className="sst-school-building"><span>🏫</span><small>SCHOOL</small></div>
+        <div className="sst-bus"><div className="sst-bus-sign">SCHOOL BUS</div><div className="sst-bus-windows"><i/><i/><i/></div><div className="sst-bus-front"/><b className="wheel wheel-a"/><b className="wheel wheel-b"/></div>
+        <div className="sst-art-caption">● Planned journeys. Clearer coordination.</div>
+      </div></div></section>
+      <section className="sst-quick-links sst-public-container">
+        <button onClick={() => navigate("about")}><span>🏫</span><strong>For schools</strong><small>Organise transport operations</small><b>Explore →</b></button>
+        <button onClick={() => navigate("about")}><span>👨‍👩‍👧</span><strong>For families</strong><small>Access linked child information</small><b>Explore →</b></button>
+        <button onClick={() => navigate("about")}><span>🧑‍✈️</span><strong>For drivers</strong><small>Follow assigned trip steps</small><b>Explore →</b></button>
+        <button onClick={() => setLoginOpen(true)}><span>🔐</span><strong>Sign in</strong><small>Open your secure workspace</small><b>Log in →</b></button>
+      </section>
+      <section className="sst-announcement"><div className="sst-public-container sst-announcement-inner"><div><span className="sst-announcement-tag">A SCHOOL-FIRST APPROACH</span><h2>One school. One coordinated view of transport.</h2><p>Support the people who plan journeys, drive vehicles and care for learners.</p></div><button className="sst-button sst-button-light" onClick={() => navigate("about")}>Discover how it works →</button></div></section>
+      <section className="sst-feature-section sst-public-container"><div className="sst-section-heading"><div><span className="sst-kicker">BUILT AROUND THE JOURNEY</span><h2>Everything starts with coordination.</h2><p>Explore the building blocks of an organised school transport service.</p></div><div className="sst-carousel-controls"><button aria-label="Previous features" onClick={() => setSlide((slide + cards.length - 1) % cards.length)}>←</button><button aria-label="Next features" onClick={() => setSlide((slide + 1) % cards.length)}>→</button></div></div>
+        <div className="sst-feature-grid">{[0,1,2,3].map((offset) => { const item = cards[(slide + offset) % cards.length]; return <article className="sst-feature-card" key={item[1]}><span className="sst-feature-icon">{item[0]}</span><h3>{item[1]}</h3><p>{item[2]}</p></article>; })}</div>
+        <div className="sst-carousel-dots">{cards.map((item,index) => <button key={item[1]} className={slide === index ? "active" : ""} aria-label="Choose feature group" onClick={() => setSlide(index)}/>)}</div>
+      </section>
+      <section className="sst-how-section"><div className="sst-public-container"><div className="sst-section-heading centered"><div><span className="sst-kicker">HOW IT WORKS</span><h2>From school records to the journey home.</h2><p>A practical flow connecting school teams, drivers and families.</p></div></div>
+        <div className="sst-steps-grid">{stages.map(([n,t,d]) => <article key={n}><span>{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div>
+        <p className="sst-service-note">Designed around morning pickups and evening drop-offs. Daily attendance, absences, available seats and changing operational needs must be considered by the school team.</p>
+      </div></section>
+      <section className="sst-cta-section sst-public-container" id="sst-support"><div><span className="sst-kicker">HERE TO SUPPORT YOUR SCHOOL</span><h2>Make school transport easier to coordinate.</h2><p>Organised information and clear workflows for the people responsible for school journeys.</p></div><button className="sst-button sst-button-primary" onClick={() => setLoginOpen(true)}>Go to sign in →</button></section>
+    </main> : <main className="sst-about-page">
+      <section className="sst-about-hero"><div className="sst-public-container"><span className="sst-kicker">ABOUT SMARTSCHOOL TRANSIT</span><h1>Helping schools bring every part of the journey together.</h1><p>A school transport management system designed around the realities of primary-school journeys in Uganda.</p></div></section>
+      <section className="sst-public-container sst-about-intro"><div><span className="sst-kicker">OUR PURPOSE</span><h2>Transport is more than a vehicle and a route.</h2></div><div><p>It is a daily responsibility shared by school leaders, transport teams, drivers and parents or guardians. SmartSchool Transit gives these authorised users a common digital place to organise information and support the work involved in student transport.</p><p>Its purpose is to improve coordination, visibility and record-keeping while keeping the school and responsible adults at the centre of decisions affecting learners.</p></div></section>
+      <section className="sst-about-values"><div className="sst-public-container sst-about-value-grid"><article><span>01</span><h3>Who it serves</h3><p>Primary schools in Uganda, their transport administrators, drivers, school leaders and parents or guardians of enrolled learners.</p></article><article><span>02</span><h3>What it helps manage</h3><p>Student and guardian records, vehicles, driver assignments, pickup points, route plans, trip activity, incidents and relevant reports.</p></article><article><span>03</span><h3>How it works</h3><p>A browser-based frontend communicates with a backend API. Role-based access gives each account the functions and records it is authorised to use.</p></article></div></section>
+      <section className="sst-public-container sst-about-detail"><div><span className="sst-kicker">DESIGNED FOR REAL SCHOOL ROUTINES</span><h2>Morning pickup. Evening drop-off. People working together.</h2><p>School teams can account for daily attendance and absences, check vehicle capacity, organise nearby pickup points and review route arrangements. Drivers work through assigned trip and safety steps. Guardians access information linked to their child.</p></div><div className="sst-about-checklist"><p><b>✓</b> School-managed student and guardian records</p><p><b>✓</b> Vehicle, driver and capacity information</p><p><b>✓</b> Pickup grouping and route planning</p><p><b>✓</b> Trip progress, safety declarations and incidents</p><p><b>✓</b> Actual device location sharing during an active trip, when permitted and connected</p></div></section>
+      <section className="sst-about-guardrails"><div className="sst-public-container"><h2>Technology supports people. It does not replace them.</h2><p>Schools remain responsible for validating records, confirming operational decisions, supervising journeys and communicating with families. Location updates depend on device permissions and network availability. Route plans are tools for human review—not a substitute for local knowledge and judgement.</p></div></section>
+      <section className="sst-cta-section sst-public-container"><div><span className="sst-kicker">READY TO ACCESS YOUR WORKSPACE?</span><h2>Welcome to SmartSchool Transit.</h2><p>Use the account provided by your school to continue.</p></div><button className="sst-button sst-button-primary" onClick={() => setLoginOpen(true)}>Log in securely →</button></section>
+    </main>}
+    <footer className="sst-public-footer"><div className="sst-public-container sst-footer-main"><div className="sst-footer-brand"><span className="sst-brand-mark">ST</span><div><strong>SmartSchool Transit</strong><p>Better coordination for school journeys.</p></div></div><div><strong>Explore</strong><button onClick={() => navigate("home")}>Home</button><button onClick={() => navigate("about")}>About</button></div><div><strong>Workspace</strong><button onClick={() => setLoginOpen(true)}>Sign in</button><span>For authorised school accounts</span></div></div><div className="sst-public-container sst-footer-bottom"><span>© {new Date().getFullYear()} SmartSchool Transit</span><span>Designed for primary schools in Uganda 🇺🇬</span></div></footer>
+    {loginOpen && <LoginDialog onClose={() => setLoginOpen(false)} onLogin={onLogin}/>}
+  </div>;
+}

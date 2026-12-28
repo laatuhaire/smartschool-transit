@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./services/api";
 import AdminWorkspace from "./AdminWorkspace";
 import ParentWorkspace from "./ParentWorkspace";
+import PublicSite from "./PublicSite";
 import "./App.css";
 
 function readSavedSession() {
@@ -33,74 +34,6 @@ function formatSpeed(speed) {
     if (typeof speed !== "number") return "Unavailable";
 
     return `${(speed * 3.6).toFixed(1)} km/h`;
-}
-
-function LoginScreen({ onLogin }) {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState("");
-
-    async function handleSubmit(event) {
-        event.preventDefault();
-        setError("");
-        setBusy(true);
-
-        try {
-            await onLogin(email, password);
-        } catch (requestError) {
-            setError(requestError.message);
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    return (
-        <main className="login-page">
-            <section className="login-panel">
-                <div className="brand-mark">ST</div>
-                <p className="eyebrow">SMARTSCHOOL TRANSIT</p>
-                <h1>Welcome back</h1>
-                <p className="muted">
-                    Sign in to access your school transport workspace.
-                </p>
-
-                <form onSubmit={handleSubmit} className="login-form">
-                    <label htmlFor="email">Email address</label>
-                    <input
-                        id="email"
-                        type="email"
-                        autoComplete="username"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        placeholder="Enter your email"
-                        required
-                    />
-
-                    <label htmlFor="password">Password</label>
-                    <input
-                        id="password"
-                        type="password"
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder="Enter your password"
-                        required
-                    />
-
-                    {error && <div className="alert error">{error}</div>}
-
-                    <button className="primary-button" disabled={busy}>
-                        {busy ? "Signing in..." : "Sign in"}
-                    </button>
-                </form>
-
-                <p className="login-footnote">
-                    Secure access for authorised school transport and family accounts.
-                </p>
-            </section>
-        </main>
-    );
 }
 
 function StatusPill({ state }) {
@@ -840,7 +773,7 @@ function App() {
     }, [tracking, selectedTrip, selectedTrip?.id, selectedTrip?.state, session?.token]);
 
     if (!session) {
-        return <LoginScreen onLogin={login} />;
+        return <PublicSite onLogin={login} />;
     }
 
     const isDriver = session.user?.role === "Driver";
