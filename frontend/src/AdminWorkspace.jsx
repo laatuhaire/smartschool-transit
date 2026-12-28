@@ -254,41 +254,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
     const data = useAdminData({ session, schoolId, isSystemAdmin, state, clearFeedback });
     const forms = useAdminForms({ session, schoolId, isSystemAdmin, state, data, clearFeedback });
     const {
-        loadSettings,
-        loadVehicles,
-        loadPendingAccounts,
-        approveAccount,
-        loadDrivers,
-        loadDashboard,
-        loadStudents,
-        loadPlans,
-        loadPlanDetails,
-        handleGeneratePlan,
-        handlePlanDecision,
-        handleCreateTrip,
-        loadTrackingTrips,
-        confirmSelectedTripSafety,
-    } = data;
-
-    const {
-        handleSettingsChange,
-        handleSettingsSubmit,
-        startVehicleEdit,
-        cancelVehicleEdit,
-        handleVehicleSubmit,
-        startDriverEdit,
-        handleDriverSubmit,
-        handleStaffChange,
-        handleStaffSubmit,
-        startStudentEdit,
-        cancelStudentEdit,
-        handleStudentSubmit,
-        openStudentRecords,
-        handleGuardianSubmit,
-        unlinkGuardian,
-        startPickupPointEdit,
-        captureCurrentLocation,
-        handlePickupPointSubmit,
+        ,
     } = forms;
 
             ? [
