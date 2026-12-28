@@ -6,7 +6,7 @@ import { isLoginBlocked, recordFailedLogin, resetLoginAttempts } from "../auth/l
 
 const router = express.Router();
 const ALLOWED_ROLES = ["System Administrator", "Transport Administrator", "Driver", "Parent/Guardian"];
-const SELF_REGISTERABLE_ROLES = ["Transport Administrator", "Driver", "Parent/Guardian"];
+const REGISTERABLE_ROLES = ["Transport Administrator", "Driver", "Parent/Guardian"];
 const LOGIN_ERROR = "Invalid email or password.";
 
 function validEmail(value) {
@@ -20,11 +20,6 @@ function validDate(value) {
         !Number.isNaN(Date.parse(value + "T00:00:00.000Z")) &&
         new Date(value + "T00:00:00.000Z").toISOString().slice(0, 10) === value;
 }
-function validCoordinates(latitude, longitude, radius) {
-    return Number.isFinite(Number(latitude)) && Number(latitude) >= -90 && Number(latitude) <= 90 &&
-        Number.isFinite(Number(longitude)) && Number(longitude) >= -180 && Number(longitude) <= 180 &&
-        Number.isFinite(Number(radius)) && Number(radius) > 0;
-}
 
 router.get("/schools", async (req, res) => {
     try {
@@ -37,24 +32,35 @@ router.get("/schools", async (req, res) => {
 });
 
 router.post("/register", async (req, res) => {
-    const { full_name, email, password, role, school_id, school_name, school_latitude,
-        school_longitude, operating_radius_km, guardian_id, guardian_phone,
-        licence_number, licence_expiry } = req.body || {};
+    const { full_name, email, password, role, school_id, guardian_id, guardian_phone, licence_number, licence_expiry } = req.body || {};
 
+    if (role === "System Administrator") {
+        return res.status(403).json({
+            success: false,
+            message: "System Administrator accounts have platform-wide privileges and must be provisioned through the secure administrator setup process."
+        });
+    }
     if (typeof full_name !== "string" || !full_name.trim() || !validEmail(email) ||
-        !validPassword(password) || !ALLOWED_ROLES.includes(role)) {
-        return res.status(400).json({ success: false, message: "Enter your full name, a valid email, a password of at least 10 characters and a supported role." });
+        !validPassword(password) || !REGISTERABLE_ROLES.includes(role) ||
+        !Number.isInteger(Number(school_id)) || Number(school_id) < 1) {
+        return res.status(400).json({ success: false, message: "Enter your name, a valid email, a password of at least 10 characters, a supported role and your school." });
     }
 
-    const emailAddress = email.trim().toLowerCase();
     let transaction;
     try {
         const models = req.models;
         transaction = await models.User.sequelize.transaction();
+        const emailAddress = email.trim().toLowerCase();
         const duplicate = await models.User.findOne({ where: { email: emailAddress }, transaction });
         if (duplicate) {
             await transaction.rollback();
             return res.status(409).json({ success: false, message: "An account with this email already exists. Please sign in instead." });
+        }
+
+        const school = await models.School.findByPk(Number(school_id), { transaction });
+        if (!school) {
+            await transaction.rollback();
+            return res.status(404).json({ success: false, message: "The selected school could not be found." });
         }
         const roleRecord = await models.Role.findOne({ where: { name: role }, transaction });
         if (!roleRecord) {
@@ -62,76 +68,59 @@ router.post("/register", async (req, res) => {
             return res.status(500).json({ success: false, message: "The selected account role is not configured." });
         }
 
-        const now = new Date();
-        let school;
-        let accountStatus = "pending";
-        let guardian = null;
-        let driver = null;
+        if (role === "Driver" &&
+            (typeof licence_number !== "string" || !licence_number.trim() || !validDate(licence_expiry))) {
+            await transaction.rollback();
+            return res.status(400).json({ success: false, message: "Driver registration requires a licence number and valid expiry date." });
+        }
 
-        if (role === "System Administrator") {
-            if (typeof school_name !== "string" || !school_name.trim() ||
-                !validCoordinates(school_latitude, school_longitude, operating_radius_km)) {
+        let guardian = null;
+        if (role === "Parent/Guardian") {
+            if (!Number.isInteger(Number(guardian_id)) || Number(guardian_id) < 1 ||
+                typeof guardian_phone !== "string" || !guardian_phone.trim()) {
                 await transaction.rollback();
-                return res.status(400).json({ success: false, message: "To register a school administrator, provide the school name, verified school coordinates and operating radius." });
+                return res.status(400).json({ success: false, message: "Parent registration requires the guardian record ID and phone number recorded by the school." });
             }
-            school = await models.School.create({
-                name: school_name.trim(), latitude: Number(school_latitude), longitude: Number(school_longitude),
-                operating_radius_km: Number(operating_radius_km), created_at: now, updated_at: now
-            }, { transaction });
-            accountStatus = "active";
-        } else {
-            if (!SELF_REGISTERABLE_ROLES.includes(role) ||
-                !Number.isInteger(Number(school_id)) || Number(school_id) < 1) {
+            guardian = await models.Guardian.findOne({
+                where: { id: Number(guardian_id), school_id: school.id, user_id: null, phone: guardian_phone.trim() },
+                transaction
+            });
+            if (!guardian) {
                 await transaction.rollback();
-                return res.status(400).json({ success: false, message: "Choose a valid school and account role." });
-            }
-            school = await models.School.findByPk(Number(school_id), { transaction });
-            if (!school) {
-                await transaction.rollback();
-                return res.status(404).json({ success: false, message: "The selected school could not be found." });
-            }
-            if (role === "Driver" && (typeof licence_number !== "string" || !licence_number.trim() || !validDate(licence_expiry))) {
-                await transaction.rollback();
-                return res.status(400).json({ success: false, message: "Driver registration requires a licence number and valid expiry date." });
-            }
-            if (role === "Parent/Guardian") {
-                if (!Number.isInteger(Number(guardian_id)) || Number(guardian_id) < 1 ||
-                    typeof guardian_phone !== "string" || !guardian_phone.trim()) {
-                    await transaction.rollback();
-                    return res.status(400).json({ success: false, message: "Parent registration requires the guardian record ID and phone number recorded by the school." });
-                }
-                guardian = await models.Guardian.findOne({
-                    where: { id: Number(guardian_id), school_id: school.id, user_id: null, phone: guardian_phone.trim() },
-                    transaction
-                });
-                if (!guardian) {
-                    await transaction.rollback();
-                    return res.status(404).json({ success: false, message: "The guardian record could not be verified. Check the ID and phone number with the school." });
-                }
+                return res.status(404).json({ success: false, message: "The guardian record could not be verified. Check the ID and phone number with the school." });
             }
         }
 
+        const now = new Date();
         const user = await models.User.create({
-            school_id: school.id, role_id: roleRecord.id, full_name: full_name.trim(),
-            email: emailAddress, password_hash: await bcrypt.hash(password, 12),
-            status: accountStatus, created_at: now, updated_at: now
+            school_id: school.id,
+            role_id: roleRecord.id,
+            full_name: full_name.trim(),
+            email: emailAddress,
+            password_hash: await bcrypt.hash(password, 12),
+            status: "pending",
+            created_at: now,
+            updated_at: now
         }, { transaction });
 
+        let driver = null;
         if (role === "Driver") {
             driver = await models.Driver.create({
-                user_id: user.id, licence_number: licence_number.trim(), licence_expiry,
-                verification_status: "pending", created_at: now, updated_at: now
+                user_id: user.id,
+                licence_number: licence_number.trim(),
+                licence_expiry,
+                verification_status: "pending",
+                created_at: now,
+                updated_at: now
             }, { transaction });
         }
         if (guardian) await guardian.update({ user_id: user.id, updated_at: now }, { transaction });
 
         await transaction.commit();
-        return res.status(role === "System Administrator" ? 201 : 202).json({
+        return res.status(202).json({
             success: true,
-            message: role === "System Administrator"
-                ? "School and System Administrator account created. You can sign in now."
-                : "Registration submitted. Your school administrator must approve the account before you can sign in.",
-            account_status: accountStatus,
+            message: "Registration submitted. Your school's System Administrator must approve the account before you can sign in.",
+            account_status: "pending",
             user: { id: user.id, full_name: user.full_name, email: user.email, role, school_id: user.school_id },
             school: { id: school.id, name: school.name },
             ...(driver ? { driver_profile_id: driver.id } : {}),
