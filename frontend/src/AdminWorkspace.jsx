@@ -99,7 +99,7 @@ function formatDate(value) {
     return String(value).slice(0, 10);
 }
 
-export default function AdminWorkspace({ session, onLogout }) {
+export default function AdminWorkspace({ session, onLogout, sessionWarning = false }) {
     const schoolId = session.user?.school_id;
     const isSystemAdmin = session.user?.role === "System Administrator";
 
@@ -1175,6 +1175,7 @@ export default function AdminWorkspace({ session, onLogout }) {
 
     return (
         <div className="app-shell">
+            {sessionWarning && <div className="alert info page-alert">Your session will expire in about five minutes. Save your work and sign in again when convenient.</div>
             <aside className="sidebar">
                 <div className="sidebar-brand">
                     <div className="brand-mark small-mark">ST</div>
