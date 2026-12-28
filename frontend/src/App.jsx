@@ -7,8 +7,23 @@ import "./App.css";
 function readSavedSession() {
     try {
         const saved = sessionStorage.getItem("sst_session");
-        return saved ? JSON.parse(saved) : null;
+        if (!saved) return null;
+
+        const session = JSON.parse(saved);
+        const tokenPayload = session.token?.split(".")[1];
+        const tokenExpiry = tokenPayload
+            ? JSON.parse(atob(tokenPayload.replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000
+            : null;
+        const expiresAt = session.expiresAt || tokenExpiry;
+
+        if (!expiresAt || expiresAt <= Date.now()) {
+            sessionStorage.removeItem("sst_session");
+            return null;
+        }
+
+        return { ...session, expiresAt };
     } catch {
+        sessionStorage.removeItem("sst_session");
         return null;
     }
 }
@@ -512,6 +527,7 @@ function TripDetails({
 
 function App() {
     const [session, setSession] = useState(readSavedSession);
+    const [sessionWarning, setSessionWarning] = useState(false);
     const [trips, setTrips] = useState([]);
     const [selectedTrip, setSelectedTrip] = useState(null);
     const [details, setDetails] = useState(null);
@@ -533,12 +549,27 @@ function App() {
         setTracking(false);
         sessionStorage.removeItem("sst_session");
         setSession(null);
+        setSessionWarning(false);
         setTrips([]);
         setSelectedTrip(null);
         setDetails(null);
         setGpsLocation(null);
         setGpsError("");
     }, []);
+
+    useEffect(() => {
+        if (!session?.expiresAt) return undefined;
+
+        const warningDelay = Math.max(0, session.expiresAt - Date.now() - 5 * 60 * 1000);
+        const expiryDelay = Math.max(0, session.expiresAt - Date.now());
+        const warningTimer = window.setTimeout(() => setSessionWarning(true), warningDelay);
+        const expiryTimer = window.setTimeout(() => logout(), expiryDelay);
+
+        return () => {
+            window.clearTimeout(warningTimer);
+            window.clearTimeout(expiryTimer);
+        };
+    }, [session?.expiresAt, logout]);
 
     const loadTrips = useCallback(async (token) => {
         setLoadingTrips(true);
@@ -567,6 +598,7 @@ function App() {
         const newSession = {
             token: data.token,
             user: data.user,
+            expiresAt: Date.now() + 60 * 60 * 1000,
         };
 
         sessionStorage.setItem("sst_session", JSON.stringify(newSession));
@@ -856,6 +888,7 @@ function App() {
             <AdminWorkspace
                 session={session}
                 onLogout={logout}
+                sessionWarning={sessionWarning}
             />
         );
     }
@@ -865,6 +898,7 @@ function App() {
             <ParentWorkspace
                 session={session}
                 onLogout={logout}
+                sessionWarning={sessionWarning}
             />
         );
     }
@@ -921,6 +955,7 @@ function App() {
             </aside>
 
             <main className="main-content">
+                {sessionWarning && <div className="alert info page-alert">Your session will expire in about five minutes. Save your work and sign in again when convenient.</div>}
                 <header className="topbar">
                     <div>
                         <p className="eyebrow">TRANSPORT WORKSPACE</p>
