@@ -13,6 +13,9 @@ import {
     vehicleFields,
 } from "./features/admin/adminConfig";
 import Field from "./features/admin/components/Field";
+import DashboardPage from "./features/admin/pages/DashboardPage";
+import SettingsPage from "./features/admin/pages/SettingsPage";
+import VehicleManagementPage from "./features/admin/pages/VehicleManagementPage";
 
 
 export default function AdminWorkspace({ session, onLogout, sessionWarning = false }) {
@@ -1188,191 +1191,35 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                 {error && <div className="alert error admin-feedback">{error}</div>}
                 {message && <div className="alert success admin-feedback">{message}</div>}
 
-                {activePage === "dashboard" && (
-                    <section className="admin-panel dashboard-panel">
-                        <div className="section-heading">
-                            <div>
-                                <p className="eyebrow">OVERVIEW</p>
-                                <h2>School transport at a glance</h2>
-                                <p className="muted">
-                                    Live totals from the records your account is authorised to access.
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                className="secondary-button"
-                                onClick={loadDashboard}
-                                disabled={dashboardLoading}
-                            >
-                                {dashboardLoading ? "Refreshing..." : "Refresh overview"}
-                            </button>
-                        </div>
+                <DashboardPage
+                    dashboardSummary={dashboardSummary}
+                    dashboardLoading={dashboardLoading}
+                    loadDashboard={loadDashboard}
+                    isSystemAdmin={isSystemAdmin}
+                />
 
-                        {dashboardLoading ? (
-                            <p className="empty-state">Loading transport overview...</p>
-                        ) : dashboardSummary ? (
-                            <div className="dashboard-summary-grid">
-                                <article className="dashboard-summary-card">
-                                    <span>Students</span>
-                                    <strong>{dashboardSummary.students}</strong>
-                                    <small>Student records</small>
-                                </article>
-                                <article className="dashboard-summary-card">
-                                    <span>Vehicles</span>
-                                    <strong>{dashboardSummary.vehicles}</strong>
-                                    <small>Registered vehicles</small>
-                                </article>
-                                <article className="dashboard-summary-card">
-                                    <span>Drivers</span>
-                                    <strong>{dashboardSummary.drivers}</strong>
-                                    <small>Driver profiles</small>
-                                </article>
-                                <article className="dashboard-summary-card">
-                                    <span>Trips</span>
-                                    <strong>{dashboardSummary.trips}</strong>
-                                    <small>Recorded trips</small>
-                                </article>
-                                <article className="dashboard-summary-card dashboard-summary-highlight">
-                                    <span>In-progress trips</span>
-                                    <strong>{dashboardSummary.activeTrips}</strong>
-                                    <small>Trips currently marked in progress</small>
-                                </article>
-                            </div>
-                        ) : (
-                            <p className="empty-state">
-                                Overview data is unavailable. Refresh the page or check the API connection.
-                            </p>
-                        )}
+                <SettingsPage
+                    settingsLoading={settingsLoading}
+                    handleSettingsSubmit={handleSettingsSubmit}
+                    settingFields={settingFields}
+                    settings={settings}
+                    handleSettingsChange={handleSettingsChange}
+                    settingsSaving={settingsSaving}
+                    settingsExist={settingsExist}
+                />
 
-                        <p className="muted small-text dashboard-scope-note">
-                            {isSystemAdmin
-                                ? "These totals include records across schools that the System Administrator can access."
-                                : "These totals are restricted to your assigned school."}
-                        </p>
-                    </section>
-                )}
-
-                {activePage === "settings" && (
-                    <section className="admin-panel">
-                        <div className="section-heading">
-                            <div>
-                                <h2>Transport operating settings</h2>
-                                <p className="muted">
-                                    Configure the operating rules used when generating school transport plans.
-                                </p>
-                            </div>
-                        </div>
-
-                        {settingsLoading ? (
-                            <p className="muted">Loading school settings...</p>
-                        ) : (
-                            <form className="admin-settings-form" onSubmit={handleSettingsSubmit}>
-                                <div className="settings-grid">
-                                    {settingFields.map((field) => (
-                                        <Field
-                                            key={field.name}
-                                            field={field}
-                                            value={settings[field.name]}
-                                            onChange={handleSettingsChange}
-                                        />
-                                    ))}
-                                </div>
-                                <div className="settings-actions">
-                                    <button className="primary-button" type="submit" disabled={settingsSaving}>
-                                        {settingsSaving ? "Saving..." : settingsExist ? "Update settings" : "Save settings"}
-                                    </button>
-                                </div>
-                            </form>
-                        )}
-                    </section>
-                )}
-
-                {activePage === "vehicles" && (
-                    <section className="admin-panel">
-                        <div className="section-heading">
-                            <div>
-                                <h2>{editingVehicle ? "Update vehicle" : "Register a vehicle"}</h2>
-                                <p className="muted">
-                                    Maintain the school's transport fleet and passenger capacity.
-                                </p>
-                            </div>
-                        </div>
-
-                        <form className="admin-settings-form" onSubmit={handleVehicleSubmit}>
-                            <div className="settings-grid">
-                                {vehicleFields.map((field) => (
-                                    <Field
-                                        key={field.name}
-                                        field={field}
-                                        value={vehicleForm[field.name]}
-                                        onChange={(event) => setVehicleForm((current) => ({
-                                            ...current,
-                                            [event.target.name]: event.target.value,
-                                        }))}
-                                    />
-                                ))}
-                            </div>
-                            <div className="settings-actions">
-                                {editingVehicle && (
-                                    <button type="button" className="secondary-button" onClick={cancelVehicleEdit}>
-                                        Cancel
-                                    </button>
-                                )}
-                                <button className="primary-button" type="submit" disabled={vehicleSaving}>
-                                    {vehicleSaving ? "Saving..." : editingVehicle ? "Update vehicle" : "Register vehicle"}
-                                </button>
-                            </div>
-                        </form>
-
-                        <div className="admin-list-heading">
-                            <h2>Registered vehicles</h2>
-                            <button type="button" className="secondary-button" onClick={loadVehicles}>
-                                Refresh
-                            </button>
-                        </div>
-
-                        {vehiclesLoading ? (
-                            <p className="muted">Loading vehicles...</p>
-                        ) : vehicles.length === 0 ? (
-                            <p className="muted">No vehicles were returned for this school.</p>
-                        ) : (
-                            <div className="admin-table-wrap">
-                                <table className="admin-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Registration</th>
-                                            <th>Name</th>
-                                            <th>Seats</th>
-                                            <th>Km/litre</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {vehicles.map((vehicle) => (
-                                            <tr key={vehicle.id}>
-                                                <td>{vehicle.plate_number}</td>
-                                                <td>{vehicle.name || "—"}</td>
-                                                <td>{vehicle.passenger_seats}</td>
-                                                <td>{vehicle.km_per_litre}</td>
-                                                <td>{vehicle.status}</td>
-                                                <td>
-                                                    <button
-                                                        type="button"
-                                                        className="table-action"
-                                                        onClick={() => startVehicleEdit(vehicle)}
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </section>
-                )}
+                <VehicleManagementPage
+                    editingVehicle={editingVehicle}
+                    handleVehicleSubmit={handleVehicleSubmit}
+                    vehicleFields={vehicleFields}
+                    vehicleForm={vehicleForm}
+                    setVehicleForm={setVehicleForm}
+                    cancelVehicleEdit={cancelVehicleEdit}
+                    vehicleSaving={vehicleSaving}
+                    vehicles={vehicles}
+                    loadVehicles={loadVehicles}
+                    vehiclesLoading={vehiclesLoading}
+                />
 
                 {activePage === "drivers" && (
                     <section className="admin-panel">
