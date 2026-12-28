@@ -17,13 +17,13 @@ export function requireManager(req, res) {
     return true;
 }
 
-async export function getDriverProfile(models, req) {
+export async function getDriverProfile(models, req) {
     return models.Driver.findOne({
         where: { user_id: req.auth.id }
     });
 }
 
-async export function getTripContext(models, tripId) {
+export async function getTripContext(models, tripId) {
     const trip = await models.Trip.findByPk(tripId);
 
     if (!trip) {
@@ -45,7 +45,7 @@ async export function getTripContext(models, tripId) {
     return { trip, route, plan };
 }
 
-async export function canAccessTrip(models, req, context) {
+export async function canAccessTrip(models, req, context) {
     if (req.auth.role === "System Administrator") {
         return true;
     }
@@ -65,7 +65,7 @@ export function validDate(value) {
         !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
 
-async export function writeAudit(req, action, entity, entityId) {
+export async function writeAudit(req, action, entity, entityId) {
     const auditModel = req.auditEntryModel;
 
     if (!auditModel || typeof auditModel.create !== "function") {
