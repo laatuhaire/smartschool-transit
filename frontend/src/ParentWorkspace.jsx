@@ -115,7 +115,6 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
 
     return (
         <div className="parent-workspace">
-            {sessionWarning && <div className="parent-alert" role="status"><p>Your session will expire in about five minutes. Save your work and sign in again when convenient.</p></div>
             <header className="parent-header">
                 <div className="parent-brand">
                     <div className="parent-brand-mark">ST</div>
