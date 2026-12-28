@@ -253,10 +253,19 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
 
     const data = useAdminData({ session, schoolId, isSystemAdmin, state, clearFeedback });
     const forms = useAdminForms({ session, schoolId, isSystemAdmin, state, data, clearFeedback });
-    const {
-        ,
-    } = forms;
+    const { activePage, setActivePage, dashboardSummary, dashboardLoading, settings, settingsLoading, settingsSaving, settingsExist, vehicles, vehiclesLoading, vehicleForm, setVehicleForm, editingVehicle, vehicleSaving, drivers, driversLoading, editingDriver, setEditingDriver, driverForm, setDriverForm, driverSaving, staffForm, staffSaving, createdAccount, pendingAccounts, pendingAccountsLoading, approvingAccountId, students, studentsLoading, studentSaving, studentForm, setStudentForm, editingStudent, studentPage, setStudentPage, studentPagination, planningSchoolId, setPlanningSchoolId, planningDirection, setPlanningDirection, planningDate, setPlanningDate, plans, plansLoading, planSaving, selectedPlan, selectedRoutes, planningWarning, selectedDriverId, setSelectedDriverId, tripDate, setTripDate, tripSavingRoute, trackingTrips, trackingLoading, selectedTrackingTripId, setSelectedTrackingTripId, trackingLocation, setTrackingLocation, trackingLocationLoading, setTrackingLocationLoading, trackingLocationError, setTrackingLocationError, selectedTripDetails, setSelectedTripDetails, safetyConfirmationBusy, safetyConfirmationFeedback, setSafetyConfirmationFeedback, selectedStudent, setSelectedStudent, guardians, guardiansLoading, guardianForm, setGuardianForm, guardianSaving, pickupPoints, pickupPointsLoading, pickupPointForm, setPickupPointForm, editingPickupPoint, setEditingPickupPoint, pickupPointSaving, locationLoading, error, message } = state;
+    const { loadVehicles, loadPendingAccounts, approveAccount, loadDrivers, loadDashboard, loadStudents, loadPlans, loadPlanDetails, handleGeneratePlan, handlePlanDecision, handleCreateTrip, loadTrackingTrips, confirmSelectedTripSafety } = data;
+    const { handleSettingsChange, handleSettingsSubmit, cancelVehicleEdit, handleVehicleSubmit, startDriverEdit, handleDriverSubmit, handleStaffChange, handleStaffSubmit, startStudentEdit, cancelStudentEdit, handleStudentSubmit, openStudentRecords, handleGuardianSubmit, unlinkGuardian, startPickupPointEdit, captureCurrentLocation, handlePickupPointSubmit } = forms;
 
+    const navigation = [
+        { id: "dashboard", label: "Overview", icon: "▦" },
+        { id: "settings", label: "School settings", icon: "⚙" },
+        { id: "vehicles", label: "Vehicle management", icon: "▰" },
+        { id: "drivers", label: "Driver profiles", icon: "♙" },
+        { id: "students", label: "Student management", icon: "♧" },
+        { id: "planning", label: "Route planning", icon: "⌖" },
+        { id: "tracking", label: "Live tracking", icon: "◎" },
+        ...(isSystemAdmin
             ? [
                 { id: "staff", label: "Create staff account", icon: "＋" },
                 { id: "access", label: "Access requests", icon: "✓" },
@@ -275,7 +284,6 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         staff: "Create staff account",
         access: "Account access requests",
     };
-
 
     return (
         <div className="app-shell">
@@ -511,4 +519,5 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         </div>
     );
 }
+
 
