@@ -437,4 +437,3 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
     );
 }
 
-export default App;
