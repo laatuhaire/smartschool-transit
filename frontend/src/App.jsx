@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./services/api";
 import AdminWorkspace from "./AdminWorkspace";
 import ParentWorkspace from "./ParentWorkspace";
+import PublicSite from "./PublicSite";
 import "./App.css";
 
 function readSavedSession() {
@@ -840,7 +841,7 @@ function App() {
     }, [tracking, selectedTrip, selectedTrip?.id, selectedTrip?.state, session?.token]);
 
     if (!session) {
-        return <LoginScreen onLogin={login} />;
+        return <PublicSite onLogin={login} />;
     }
 
     const isDriver = session.user?.role === "Driver";
