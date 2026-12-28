@@ -47,12 +47,11 @@ function LoginDialog({ onClose, onLogin }) {
 }
 
 
-function RegisterDialog({ onClose, onRegister, onLogin }) {
+function RegisterDialog({ onClose, onRegister }) {
   const [role, setRole] = useState("Parent/Guardian");
   const [schools, setSchools] = useState([]);
   const [form, setForm] = useState({
     full_name: "", email: "", password: "", school_id: "",
-    school_name: "", school_latitude: "", school_longitude: "", operating_radius_km: "10",
     guardian_id: "", guardian_phone: "", licence_number: "", licence_expiry: ""
   });
   const [busy, setBusy] = useState(false);
@@ -76,21 +75,12 @@ function RegisterDialog({ onClose, onRegister, onLogin }) {
   async function submit(event) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     const payload = { ...form, role };
-    if (role !== "System Administrator") {
-      delete payload.school_name; delete payload.school_latitude;
-      delete payload.school_longitude; delete payload.operating_radius_km;
-    } else delete payload.school_id;
     if (role !== "Driver") { delete payload.licence_number; delete payload.licence_expiry; }
     if (role !== "Parent/Guardian") { delete payload.guardian_id; delete payload.guardian_phone; }
     try {
       const result = await onRegister(payload);
-      if (result.account_status === "active") {
-        await onLogin(form.email, form.password);
-        onClose();
-      } else {
-        setSuccess(result.message || "Your registration has been submitted for school approval.");
-        setForm(current => ({ ...current, password: "" }));
-      }
+      setSuccess(result.message || "Your registration has been submitted for school approval.");
+      setForm(current => ({ ...current, password: "" }));
     } catch (requestError) {
       setError(requestError.message || "Registration could not be completed.");
     } finally { setBusy(false); }
@@ -101,46 +91,36 @@ function RegisterDialog({ onClose, onRegister, onLogin }) {
       <button className="sst-modal-close" type="button" onClick={onClose} aria-label="Close registration">×</button>
       <div className="sst-brand-mark">ST</div><p className="sst-eyebrow">JOIN SMARTSCHOOL TRANSIT</p>
       <h2 id="sst-register-title">Create an account</h2>
-      <p className="sst-muted">Choose your role. Each account receives only the access permitted for that role and school.</p>
+      <p className="sst-muted">Register for a stakeholder account. Your school's System Administrator will review and approve access.</p>
       {success ? <div className="sst-register-success" role="status"><strong>Registration submitted</strong><p>{success}</p><button type="button" className="sst-button sst-button-primary" onClick={onClose}>Return to home</button></div> : <form className="sst-login-form" onSubmit={submit}>
         <label htmlFor="sst-register-role">I am registering as</label>
         <select id="sst-register-role" value={role} onChange={event => { setRole(event.target.value); setError(""); }}>
-          <option value="System Administrator">System Administrator — register a new school</option>
           <option value="Transport Administrator">Transport Administrator</option>
           <option value="Driver">Driver</option>
           <option value="Parent/Guardian">Parent / Guardian</option>
+          <option value="System Administrator" disabled>System Administrator — secure platform provisioning only</option>
         </select>
         <label htmlFor="sst-register-name">Full name</label><input id="sst-register-name" name="full_name" value={form.full_name} onChange={change} autoComplete="name" required />
         <label htmlFor="sst-register-email">Email address</label><input id="sst-register-email" type="email" name="email" value={form.email} onChange={change} autoComplete="email" required />
         <label htmlFor="sst-register-password">Password (at least 10 characters)</label><input id="sst-register-password" type="password" name="password" value={form.password} onChange={change} minLength="10" autoComplete="new-password" required />
-        {role === "System Administrator" ? <>
-          <div className="sst-register-divider">New school details</div>
-          <label htmlFor="sst-school-name">School name</label><input id="sst-school-name" name="school_name" value={form.school_name} onChange={change} required />
-          <label htmlFor="sst-school-latitude">School latitude (verified coordinates)</label><input id="sst-school-latitude" type="number" step="any" name="school_latitude" value={form.school_latitude} onChange={change} required />
-          <label htmlFor="sst-school-longitude">School longitude (verified coordinates)</label><input id="sst-school-longitude" type="number" step="any" name="school_longitude" value={form.school_longitude} onChange={change} required />
-          <label htmlFor="sst-school-radius">Operating radius (km)</label><input id="sst-school-radius" type="number" min="0.1" step="0.1" name="operating_radius_km" value={form.operating_radius_km} onChange={change} required />
-          <p className="sst-register-hint">This creates a new school tenant and its first System Administrator. It does not grant access to another school.</p>
-        </> : <>
-          <label htmlFor="sst-register-school">School</label>
-          <select id="sst-register-school" name="school_id" value={form.school_id} onChange={change} required>
-            <option value="">Select your school</option>
-            {schools.map(school => <option key={school.id} value={school.id}>{school.name}</option>)}
-          </select>
-          {schools.length === 0 && <p className="sst-register-hint">No schools are available yet. A school administrator must complete school setup first.</p>}
-          {role === "Driver" && <>
-            <label htmlFor="sst-licence-number">Driving licence number</label><input id="sst-licence-number" name="licence_number" value={form.licence_number} onChange={change} required />
-            <label htmlFor="sst-licence-expiry">Driving licence expiry</label><input id="sst-licence-expiry" type="date" name="licence_expiry" value={form.licence_expiry} onChange={change} required />
-          </>}
-          {role === "Parent/Guardian" && <>
-            <label htmlFor="sst-guardian-id">Guardian record ID provided by the school</label><input id="sst-guardian-id" type="number" min="1" name="guardian_id" value={form.guardian_id} onChange={change} required />
-            <label htmlFor="sst-guardian-phone">Phone number recorded by the school</label><input id="sst-guardian-phone" type="tel" name="guardian_phone" value={form.guardian_phone} onChange={change} required />
-          </>}
-          <p className="sst-register-hint">Your school's System Administrator must approve this registration before you can sign in.</p>
+        <label htmlFor="sst-register-school">School</label>
+        <select id="sst-register-school" name="school_id" value={form.school_id} onChange={change} required>
+          <option value="">Select your school</option>
+          {schools.map(school => <option key={school.id} value={school.id}>{school.name}</option>)}
+        </select>
+        {schools.length === 0 && <p className="sst-register-hint">No schools are available yet. Contact the platform administrator.</p>}
+        {role === "Driver" && <>
+          <label htmlFor="sst-licence-number">Driving licence number</label><input id="sst-licence-number" name="licence_number" value={form.licence_number} onChange={change} required />
+          <label htmlFor="sst-licence-expiry">Driving licence expiry</label><input id="sst-licence-expiry" type="date" name="licence_expiry" value={form.licence_expiry} onChange={change} required />
         </>}
+        {role === "Parent/Guardian" && <>
+          <label htmlFor="sst-guardian-id">Guardian record ID provided by the school</label><input id="sst-guardian-id" type="number" min="1" name="guardian_id" value={form.guardian_id} onChange={change} required />
+          <label htmlFor="sst-guardian-phone">Phone number recorded by the school</label><input id="sst-guardian-phone" type="tel" name="guardian_phone" value={form.guardian_phone} onChange={change} required />
+        </>}
+        <p className="sst-register-hint">System Administrator accounts have platform-wide access and are not self-registered. All other registrations remain pending until approved by the selected school's System Administrator.</p>
         {error && <div className="sst-login-error" role="alert">{error}</div>}
-        <button className="sst-button sst-button-primary sst-login-submit" disabled={busy || (role !== "System Administrator" && schools.length === 0)}>{busy ? "Submitting..." : "Create account"}</button>
+        <button className="sst-button sst-button-primary sst-login-submit" disabled={busy || schools.length === 0}>{busy ? "Submitting..." : "Create account"}</button>
       </form>}
-      {!success && <p className="sst-login-note">Already have an account? Close this form and choose Log in.</p>}
     </section>
   </div>;
 }
