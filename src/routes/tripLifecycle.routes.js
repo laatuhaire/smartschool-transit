@@ -453,10 +453,4 @@ export default function registerTripLifecycleRoutes(router) {
             trip: context.trip
         });
     }));
-    
-    
-    /*
-     * POST /trips/:tripId/incidents
-     * The assigned driver reports an incident during an active trip.
-     */
 }
