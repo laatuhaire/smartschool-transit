@@ -1327,7 +1327,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     trackingLocation={trackingLocation}
                 />
 
-                {isSystemAdmin && (
+                {activePage === "access" && isSystemAdmin && (
                 <AccessRequestsPage
                     loadPendingAccounts={loadPendingAccounts}
                     pendingAccountsLoading={pendingAccountsLoading}
@@ -1337,7 +1337,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                 />
                 )}
 
-                {isSystemAdmin && (
+                {activePage === "staff" && isSystemAdmin && (
                 <StaffAccountPage
                     handleStaffSubmit={handleStaffSubmit}
                     staffForm={staffForm}
