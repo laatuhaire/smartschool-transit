@@ -2,14 +2,14 @@ import express from "express";
 import authenticateToken from "../middleware/authenticateToken.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import enforceSchoolScope from "../middleware/enforceSchoolScope.js";
-const MANAGERS = ["System Administrator", "Transport Administrator"];
-
 import {
     positiveInteger,
     validateDriver,
     validateSchoolSettings,
     validateVehicle,
 } from "../validators/management.validators.js";
+
+const MANAGERS = ["System Administrator", "Transport Administrator"];
 
 function createManagementRouter(models) {
     const router = express.Router();
