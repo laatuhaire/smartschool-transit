@@ -1,4 +1,3 @@
-import React from "react";
 import Field from "../components/Field";
 export default function VehicleManagementPage({ editingVehicle, handleVehicleSubmit, vehicleFields, vehicleForm, setVehicleForm, cancelVehicleEdit, vehicleSaving, vehicles, loadVehicles, vehiclesLoading }) {
     return (
