@@ -4,7 +4,6 @@ import AdminWorkspace from "./AdminWorkspace";
 import ParentWorkspace from "./ParentWorkspace";
 import PublicSite from "./PublicSite";
 import DriverWorkspace from "./features/driver/DriverWorkspace";
-import "./App.css";
 
 function readSavedSession() {
     try {
