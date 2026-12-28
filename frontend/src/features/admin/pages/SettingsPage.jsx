@@ -1,4 +1,3 @@
-import React from "react";
 import Field from "../components/Field";
 export default function SettingsPage({ settingsLoading, handleSettingsSubmit, settingFields, settings, handleSettingsChange, settingsSaving, settingsExist }) {
     return (
