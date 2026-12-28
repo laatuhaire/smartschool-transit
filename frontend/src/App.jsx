@@ -11,8 +11,14 @@ function readSavedSession() {
 
         const session = JSON.parse(saved);
         const tokenPayload = session.token?.split(".")[1];
-        const tokenExpiry = tokenPayload
-            ? JSON.parse(atob(tokenPayload.replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000
+        const base64Payload = tokenPayload
+            ? tokenPayload.replace(/-/g, "+").replace(/_/g, "/")
+            : "";
+        const paddedPayload = base64Payload
+            ? base64Payload.padEnd(Math.ceil(base64Payload.length / 4) * 4, "=")
+            : "";
+        const tokenExpiry = paddedPayload
+            ? JSON.parse(atob(paddedPayload)).exp * 1000
             : null;
         const expiresAt = session.expiresAt || tokenExpiry;
 
