@@ -131,6 +131,9 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
     const [staffForm, setStaffForm] = useState(emptyStaff);
     const [staffSaving, setStaffSaving] = useState(false);
     const [createdAccount, setCreatedAccount] = useState(null);
+    const [pendingAccounts, setPendingAccounts] = useState([]);
+    const [pendingAccountsLoading, setPendingAccountsLoading] = useState(false);
+    const [approvingAccountId, setApprovingAccountId] = useState(null);
 
     // STUDENT MANAGEMENT STATE
     const [students, setStudents] = useState([]);
@@ -242,6 +245,33 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
             setVehiclesLoading(false);
         }
     }, [session.token, clearFeedback]);
+
+    const loadPendingAccounts = useCallback(async () => {
+        setPendingAccountsLoading(true);
+        clearFeedback();
+        try {
+            const result = await apiRequest("/setup/pending-users", session.token);
+            setPendingAccounts(Array.isArray(result.users) ? result.users : []);
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setPendingAccountsLoading(false);
+        }
+    }, [session.token, clearFeedback]);
+
+    async function approveAccount(userId) {
+        setApprovingAccountId(userId);
+        clearFeedback();
+        try {
+            const result = await apiRequest(`/setup/users/${userId}/approve`, session.token, { method: "PATCH" });
+            setMessage(result.message || "Account approved.");
+            setPendingAccounts(current => current.filter(user => user.id !== userId));
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setApprovingAccountId(null);
+        }
+    }
 
     const loadDrivers = useCallback(async () => {
         setDriversLoading(true);
@@ -514,6 +544,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                 }
             }
             if (activePage === "tracking") loadTrackingTrips();
+            if (activePage === "access" && isSystemAdmin) loadPendingAccounts();
         });
 
         return () => {
@@ -528,6 +559,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         loadStudents,
         loadPlans,
         loadTrackingTrips,
+        loadPendingAccounts,
         isSystemAdmin,
     ]);
 
@@ -1158,7 +1190,10 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         { id: "planning", label: "Route planning", icon: "⌖" },
         { id: "tracking", label: "Live tracking", icon: "◎" },
         ...(isSystemAdmin
-            ? [{ id: "staff", label: "Create staff account", icon: "＋" }]
+            ? [
+                { id: "staff", label: "Create staff account", icon: "＋" },
+                { id: "access", label: "Access requests", icon: "✓" },
+            ]
             : []),
     ];
 
@@ -1171,6 +1206,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         planning: "Route planning",
         tracking: "Live vehicle tracking",
         staff: "Create staff account",
+        access: "Account access requests",
     };
 
     return (
@@ -2348,6 +2384,41 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                                 })()}
                             </>
                         )}
+                    </section>
+                )}
+
+                {activePage === "access" && isSystemAdmin && (
+                    <section className="admin-panel">
+                        <div className="section-heading">
+                            <div>
+                                <h2>Review new stakeholder registrations</h2>
+                                <p className="muted">Approve accounts only after confirming the person's role and relationship with this school.</p>
+                            </div>
+                            <button type="button" className="secondary-button" onClick={loadPendingAccounts} disabled={pendingAccountsLoading}>Refresh</button>
+                        </div>
+                        {pendingAccountsLoading ? (
+                            <p className="empty-state">Loading access requests...</p>
+                        ) : pendingAccounts.length === 0 ? (
+                            <p className="empty-state">There are no pending account registrations for this school.</p>
+                        ) : (
+                            <div className="admin-table-wrap">
+                                <table className="admin-table">
+                                    <thead><tr><th>Name</th><th>Email</th><th>Requested role</th><th>Submitted</th><th>Action</th></tr></thead>
+                                    <tbody>
+                                        {pendingAccounts.map(account => (
+                                            <tr key={account.id}>
+                                                <td>{account.full_name}</td>
+                                                <td>{account.email}</td>
+                                                <td>{account.role}</td>
+                                                <td>{account.created_at ? new Date(account.created_at).toLocaleDateString() : "—"}</td>
+                                                <td><button type="button" className="primary-button" onClick={() => approveAccount(account.id)} disabled={approvingAccountId !== null}>{approvingAccountId === account.id ? "Approving..." : "Approve"}</button></td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                        <p className="muted small-text">Approval activates the account. Drivers must still have their licence and safety requirements checked before being assigned or starting trips.</p>
                     </section>
                 )}
 
