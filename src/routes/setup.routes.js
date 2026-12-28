@@ -224,6 +224,50 @@ router.post("/users", authenticateToken, authorizeRoles(SYSTEM_ADMIN), enforceSc
     }
 });
 
+router.get("/pending-users", authenticateToken, authorizeRoles(SYSTEM_ADMIN), enforceSchoolScope, async (req, res) => {
+    try {
+        const users = await req.models.User.findAll({
+            where: { school_id: req.auth.school_id, status: "pending" },
+            attributes: ["id", "full_name", "email", "school_id", "created_at"],
+            include: [{ model: req.models.Role, as: "role", attributes: ["name"] }],
+            order: [["created_at", "ASC"]]
+        });
+        return res.json({ success: true, users: users.map(user => ({
+            id: user.id, full_name: user.full_name, email: user.email,
+            school_id: user.school_id, created_at: user.created_at, role: user.role?.name || "Unknown"
+        })) });
+    } catch (error) {
+        console.error("Pending account lookup failed:", error.message);
+        return res.status(500).json({ success: false, message: "Unable to load pending account registrations." });
+    }
+});
+
+router.patch("/users/:id/approve", authenticateToken, authorizeRoles(SYSTEM_ADMIN), enforceSchoolScope, async (req, res) => {
+    try {
+        const userId = Number(req.params.id);
+        if (!Number.isInteger(userId) || userId < 1) return res.status(400).json({ success: false, message: "Invalid account ID." });
+        const user = await req.models.User.findByPk(userId, {
+            include: [{ model: req.models.Role, as: "role", attributes: ["name"] }]
+        });
+        if (!user || String(user.school_id) !== String(req.auth.school_id)) {
+            return res.status(404).json({ success: false, message: "The account was not found in your school." });
+        }
+        if (user.status !== "pending" || !user.role ||
+            !["Transport Administrator", "Driver", "Parent/Guardian"].includes(user.role.name)) {
+            return res.status(409).json({ success: false, message: "This account is not awaiting approval." });
+        }
+        await user.update({ status: "active", updated_at: new Date() });
+        return res.json({
+            success: true,
+            message: `${user.full_name}'s ${user.role.name} account has been approved.`,
+            user: { id: user.id, full_name: user.full_name, email: user.email, role: user.role.name }
+        });
+    } catch (error) {
+        console.error("Account approval failed:", error.message);
+        return res.status(500).json({ success: false, message: "The account could not be approved." });
+    }
+});
+
 export default function createSetupRouter(models) {
     const setupRouter = express.Router();
     setupRouter.use((req, res, next) => {
