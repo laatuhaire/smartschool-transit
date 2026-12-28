@@ -1175,7 +1175,6 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
 
     return (
         <div className="app-shell">
-            {sessionWarning && <div className="alert info page-alert">Your session will expire in about five minutes. Save your work and sign in again when convenient.</div>
             <aside className="sidebar">
                 <div className="sidebar-brand">
                     <div className="brand-mark small-mark">ST</div>
@@ -1222,6 +1221,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
             </aside>
 
             <main className="main-content">
+                {sessionWarning && <div className="alert info page-alert">Your session will expire in about five minutes. Save your work and sign in again when convenient.</div>
                 <header className="topbar">
                     <div>
                         <p className="eyebrow">ADMINISTRATION</p>
