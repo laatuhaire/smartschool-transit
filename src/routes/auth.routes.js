@@ -66,13 +66,13 @@ router.post("/login", async (req, res) => {
         const token = jwt.sign(
             { id: user.id, role: user.role.name, school_id: user.school_id },
             secret,
-            { expiresIn: "15m" }
+            { expiresIn: "60m" }
         );
         return res.status(200).json({
             success: true,
             message: "Login successful.",
             token,
-            expiresIn: "15m",
+            expiresIn: "60m",
             user: {
                 id: user.id,
                 full_name: user.full_name,

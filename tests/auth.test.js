@@ -63,7 +63,7 @@ test("POST /api/v1/auth/login returns a JWT for valid credentials", async () => 
 
     assert.equal(response.status, 200);
     assert.equal(response.body.success, true);
-    assert.equal(response.body.expiresIn, "15m");
+    assert.equal(response.body.expiresIn, "60m");
     assert.ok(response.body.token);
     assert.equal(response.body.user.id, 7);
     assert.equal(response.body.user.role, "Transport Administrator");
@@ -78,7 +78,7 @@ test("POST /api/v1/auth/login returns a JWT for valid credentials", async () => 
     assert.equal(decoded.id, 7);
     assert.equal(decoded.role, "Transport Administrator");
     assert.equal(decoded.school_id, 3);
-    assert.ok(decoded.exp - decoded.iat <= 900);
+    assert.ok(decoded.exp - decoded.iat <= 3600);
 });
 
 test("POST /api/v1/auth/login rejects incorrect passwords and blocks after five failures", async () => {
@@ -143,7 +143,7 @@ test("GET /api/v1/auth/me requires a valid token", async () => {
             school_id: 3
         },
         process.env.JWT_SECRET,
-        { expiresIn: "15m" }
+        { expiresIn: "60m" }
     );
 
     const authorizedResponse = await request(app)
@@ -172,7 +172,7 @@ test("GET /api/v1/auth/me rejects accounts that have been deactivated", async ()
             school_id: 3
         },
         process.env.JWT_SECRET,
-        { expiresIn: "15m" }
+        { expiresIn: "60m" }
     );
 
     const response = await request(app)

@@ -80,7 +80,7 @@ function StudentCard({ link }) {
     );
 }
 
-export default function ParentWorkspace({ session, onLogout }) {
+export default function ParentWorkspace({ session, onLogout, sessionWarning = false }) {
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -135,6 +135,7 @@ export default function ParentWorkspace({ session, onLogout }) {
             </header>
 
             <main className="parent-main">
+                {sessionWarning && <div className="parent-alert" role="status"><p>Your session will expire in about five minutes. Save your work and sign in again when convenient.</p></div>}
                 <section className="parent-welcome">
                     <p className="parent-card-eyebrow">FAMILY TRANSPORT</p>
                     <h1>Your linked students</h1>
