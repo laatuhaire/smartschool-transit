@@ -85,7 +85,6 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         message,
         setMessage,
     } = state;
-
     const loadSettings = useCallback(async () => {
         if (!schoolId) {
             setError("Your account is not linked to a school.");
@@ -552,7 +551,6 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
             window.clearInterval(intervalId);
         };
     }, [activePage, selectedTrackingTripId, session.token]);
-
 
     return {
         loadSettings,
