@@ -48,20 +48,37 @@ Role, school and assigned-trip restrictions are enforced by the backend; hiding 
 ## Architecture
 
 ```text
-Administrator / Driver browser
-            |
-            v
-       Nginx / React
-            |
-       /api/v1 proxy
-            |
-            v
-        Express API
-        /        \
-       v          v
- PostgreSQL    MongoDB
- school and    GPS points and
- trip records  audit entries
+src/
+  config/             Database and environment configuration
+  db/                 Sequelize models, migrations and seeders
+  middleware/         Authentication and authorisation
+  routes/             REST route registration by feature
+  services/           Planning calculations and shared trip operations
+  validators/         Request validation
+  models/             MongoDB GPS and audit models
+frontend/
+  src/App.jsx         Session handling and role-based workspace selection
+  src/AdminWorkspace.jsx
+                      Administrator page composition and navigation
+  src/features/admin/
+    pages/            Dashboard, settings, fleet, students, planning and tracking
+    useAdminData.js   Admin data loading and planning actions
+    useAdminForms.js  Admin form and record actions
+  src/features/driver/
+    DriverWorkspace.jsx
+                      Driver trip workflow
+    TripDetails.jsx   Trip detail, safety, handover and incident UI
+  src/services/api.js Shared API client
+  Dockerfile          Frontend build and Nginx runtime
+Dockerfile            Backend image
+docker-compose.yml    Local full-stack services
+docker-compose.production.yml
+                      Production image/external-database reference
+docs/
+  api/                API contracts and role setup
+  resources/          Project definition, UML, wireframes and sprint records
+  testing/            Sprint verification and CI evidence
+.github/workflows/    CI and GHCR image workflows
 ```
 
 PostgreSQL stores relational school, user, student, vehicle, plan and trip records. MongoDB stores location points and audit entries. Local development uses MongoDB Docker; production selects MongoDB Atlas through explicit environment configuration.
