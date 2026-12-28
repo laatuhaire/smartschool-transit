@@ -18,6 +18,10 @@ import SettingsPage from "./features/admin/pages/SettingsPage";
 import VehicleManagementPage from "./features/admin/pages/VehicleManagementPage";
 import DriversPage from "./features/admin/pages/DriversPage";
 import StudentsPage from "./features/admin/pages/StudentsPage";
+import PlanningPage from "./features/admin/pages/PlanningPage";
+import TrackingPage from "./features/admin/pages/TrackingPage";
+import AccessRequestsPage from "./features/admin/pages/AccessRequestsPage";
+import StaffAccountPage from "./features/admin/pages/StaffAccountPage";
 
 
 export default function AdminWorkspace({ session, onLogout, sessionWarning = false }) {
@@ -1275,584 +1279,77 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     pickupPointSaving={pickupPointSaving}
                 />
 
-                {activePage === "planning" && (
-                    <section className="admin-panel">
-                        <div className="section-heading">
-                            <div>
-                                <h2>Generate and review transport plans</h2>
-                                <p className="muted">
-                                    Generate pickup routes from active students, pickup points and available vehicle capacity.
-                                </p>
-                            </div>
-                        </div>
+                <PlanningPage
+                    plans={plans}
+                    handleGeneratePlan={handleGeneratePlan}
+                    isSystemAdmin={isSystemAdmin}
+                    planningSchoolId={planningSchoolId}
+                    setPlanningSchoolId={setPlanningSchoolId}
+                    planningDirection={planningDirection}
+                    setPlanningDirection={setPlanningDirection}
+                    planningDate={planningDate}
+                    setPlanningDate={setPlanningDate}
+                    planSaving={planSaving}
+                    loadPlans={loadPlans}
+                    plansLoading={plansLoading}
+                    selectedPlan={selectedPlan}
+                    loadPlanDetails={loadPlanDetails}
+                    formatDate={formatDate}
+                    handlePlanDecision={handlePlanDecision}
+                    planningWarning={planningWarning}
+                    selectedRoutes={selectedRoutes}
+                    selectedDriverId={selectedDriverId}
+                    setSelectedDriverId={setSelectedDriverId}
+                    drivers={drivers}
+                    tripDate={tripDate}
+                    setTripDate={setTripDate}
+                    tripSavingRoute={tripSavingRoute}
+                    handleCreateTrip={handleCreateTrip}
+                />
 
-                        <form className="admin-settings-form planning-form" onSubmit={handleGeneratePlan}>
-                            <div className="settings-grid">
-                                {isSystemAdmin && (
-                                    <label className="settings-field">
-                                        <span>School ID</span>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            value={planningSchoolId}
-                                            onChange={(event) => setPlanningSchoolId(event.target.value)}
-                                            required
-                                        />
-                                    </label>
-                                )}
+                <TrackingPage
+                    loadTrackingTrips={loadTrackingTrips}
+                    trackingLoading={trackingLoading}
+                    trackingTrips={trackingTrips}
+                    selectedTrackingTripId={selectedTrackingTripId}
+                    setSelectedTrackingTripId={setSelectedTrackingTripId}
+                    setSelectedTripDetails={setSelectedTripDetails}
+                    setSafetyConfirmationFeedback={setSafetyConfirmationFeedback}
+                    setTrackingLocation={setTrackingLocation}
+                    setTrackingLocationError={setTrackingLocationError}
+                    setTrackingLocationLoading={setTrackingLocationLoading}
+                    formatDate={formatDate}
+                    selectedTripDetails={selectedTripDetails}
+                    confirmSelectedTripSafety={confirmSelectedTripSafety}
+                    safetyConfirmationBusy={safetyConfirmationBusy}
+                    safetyConfirmationFeedback={safetyConfirmationFeedback}
+                    trackingLocationError={trackingLocationError}
+                    trackingLocationLoading={trackingLocationLoading}
+                    trackingLocation={trackingLocation}
+                />
 
-                                <label className="settings-field">
-                                    <span>Transport direction</span>
-                                    <select
-                                        value={planningDirection}
-                                        onChange={(event) => setPlanningDirection(event.target.value)}
-                                    >
-                                        <option value="AM">Morning pickup (AM)</option>
-                                        <option value="PM">Afternoon drop-off (PM)</option>
-                                    </select>
-                                </label>
-
-                                <label className="settings-field">
-                                    <span>Effective date</span>
-                                    <input
-                                        type="date"
-                                        value={planningDate}
-                                        onChange={(event) => setPlanningDate(event.target.value)}
-                                        required
-                                    />
-                                </label>
-                            </div>
-
-                            <div className="settings-actions">
-                                <button className="primary-button" type="submit" disabled={planSaving}>
-                                    {planSaving ? "Generating plan..." : "Generate transport plan"}
-                                </button>
-                                <button className="secondary-button" type="button" onClick={loadPlans} disabled={plansLoading}>
-                                    {plansLoading ? "Refreshing..." : "Refresh plans"}
-                                </button>
-                            </div>
-                        </form>
-
-                        <div className="planning-layout">
-                            <section className="planning-list">
-                                <h3>Saved plans</h3>
-                                {plansLoading ? (
-                                    <p className="muted">Loading transport plans...</p>
-                                ) : plans.length === 0 ? (
-                                    <p className="muted">No plans found for this school.</p>
-                                ) : (
-                                    plans.map((plan) => (
-                                        <button
-                                            type="button"
-                                            key={plan.id}
-                                            className={`planning-plan-item ${selectedPlan?.id === plan.id ? "active" : ""}`}
-                                            onClick={() => loadPlanDetails(plan.id)}
-                                        >
-                                            <strong>Plan #{plan.id}</strong>
-                                            <span>{plan.direction || "—"} · {formatDate(plan.effective_from)}</span>
-                                            <span className={`planning-status status-${String(plan.status || "draft").toLowerCase()}`}>
-                                                {plan.status || "Unknown status"}
-                                            </span>
-                                        </button>
-                                    ))
-                                )}
-                            </section>
-
-                            <section className="planning-detail">
-                                {!selectedPlan ? (
-                                    <div className="planning-empty">
-                                        <h3>Plan details</h3>
-                                        <p className="muted">Generate a plan or select a saved plan to inspect its routes.</p>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <div className="planning-detail-heading">
-                                            <div>
-                                                <h3>Plan #{selectedPlan.id}</h3>
-                                                <p className="muted">
-                                                    {selectedPlan.direction} · Effective {formatDate(selectedPlan.effective_from)}
-                                                </p>
-                                                <span className={`planning-status status-${String(selectedPlan.status || "draft").toLowerCase()}`}>
-                                                    {selectedPlan.status || "Unknown status"}
-                                                </span>
-                                            </div>
-                                            {selectedPlan.status === "draft" && (
-                                                <div className="planning-actions">
-                                                    <button
-                                                        type="button"
-                                                        className="primary-button"
-                                                        onClick={() => handlePlanDecision("approve")}
-                                                        disabled={planSaving}
-                                                    >
-                                                        Approve plan
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="secondary-button"
-                                                        onClick={() => handlePlanDecision("reject")}
-                                                        disabled={planSaving}
-                                                    >
-                                                        Reject
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {planningWarning && (
-                                            <div className="planning-warning">
-                                                <strong>Distance estimate notice</strong>
-                                                <p>{planningWarning}</p>
-                                            </div>
-                                        )}
-
-                                        {selectedRoutes.length === 0 ? (
-                                            <p className="muted">This plan has no routes.</p>
-                                        ) : (
-                                            <div className="planning-routes">
-                                                {selectedRoutes.map((route) => (
-                                                    <article className="planning-route-card" key={route.id}>
-                                                        <div className="planning-route-heading">
-                                                            <h4>Route #{route.id}</h4>
-                                                            <span>{route.seats_used ?? 0} seats used</span>
-                                                        </div>
-
-                                                        <div className="planning-route-stats">
-                                                            <span>Vehicle ID: {route.vehicle_id ?? "Not assigned"}</span>
-                                                            <span>Distance: {route.distance_km ?? "—"} km</span>
-                                                            <span>Estimated time: {route.estimated_minutes ?? "—"} min</span>
-                                                            <span>Fuel estimate: {route.estimated_fuel_l ?? "—"} L</span>
-                                                        </div>
-
-                                                        <h5>Pickup / drop-off stops</h5>
-                                                        {!route.stops?.length ? (
-                                                            <p className="muted">No stops on this route.</p>
-                                                        ) : (
-                                                            <ol className="planning-stop-list">
-                                                                {route.stops.map((stop, index) => (
-                                                                    <li key={stop.id || `${route.id}-${stop.student_id}-${index}`}>
-                                                                        <strong>Stop {stop.sequence_number ?? index + 1}</strong>
-                                                                        <span>Student ID: {stop.student_id ?? "—"}</span>
-                                                                        <span>Planned time: {stop.planned_time || "—"}</span>
-                                                                        <span>Ride estimate: {stop.planned_ride_minutes ?? "—"} min</span>
-                                                                        {stop.exceeds_ride_limit && (
-                                                                            <em className="planning-ride-warning">Exceeds student ride limit</em>
-                                                                        )}
-                                                                    </li>
-                                                                ))}
-                                                            </ol>
-                                                        )}
-
-                                                        {selectedPlan.status === "approved" && !isSystemAdmin && (
-                                                            <div className="planning-trip-form">
-                                                                <h5>Create trip for this route</h5>
-                                                                <div className="settings-grid">
-                                                                    <label className="settings-field">
-                                                                        <span>Driver</span>
-                                                                        <select
-                                                                            value={selectedDriverId}
-                                                                            onChange={(event) => setSelectedDriverId(event.target.value)}
-                                                                            required
-                                                                        >
-                                                                            <option value="">Select a driver</option>
-                                                                            {drivers.map((driver) => (
-                                                                                <option key={driver.id} value={driver.id}>
-                                                                                    Driver #{driver.id} · {driver.licence_number || "No licence number"}
-                                                                                </option>
-                                                                            ))}
-                                                                        </select>
-                                                                    </label>
-                                                                    <label className="settings-field">
-                                                                        <span>Trip date</span>
-                                                                        <input
-                                                                            type="date"
-                                                                            value={tripDate}
-                                                                            onChange={(event) => setTripDate(event.target.value)}
-                                                                            required
-                                                                        />
-                                                                    </label>
-                                                                </div>
-                                                                <button
-                                                                    type="button"
-                                                                    className="primary-button"
-                                                                    disabled={tripSavingRoute === route.id || !route.vehicle_id}
-                                                                    onClick={() => handleCreateTrip(route)}
-                                                                >
-                                                                    {tripSavingRoute === route.id ? "Creating trip..." : "Create trip"}
-                                                                </button>
-                                                                {!route.vehicle_id && (
-                                                                    <p className="muted">This route has no assigned vehicle, so a trip cannot be created.</p>
-                                                                )}
-                                                            </div>
-                                                        )}
-                                                    </article>
-                                                ))}
-                                            </div>
-                                        )}
-
-                                        {isSystemAdmin && selectedPlan.status === "approved" && (
-                                            <p className="muted">
-                                                Trip assignment is handled by the Transport Administrator for the selected school.
-                                            </p>
-                                        )}
-                                    </>
-                                )}
-                            </section>
-                        </div>
-                    </section>
-                )}
-                {activePage === "tracking" && (
-                    <section className="admin-panel">
-                        <div className="section-heading">
-                            <div>
-                                <h2>Live vehicle tracking</h2>
-                                <p className="muted">
-                                    View the latest location reported by a driver's device.
-                                    Positions refresh automatically every 10 seconds.
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                className="secondary-button"
-                                onClick={loadTrackingTrips}
-                                disabled={trackingLoading}
-                            >
-                                {trackingLoading ? "Refreshing..." : "Refresh trips"}
-                            </button>
-                        </div>
-
-                        {trackingLoading && trackingTrips.length === 0 ? (
-                            <p className="muted">Loading your school's trips...</p>
-                        ) : trackingTrips.length === 0 ? (
-                            <div className="empty-state">
-                                <h3>No trips available</h3>
-                                <p>
-                                    Trips will appear here after they have been created
-                                    from an approved transport plan.
-                                </p>
-                            </div>
-                        ) : (
-                            <>
-                                <div className="settings-grid">
-                                    <label className="settings-field">
-                                        <span>Select a trip</span>
-                                        <select
-                                            value={selectedTrackingTripId}
-                                            onChange={(event) => {
-                                                setSelectedTrackingTripId(event.target.value);
-                                                setSelectedTripDetails(null);
-                                                setSafetyConfirmationFeedback("");
-                                                setTrackingLocation(null);
-                                                setTrackingLocationError("");
-                                                setTrackingLocationLoading(true);
-                                            }}
-                                        >
-                                            {trackingTrips.map((trip) => (
-                                                <option key={trip.id} value={trip.id}>
-                                                    {`Trip #${trip.id} — ${trip.state} — ${formatDate(trip.trip_date)}`}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                </div>
-
-                                {(() => {
-                                    const selectedTrip = trackingTrips.find(
-                                        (trip) =>
-                                            String(trip.id) === String(selectedTrackingTripId)
-                                    );
-
-                                    if (!selectedTrip) return null;
-
-                                    return (
-                                        <div className="gps-section">
-                                            <div className="section-heading">
-                                                <div>
-                                                    <h3>Trip #{selectedTrip.id}</h3>
-                                                    <p className="muted">
-                                                        Trip date: {formatDate(selectedTrip.trip_date)}
-                                                        {" · "}Route: {selectedTrip.route_id}
-                                                        {" · "}Vehicle: {selectedTrip.vehicle_id}
-                                                    </p>
-                                                </div>
-                                                <span className={`status-pill status-${selectedTrip.state || "scheduled"}`}>
-                                                    {String(selectedTrip.state || "unknown").replaceAll("_", " ")}
-                                                </span>
-                                            </div>
-
-                                            <section className="subsection safety-section">
-                                                <h3>Pre-trip safety confirmation</h3>
-                                                {!selectedTripDetails ? (
-                                                    <p className="muted">Loading the driver's safety declaration...</p>
-                                                ) : !selectedTripDetails.safetyCheck ? (
-                                                    <p className="muted">Awaiting the assigned driver's safety declaration.</p>
-                                                ) : selectedTripDetails.safetyCheck.confirmed_by &&
-                                                    selectedTripDetails.safetyCheck.confirmed_at ? (
-                                                    <p className="muted">
-                                                        Confirmed by administrator (user #{selectedTripDetails.safetyCheck.confirmed_by})
-                                                        {" "}at {new Date(selectedTripDetails.safetyCheck.confirmed_at).toLocaleString()}.
-                                                    </p>
-                                                ) : (
-                                                    <>
-                                                        <p className="muted">
-                                                            Driver declaration received at{" "}
-                                                            {selectedTripDetails.safetyCheck.driver_declared_at
-                                                                ? new Date(selectedTripDetails.safetyCheck.driver_declared_at).toLocaleString()
-                                                                : "an unrecorded time"}.
-                                                        </p>
-                                                        <p>
-                                                            Licence valid:{" "}
-                                                            <strong>{selectedTripDetails.safetyCheck.licence_valid ? "Yes" : "No"}</strong>
-                                                            {" · "}Vehicle inspection recorded:{" "}
-                                                            <strong>{selectedTripDetails.safetyCheck.inspection_recorded ? "Yes" : "No"}</strong>
-                                                        </p>
-                                                        {selectedTrip.state === "scheduled" &&
-                                                            selectedTripDetails.safetyCheck.licence_valid === true &&
-                                                            selectedTripDetails.safetyCheck.inspection_recorded === true && (
-                                                            <button
-                                                                type="button"
-                                                                className="primary-button"
-                                                                onClick={confirmSelectedTripSafety}
-                                                                disabled={safetyConfirmationBusy}
-                                                            >
-                                                                {safetyConfirmationBusy
-                                                                    ? "Confirming..."
-                                                                    : "Confirm safety declaration"}
-                                                            </button>
-                                                        )}
-                                                    </>
-                                                )}
-                                                {safetyConfirmationFeedback && (
-                                                    <p className="muted" role="status">
-                                                        {safetyConfirmationFeedback}
-                                                    </p>
-                                                )}
-                                            </section>
-
-                                            {selectedTrip.state !== "in_progress" && (
-                                                <p className="muted">
-                                                    This trip is not currently in progress.
-                                                    Its last reported position may not be current.
-                                                </p>
-                                            )}
-
-                                            {trackingLocationError ? (
-                                                <div className="empty-state">
-                                                    <p>{trackingLocationError}</p>
-                                                </div>
-                                            ) : trackingLocationLoading && !trackingLocation ? (
-                                                <p className="muted">Retrieving the latest GPS reading...</p>
-                                            ) : !trackingLocation?.location ? (
-                                                <div className="empty-state">
-                                                    <h3>No GPS position received</h3>
-                                                    <p>
-                                                        No location has been submitted for this trip yet.
-                                                        Confirm that the assigned driver has started the trip,
-                                                        granted browser location permission and enabled tracking.
-                                                    </p>
-                                                </div>
-                                            ) : (
-                                                <>
-                                                    <div className="section-heading">
-                                                        <h3>Latest reported position</h3>
-                                                        <span className={`status-pill ${
-                                                            trackingLocation.is_stale
-                                                                ? "status-scheduled"
-                                                                : "status-in_progress"
-                                                        }`}>
-                                                            {trackingLocation.is_stale
-                                                                ? "Location is stale"
-                                                                : "Recently received"}
-                                                        </span>
-                                                    </div>
-
-                                                    <div className="settings-grid">
-                                                        <div className="settings-field">
-                                                            <span>Latitude</span>
-                                                            <strong>
-                                                                {Number(trackingLocation.location.latitude).toFixed(6)}
-                                                            </strong>
-                                                        </div>
-                                                        <div className="settings-field">
-                                                            <span>Longitude</span>
-                                                            <strong>
-                                                                {Number(trackingLocation.location.longitude).toFixed(6)}
-                                                            </strong>
-                                                        </div>
-                                                        <div className="settings-field">
-                                                            <span>GPS accuracy</span>
-                                                            <strong>
-                                                                {trackingLocation.location.accuracy_m == null
-                                                                    ? "Not provided"
-                                                                    : `${Number(trackingLocation.location.accuracy_m).toFixed(1)} m`}
-                                                            </strong>
-                                                        </div>
-                                                        <div className="settings-field">
-                                                            <span>Speed</span>
-                                                            <strong>
-                                                                {trackingLocation.location.speed == null
-                                                                    ? "Not provided"
-                                                                    : `${Number(trackingLocation.location.speed).toFixed(1)} m/s`}
-                                                            </strong>
-                                                        </div>
-                                                        <div className="settings-field">
-                                                            <span>Device reading time</span>
-                                                            <strong>
-                                                                {trackingLocation.location.device_time
-                                                                    ? new Date(trackingLocation.location.device_time).toLocaleString()
-                                                                    : "Not provided"}
-                                                            </strong>
-                                                        </div>
-                                                        <div className="settings-field">
-                                                            <span>Server received time</span>
-                                                            <strong>
-                                                                {trackingLocation.location.received_at
-                                                                    ? new Date(trackingLocation.location.received_at).toLocaleString()
-                                                                    : "Not provided"}
-                                                            </strong>
-                                                        </div>
-                                                        <div className="settings-field">
-                                                            <span>Reading age</span>
-                                                            <strong>
-                                                                {trackingLocation.age_seconds == null
-                                                                    ? "Unknown"
-                                                                    : `${trackingLocation.age_seconds} seconds`}
-                                                            </strong>
-                                                        </div>
-                                                    </div>
-
-                                                    {trackingLocation.is_stale && (
-                                                        <p className="muted">
-                                                            This position is older than the permitted freshness
-                                                            window. Do not treat it as the vehicle's current position.
-                                                        </p>
-                                                    )}
-                                                </>
-                                            )}
-                                        </div>
-                                    );
-                                })()}
-                            </>
-                        )}
-                    </section>
+                {isSystemAdmin && (
+                <AccessRequestsPage
+                    loadPendingAccounts={loadPendingAccounts}
+                    pendingAccountsLoading={pendingAccountsLoading}
+                    pendingAccounts={pendingAccounts}
+                    approveAccount={approveAccount}
+                    approvingAccountId={approvingAccountId}
+                />
                 )}
 
-                {activePage === "access" && isSystemAdmin && (
-                    <section className="admin-panel">
-                        <div className="section-heading">
-                            <div>
-                                <h2>Review new stakeholder registrations</h2>
-                                <p className="muted">Approve accounts only after confirming the person's role and relationship with this school.</p>
-                            </div>
-                            <button type="button" className="secondary-button" onClick={loadPendingAccounts} disabled={pendingAccountsLoading}>Refresh</button>
-                        </div>
-                        {pendingAccountsLoading ? (
-                            <p className="empty-state">Loading access requests...</p>
-                        ) : pendingAccounts.length === 0 ? (
-                            <p className="empty-state">There are no pending account registrations for this school.</p>
-                        ) : (
-                            <div className="admin-table-wrap">
-                                <table className="admin-table">
-                                    <thead><tr><th>Name</th><th>Email</th><th>Requested role</th><th>Submitted</th><th>Action</th></tr></thead>
-                                    <tbody>
-                                        {pendingAccounts.map(account => (
-                                            <tr key={account.id}>
-                                                <td>{account.full_name}</td>
-                                                <td>{account.email}</td>
-                                                <td>{account.role}</td>
-                                                <td>{account.created_at ? new Date(account.created_at).toLocaleDateString() : "—"}</td>
-                                                <td><button type="button" className="primary-button" onClick={() => approveAccount(account.id)} disabled={approvingAccountId !== null}>{approvingAccountId === account.id ? "Approving..." : "Approve"}</button></td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                        <p className="muted small-text">Approval activates the account. Drivers must still have their licence and safety requirements checked before being assigned or starting trips.</p>
-                    </section>
+                {isSystemAdmin && (
+                <StaffAccountPage
+                    handleStaffSubmit={handleStaffSubmit}
+                    staffForm={staffForm}
+                    handleStaffChange={handleStaffChange}
+                    driverFields={driverFields}
+                    staffSaving={staffSaving}
+                    createdAccount={createdAccount}
+                />
                 )}
 
-                {activePage === "staff" && isSystemAdmin && (
-                    <section className="admin-panel">
-                        <div className="section-heading">
-                            <div>
-                                <h2>Create a staff or guardian account</h2>
-                                <p className="muted">
-                                    This creates a user account. Driver profiles are created automatically with Driver accounts.
-                                </p>
-                            </div>
-                        </div>
 
-                        <form className="admin-settings-form" onSubmit={handleStaffSubmit}>
-                            <div className="settings-grid">
-                                <label className="settings-field">
-                                    <span>Full name</span>
-                                    <input name="full_name" value={staffForm.full_name} onChange={handleStaffChange} required />
-                                </label>
-                                <label className="settings-field">
-                                    <span>Email address</span>
-                                    <input type="email" name="email" value={staffForm.email} onChange={handleStaffChange} required />
-                                </label>
-                                <label className="settings-field">
-                                    <span>Temporary password (at least 10 characters)</span>
-                                    <input type="password" name="password" minLength="10" value={staffForm.password} onChange={handleStaffChange} required />
-                                </label>
-                                <label className="settings-field">
-                                    <span>Account role</span>
-                                    <select name="role" value={staffForm.role} onChange={handleStaffChange}>
-                                        <option value="Driver">Driver</option>
-                                        <option value="Transport Administrator">Transport Administrator</option>
-                                        <option value="Parent/Guardian">Parent/Guardian</option>
-                                    </select>
-                                </label>
-
-                                {staffForm.role === "Driver" && driverFields.map((field) => (
-                                    <Field
-                                        key={field.name}
-                                        field={field}
-                                        value={staffForm[field.name]}
-                                        onChange={handleStaffChange}
-                                    />
-                                ))}
-
-                                {staffForm.role === "Parent/Guardian" && (
-                                    <label className="settings-field">
-                                        <span>Existing unlinked guardian record ID</span>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            name="guardian_id"
-                                            value={staffForm.guardian_id}
-                                            onChange={handleStaffChange}
-                                            required
-                                        />
-                                    </label>
-                                )}
-                            </div>
-
-                            <div className="settings-actions">
-                                <button className="primary-button" type="submit" disabled={staffSaving}>
-                                    {staffSaving ? "Creating account..." : "Create account"}
-                                </button>
-                            </div>
-                        </form>
-
-                        {createdAccount?.user && (
-                            <div className="created-account">
-                                <h3>Account created</h3>
-                                <p><strong>Name:</strong> {createdAccount.user.full_name}</p>
-                                <p><strong>Email:</strong> {createdAccount.user.email}</p>
-                                <p><strong>Role:</strong> {createdAccount.user.role}</p>
-                                <p><strong>User ID:</strong> {createdAccount.user.id}</p>
-                                {createdAccount.driver_profile && (
-                                    <p><strong>Driver profile ID:</strong> {createdAccount.driver_profile.id}</p>
-                                )}
-                                {createdAccount.guardian_id && (
-                                    <p><strong>Linked guardian ID:</strong> {createdAccount.guardian_id}</p>
-                                )}
-                            </div>
-                        )}
-                    </section>
-                )}
             </main>
         </div>
     );
