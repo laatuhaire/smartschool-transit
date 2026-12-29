@@ -425,6 +425,7 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
                             <TripDetails
                                 trip={selectedTrip}
                                 details={details}
+                                schoolLocation={schoolLocation}
                                 onRefresh={refreshDetails}
                                 onSafetyCheck={submitSafetyCheck}
                                 onStartTrip={startTrip}
