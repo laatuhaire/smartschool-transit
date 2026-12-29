@@ -34,8 +34,10 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
 
     useEffect(() => {
         const refreshPractice = () => setPracticeJourney(readPracticeJourney());
-        refreshPractice();
-        setPracticeNow(Date.now());
+        queueMicrotask(() => {
+            refreshPractice();
+            setPracticeNow(Date.now());
+        });
         window.addEventListener("storage", refreshPractice);
         let channel;
         if ("BroadcastChannel" in window) {
