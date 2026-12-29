@@ -1,5 +1,6 @@
 import { useState } from "react";
 import DriverRouteMap from "./DriverRouteMap";
+import DriverNavigation from "./DriverNavigation";
 import { useTripDisplayStatus } from "../admin/tripStatus";
 
 function formatDate(value) {
@@ -158,6 +159,15 @@ export default function TripDetails({
                     routeStops={routeStops}
                     gpsLocation={gpsLocation}
                     tripState={trip.state}
+                />
+            )}
+
+            {trip.state === "in_progress" && routeStops.length > 0 && (
+                <DriverNavigation
+                    routeStops={routeStops}
+                    stopEvents={stopEvents}
+                    gpsLocation={gpsLocation}
+                    route={route}
                 />
             )}
 

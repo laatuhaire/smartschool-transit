@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../../services/api";
 import TripDetails, { TripCard } from "./TripDetails";
+import PracticeJourneyPanel from "../practice/PracticeJourneyPanel";
 
 export default function DriverWorkspace({ session, onLogout, sessionWarning = false }) {
     const [trips, setTrips] = useState([]);
@@ -353,6 +354,8 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
                 </header>
 
                 {error && <div className="alert error page-alert">{error}</div>}
+
+                <PracticeJourneyPanel role={session.user?.role} />
 
                 <div className="workspace-grid">
                     <section className="trips-panel">
