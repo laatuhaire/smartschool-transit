@@ -21,7 +21,9 @@ export default function JourneyMap({
     vehiclePosition = null,
     vehicleLabel = "Vehicle",
     simulated = false,
-    followVehicle = false
+    followVehicle = false,
+    originLabel = "School / journey start",
+    showOriginMarker = true
 }) {
     const elementRef = useRef(null);
     const mapRef = useRef(null);
@@ -117,11 +119,11 @@ export default function JourneyMap({
                 dashArray: simulated ? "9 8" : "7 7"
             }).addTo(layer);
         }
-        if (hasOrigin) {
+        if (hasOrigin && showOriginMarker) {
             window.L.circleMarker(routePoints[0], {
                 radius: 7, color: "#ffffff", weight: 2,
                 fillColor: "#174d73", fillOpacity: 1
-            }).addTo(layer).bindTooltip("School / journey start");
+            }).addTo(layer).bindTooltip(originLabel);
         }
         validStops.forEach((stop, index) => {
             const completed = Boolean(stop.outcome);
@@ -139,7 +141,7 @@ export default function JourneyMap({
         if (hasVehicle) boundsPoints.push([Number(vehiclePosition.latitude), Number(vehiclePosition.longitude)]);
         if (boundsPoints.length > 1) map.fitBounds(window.L.latLngBounds(boundsPoints), { padding: [28, 28], maxZoom: 15 });
         else if (boundsPoints.length === 1) map.setView(boundsPoints[0], 14);
-    }, [leafletReady, routeKey, hasOrigin, origin?.latitude, origin?.longitude, validStops, simulated]);
+    }, [leafletReady, routeKey, hasOrigin, origin?.latitude, origin?.longitude, validStops, simulated, originLabel, showOriginMarker]);
 
     useEffect(() => {
         const map = mapRef.current;
