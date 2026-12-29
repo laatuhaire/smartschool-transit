@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../../services/api";
 import TripDetails, { TripCard } from "./TripDetails";
+import PracticeJourneyPanel from "../practice/PracticeJourneyPanel";
 
 export default function DriverWorkspace({ session, onLogout, sessionWarning = false }) {
     const [trips, setTrips] = useState([]);
