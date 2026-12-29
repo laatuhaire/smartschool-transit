@@ -174,6 +174,35 @@ test("student creation rejects a request for another school", async () => {
     assert.equal(response.status, 403);
 });
 
+test("GET /api/v1/students/:studentId/guardians uses the configured guardian association alias", async () => {
+    const models = createMockModels();
+    models.StudentGuardian.findAll = async (options) => {
+        assert.equal(options.include[0].as, "guardian");
+        return [{
+            student_id: 1,
+            guardian_id: 2,
+            relationship: "Parent",
+            is_primary: true,
+            guardian: {
+                id: 2,
+                full_name: "Test Guardian",
+                phone: "0700000000"
+            }
+        }];
+    };
+
+    const response = await makeRequest(
+        "GET",
+        "/api/v1/students/1/guardians",
+        { token: createToken(), models }
+    );
+    const data = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(data.success, true);
+    assert.equal(data.data[0].guardian.full_name, "Test Guardian");
+});
+
 test("POST /api/v1/students/:studentId/guardians links a guardian", async () => {
     const response = await makeRequest(
         "POST",
