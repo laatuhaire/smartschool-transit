@@ -727,6 +727,32 @@ test("Assigned driver can report an incident during an active trip", async () =>
     assert.ok(body.incident.reported_at);
 });
 
+test("Out-of-fuel report pauses the active trip for management action", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+
+    const models = createMockModels({ trips: [trip] });
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/incidents",
+        {
+            token: createToken({ id: 2, role: "Driver" }),
+            body: {
+                incident_type: "out_of_fuel",
+                description: "Vehicle ran out of fuel before reaching the next stop."
+            }
+        }
+    );
+
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.incident.incident_type, "out_of_fuel");
+    assert.equal(body.incident.state, "open");
+    assert.equal(body.trip.state, "interrupted");
+    assert.equal(trip.state, "interrupted");
+});
+
 test("Driver cannot report an incident for another driver's trip", async () => {
     const trip = createScheduledTrip();
     trip.state = "in_progress";
