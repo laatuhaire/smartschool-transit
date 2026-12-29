@@ -689,6 +689,8 @@ test("Assigned driver can report an incident during an active trip", async () =>
     assert.equal(body.incident.incident_type, "vehicle_breakdown");
     assert.equal(body.incident.state, "open");
     assert.equal(body.incident.reported_by, 2);
+    assert.equal(body.trip.state, "interrupted");
+    assert.equal(trip.state, "interrupted");
     assert.ok(body.incident.reported_at);
 });
 
@@ -749,7 +751,9 @@ test("Transport Administrator can view and resolve a trip incident", async () =>
             token: createToken(),
             body: {
                 state: "resolved",
-                outcome: "Vehicle repaired and trip safely completed."
+                outcome: "Replacement vehicle dispatched and students transferred safely.",
+                guardian_message: "A replacement minibus has been arranged. The journey will continue shortly.",
+                replacement_vehicle_id: 2
             }
         }
     );
@@ -758,9 +762,13 @@ test("Transport Administrator can view and resolve a trip incident", async () =>
     assert.equal(incident.state, "resolved");
     assert.equal(
         incident.outcome,
-        "Vehicle repaired and trip safely completed."
+        "Replacement vehicle dispatched and students transferred safely."
     );
     assert.equal(incident.resolved_by, 1);
+    assert.equal(incident.replacement_vehicle_id, 2);
+    assert.equal(incident.guardian_message, "A replacement minibus has been arranged. The journey will continue shortly.");
+    assert.equal(trip.vehicle_id, 2);
+    assert.equal((await models.Vehicle.findByPk(1)).status, "maintenance");
     assert.ok(incident.resolved_at);
 });
 
