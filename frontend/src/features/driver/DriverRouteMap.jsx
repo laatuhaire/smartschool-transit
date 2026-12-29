@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import JourneyMap from "./JourneyMap";
 import "./DriverRouteMap.css";
 
@@ -9,10 +10,15 @@ function validPoint(point) {
 }
 
 export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState }) {
-    const stops = routeStops
+    const stops = useMemo(() => routeStops
         .filter(validPoint)
         .slice()
-        .sort((a, b) => Number(a.sequence_number) - Number(b.sequence_number));
+        .sort((a, b) => Number(a.sequence_number) - Number(b.sequence_number)), [routeStops]);
+    const directionsPoints = [ ...(validPoint(gpsLocation) ? [gpsLocation] : []), ...stops ];
+    const directionsRoute = directionsPoints.map(point => `${Number(point.latitude).toFixed(6)},${Number(point.longitude).toFixed(6)}`).join(";");
+    const directionsUrl = directionsPoints.length > 1
+        ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${encodeURIComponent(directionsRoute)}`
+        : null;
 
     if (!stops.length) {
         return (
@@ -30,12 +36,16 @@ export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState
                 subtitle={tripState === "in_progress"
                     ? "Follow the planned pickup sequence. The vehicle marker follows genuine GPS from this device when GPS sharing is enabled."
                     : "Review the approved pickup sequence before departure. The genuine vehicle marker appears when GPS sharing is enabled."}
+                origin={validPoint(gpsLocation) ? gpsLocation : null}
+                originLabel="Current genuine vehicle position"
+                showOriginMarker={false}
                 stops={stops.map((stop, index) => ({ ...stop, sequence_number: stop.sequence_number ?? index + 1 }))}
                 vehiclePosition={gpsLocation}
                 vehicleLabel="Genuine device GPS"
                 simulated={false}
                 followVehicle={Boolean(gpsLocation)}
             />
+            {directionsUrl && <p className="driver-route-map-actions"><a href={directionsUrl} target="_blank" rel="noreferrer">Open road directions for this route</a></p>}
             <p className="muted small-text">
                 The route line connects approved stop coordinates; it is not a live traffic-aware road route. Use the map as guidance and follow road safety rules.
             </p>
