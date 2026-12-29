@@ -413,6 +413,8 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
             if (activePage === "tracking") {
                 loadSchoolLocation();
                 loadTrackingTrips();
+                loadVehicles();
+                loadDrivers();
             }
             if (activePage === "access" && isSystemAdmin) loadPendingAccounts();
         });
@@ -487,6 +489,27 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         }
     }
 
+    async function resolveTripIncident(incidentId, payload) {
+        if (!selectedTrackingTripId) return;
+        setSafetyConfirmationFeedback("");
+        setSafetyConfirmationBusy(true);
+        try {
+            const result = await apiRequest(
+                `/trips/${selectedTrackingTripId}/incidents/${incidentId}`,
+                session.token,
+                { method: "PATCH", body: JSON.stringify(payload) }
+            );
+            const details = await apiRequest(`/trips/${selectedTrackingTripId}`, session.token);
+            setSelectedTripDetails(details);
+            await loadTrackingTrips();
+            setSafetyConfirmationFeedback(result.message || "Disruption updated.");
+        } catch (requestError) {
+            setSafetyConfirmationFeedback(requestError.message);
+        } finally {
+            setSafetyConfirmationBusy(false);
+        }
+    }
+
     // Refresh the selected trip's latest GPS position every 10 seconds.
     useEffect(() => {
         if (activePage !== "tracking" || !selectedTrackingTripId) {
@@ -549,5 +572,6 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         loadTrackingTrips,
         loadSchoolLocation,
         confirmSelectedTripSafety,
+        resolveTripIncident,
     };
 }
