@@ -168,9 +168,34 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                     </button>
                                 </div>
 
+                                <div className="student-record-summary">
+                                    <div className="student-record-summary-card">
+                                        <span>Linked guardians</span>
+                                        <strong>{guardiansLoading ? "…" : guardians.length}</strong>
+                                        <small>
+                                            {guardiansLoading
+                                                ? "Loading guardian records"
+                                                : guardians.length
+                                                    ? guardians.map((link) => link.Guardian?.full_name).filter(Boolean).join(", ")
+                                                    : "No guardian linked yet"}
+                                        </small>
+                                    </div>
+                                    <div className="student-record-summary-card">
+                                        <span>Saved pickup points</span>
+                                        <strong>{pickupPointsLoading ? "…" : pickupPoints.length}</strong>
+                                        <small>
+                                            {pickupPointsLoading
+                                                ? "Loading pickup locations"
+                                                : pickupPoints.length
+                                                    ? pickupPoints.map((point) => point.label).join(", ")
+                                                    : "No pickup location recorded"}
+                                        </small>
+                                    </div>
+                                </div>
+
                                 <div className="student-record-grid">
                                     <section className="admin-edit-form">
-                                        <h3>Guardians</h3>
+                                        <h3>Guardians linked to {selectedStudent.full_name}</h3>
 
                                         {guardiansLoading ? (
                                             <p className="muted">Loading guardians...</p>
@@ -251,14 +276,14 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                             </div>
                                             <div className="settings-actions">
                                                 <button className="primary-button" type="submit" disabled={guardianSaving}>
-                                                    {guardianSaving ? "Linking..." : "Create and link guardian"}
+                                                    {guardianSaving ? "Saving..." : "Add or link guardian"}
                                                 </button>
                                             </div>
                                         </form>
                                     </section>
 
                                     <section className="admin-edit-form">
-                                        <h3>Pickup points</h3>
+                                        <h3>Pickup points saved for {selectedStudent.full_name}</h3>
 
                                         {pickupPointsLoading ? (
                                             <p className="muted">Loading pickup points...</p>

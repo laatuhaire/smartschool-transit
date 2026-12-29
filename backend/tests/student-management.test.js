@@ -5,7 +5,7 @@ import { createApp } from "../src/app.js";
 
 process.env.JWT_SECRET = "smartschool-transit-test-secret-key-2026-strong";
 
-function createMockModels() {
+function createMockModels({ guardians = [] } = {}) {
     const student = {
         id: 1,
         school_id: 10,
@@ -50,6 +50,10 @@ function createMockModels() {
 
         Guardian: {
             findByPk: async (id) => Number(id) === 2 ? guardian : null,
+            findAll: async ({ where } = {}) => guardians.filter(record =>
+                Number(record.school_id) === Number(where?.school_id) &&
+                record.phone === where?.phone
+            ),
             create: async (data) => ({ id: 2, ...data })
         },
 
@@ -77,7 +81,7 @@ function createToken(overrides = {}) {
 }
 
 async function makeRequest(method, path, options = {}) {
-    const app = createApp(createMockModels());
+    const app = createApp(options.models || createMockModels());
     const server = app.listen(0);
 
     try {
@@ -190,6 +194,37 @@ test("POST /api/v1/students/:studentId/guardians links a guardian", async () => 
     assert.equal(response.status, 201);
     assert.equal(data.success, true);
     assert.equal(data.data.guardian.full_name, "Test Guardian");
+});
+
+test("guardian linking reuses an existing matching guardian record", async () => {
+    const existingGuardian = {
+        id: 27,
+        school_id: 10,
+        full_name: "Test Guardian",
+        phone: "0700000000"
+    };
+    const models = createMockModels({ guardians: [existingGuardian] });
+    const response = await makeRequest(
+        "POST",
+        "/api/v1/students/1/guardians",
+        {
+            token: createToken(),
+            models,
+            body: {
+                full_name: "Test Guardian",
+                phone: "0700000000",
+                relationship: "Parent",
+                is_primary: true
+            }
+        }
+    );
+
+    const data = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(data.success, true);
+    assert.equal(data.data.guardian.id, 27);
+    assert.match(data.message, /Test Guardian was linked to Test Student/);
 });
 
 test("pickup-point creation rejects invalid coordinates", async () => {
