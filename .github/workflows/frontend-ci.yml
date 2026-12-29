@@ -1,12 +1,14 @@
-﻿name: Frontend CI
+name: Frontend CI
 
 on:
   push:
     branches:
       - main
+      - refactor/SST-S6-01-19-codebase-structure
   pull_request:
     branches:
       - main
+      - fix/SST-S6-01-18-auth-registration-branding
 
 jobs:
   frontend:

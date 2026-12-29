@@ -2,26 +2,21 @@ name: Build and publish Docker images
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, fix/SST-S6-01-18-auth-registration-branding]
     paths:
-      - "src/**"
-      - "tests/**"
+      - "backend/**"
       - "frontend/**"
-      - "Dockerfile"
+      - "docker-compose.yml"
+      - "docker-compose.production.yml"
       - "frontend/Dockerfile"
-      - ".dockerignore"
       - "frontend/.dockerignore"
+      - "frontend/nginx.conf.template"
       - ".github/workflows/publish-images.yml"
   push:
-    branches: [main]
+    branches: [main, refactor/SST-S6-01-19-codebase-structure]
     paths:
-      - "src/**"
-      - "tests/**"
+      - "backend/**"
       - "frontend/**"
-      - "package.json"
-      - "package-lock.json"
-      - "Dockerfile"
-      - ".dockerignore"
       - "docker-compose.yml"
       - "docker-compose.production.yml"
       - "frontend/Dockerfile"
@@ -40,6 +35,9 @@ jobs:
   backend-checks:
     name: Backend tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -48,6 +46,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: backend/package-lock.json
       - name: Install backend dependencies
         run: npm ci
       - name: Run backend tests
@@ -62,8 +61,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-        with:
-          path: .
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -99,8 +96,8 @@ jobs:
       - name: Build and publish backend image
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: Dockerfile
+          context: ./backend
+          file: ./backend/Dockerfile
           push: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
           tags: |
             ${{ env.REGISTRY }}/${{ github.repository_owner }}/smartschool-transit-backend:sha-${{ github.sha }}

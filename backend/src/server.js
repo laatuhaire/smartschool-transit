@@ -1,4 +1,5 @@
-﻿import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: "../.env" });
 import { createApp } from "./app.js";
 import sequelize from "./config/database.js";
 import connectMongoDB from "./config/mongo.js";

@@ -1,17 +1,22 @@
-﻿name: Backend CI
+name: Backend CI
 
 on:
   push:
     branches:
       - main
       - SST-S3-BE-01
+      - refactor/SST-S6-01-19-codebase-structure
   pull_request:
     branches:
       - main
+      - fix/SST-S6-01-18-auth-registration-branding
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout repository
@@ -22,6 +27,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci

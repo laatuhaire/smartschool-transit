@@ -48,20 +48,38 @@ Role, school and assigned-trip restrictions are enforced by the backend; hiding 
 ## Architecture
 
 ```text
-Administrator / Driver browser
-            |
-            v
-       Nginx / React
-            |
-       /api/v1 proxy
-            |
-            v
-        Express API
-        /        \
-       v          v
- PostgreSQL    MongoDB
- school and    GPS points and
- trip records  audit entries
+backend/
+  src/
+    config/             Database and environment configuration
+  db/                 Sequelize models, migrations and seeders
+  middleware/         Authentication and authorisation
+  routes/             REST route registration by feature
+  services/           Planning calculations and shared trip operations
+  validators/         Request validation
+  models/             MongoDB GPS and audit models
+frontend/
+  src/App.jsx         Session handling and role-based workspace selection
+  src/AdminWorkspace.jsx
+                      Administrator page composition and navigation
+  src/features/admin/
+    pages/            Dashboard, settings, fleet, students, planning and tracking
+    useAdminData.js   Admin data loading and planning actions
+    useAdminForms.js  Admin form and record actions
+  src/features/driver/
+    DriverWorkspace.jsx
+                      Driver trip workflow
+    TripDetails.jsx   Trip detail, safety, handover and incident UI
+  src/services/api.js Shared API client
+  Dockerfile          Frontend build and Nginx runtime
+backend/Dockerfile    Backend image
+docker-compose.yml    Local full-stack services
+docker-compose.production.yml
+                      Production image/external-database reference
+docs/
+  api/                API contracts and role setup
+  resources/          Project definition, UML, wireframes and sprint records
+  testing/            Sprint verification and CI evidence
+.github/workflows/    CI and GHCR image workflows
 ```
 
 PostgreSQL stores relational school, user, student, vehicle, plan and trip records. MongoDB stores location points and audit entries. Local development uses MongoDB Docker; production selects MongoDB Atlas through explicit environment configuration.
@@ -69,8 +87,9 @@ PostgreSQL stores relational school, user, student, vehicle, plan and trip recor
 ## Repository layout
 
 ```text
-src/
-  config/             Database and environment configuration
+backend/
+  src/
+    config/             Database and environment configuration
   db/                 Sequelize models, migrations and seeders
   middleware/         Authentication and authorisation
   routes/             REST API route handlers
@@ -81,7 +100,7 @@ frontend/
                       Administrator workspace
   src/services/api.js Shared API client
   Dockerfile          Frontend build and Nginx runtime
-Dockerfile            Backend image
+backend/Dockerfile    Backend image
 docker-compose.yml    Local full-stack services
 docker-compose.production.yml
                       Production image/external-database reference
@@ -156,9 +175,9 @@ Use this when you want the databases in Docker but the Node.js applications runn
 
 1. Configure `.env` with PostgreSQL at `localhost:5434`, MongoDB at `localhost:27018`, and a JWT secret of at least 32 characters.
 2. Start only the databases with `docker compose up -d postgres mongodb`.
-3. Install backend dependencies with `npm ci`.
-4. Apply pending migrations with `npx sequelize-cli db:migrate`.
-5. Start the backend with `npm start`.
+3. Enter `backend/` and install dependencies with `npm ci`.
+4. From `backend/`, apply pending migrations with `npx sequelize-cli db:migrate`.
+5. From `backend/`, start the backend with `npm start`.
 6. In a second terminal, enter `frontend/`, run `npm ci` and `npm run dev`.
 
 Vite proxies `/api/v1` requests to the local backend. The frontend can use `VITE_API_BASE_URL` when a different API origin is required.
@@ -210,7 +229,7 @@ The production Compose reference is `docker-compose.production.yml`. It expects 
 - `MONGODB_ATLAS_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`
 - `CORS_ORIGINS` containing the exact HTTPS frontend origin(s)
 
-Render deployment and production database smoke tests are not complete until actual service URLs, image SHAs, health responses and database read/write checks are recorded in Sprint 6 issues #87–#89.
+Render deployment and production database smoke tests are not complete until actual service URLs, image SHAs, health responses and database read/write checks are recorded in Sprint 6 issues #87â€“#89.
 
 ### Free-tier limitations
 
