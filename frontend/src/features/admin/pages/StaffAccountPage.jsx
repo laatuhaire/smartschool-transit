@@ -7,7 +7,7 @@ export default function StaffAccountPage({ handleStaffSubmit, staffForm, handleS
                             <div>
                                 <h2>Create a staff account</h2>
                                 <p className="muted">
-                                    Create Transport Administrator or Driver accounts. Parents and guardians can register themselves from the public home page.
+                                    Create Transport Administrator or Driver accounts. To create a login for an existing guardian record, open that student's Guardians & pickup section in Student management.
                                 </p>
                             </div>
                         </div>

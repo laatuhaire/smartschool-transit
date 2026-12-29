@@ -131,7 +131,7 @@ router.post("/initial", async (req, res) => {
     }
 });
 
-router.post("/users", authenticateToken, authorizeRoles(SYSTEM_ADMIN), enforceSchoolScope, async (req, res) => {
+router.post("/users", authenticateToken, authorizeRoles(SYSTEM_ADMIN, "Transport Administrator"), enforceSchoolScope, async (req, res) => {
     const { full_name, email, password, role, guardian_id, licence_number, licence_expiry, verification_status } = req.body || {};
     if (typeof full_name !== "string" || !full_name.trim() ||
         !validEmail(email) || !validPassword(password) || !STAFF_ROLES.includes(role)) {
@@ -140,6 +140,16 @@ router.post("/users", authenticateToken, authorizeRoles(SYSTEM_ADMIN), enforceSc
             message: "Provide a name, valid email, password of at least 10 characters and a supported role."
         });
     }
+    if (
+        req.auth.role !== SYSTEM_ADMIN &&
+        role !== "Parent/Guardian"
+    ) {
+        return res.status(403).json({
+            success: false,
+            message: "Transport Administrators can only create Parent/Guardian accounts for their own school."
+        });
+    }
+
     if (role === "Driver" && (
         typeof licence_number !== "string" || !licence_number.trim() ||
         typeof licence_expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(licence_expiry) ||

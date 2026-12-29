@@ -52,6 +52,14 @@ export function emptyGuardian() {
     };
 }
 
+export function emptyGuardianAccount() {
+    return {
+        guardian_id: "",
+        email: "",
+        password: "",
+    };
+}
+
 export function emptyPickupPoint() {
     return {
         label: "",

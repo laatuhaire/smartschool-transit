@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import {
     driverFields,
     emptyGuardian,
+    emptyGuardianAccount,
     emptyPickupPoint,
     emptySettings,
     emptyStaff,
@@ -103,6 +104,8 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
     const [guardiansLoading, setGuardiansLoading] = useState(false);
     const [guardianForm, setGuardianForm] = useState(emptyGuardian);
     const [guardianSaving, setGuardianSaving] = useState(false);
+    const [guardianAccountForm, setGuardianAccountForm] = useState(emptyGuardianAccount);
+    const [guardianAccountSaving, setGuardianAccountSaving] = useState(false);
 
     const [pickupPoints, setPickupPoints] = useState([]);
     const [pickupPointsLoading, setPickupPointsLoading] = useState(false);
@@ -233,6 +236,10 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         setGuardianForm,
         guardianSaving,
         setGuardianSaving,
+        guardianAccountForm,
+        setGuardianAccountForm,
+        guardianAccountSaving,
+        setGuardianAccountSaving,
         pickupPoints,
         setPickupPoints,
         pickupPointsLoading,
@@ -282,6 +289,9 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         handleStudentSubmit,
         openStudentRecords,
         handleGuardianSubmit,
+        startGuardianAccount,
+        handleGuardianAccountSubmit,
+        cancelGuardianAccount,
         unlinkGuardian,
         startPickupPointEdit,
         captureCurrentLocation,
@@ -455,6 +465,12 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     guardianForm={guardianForm}
                     setGuardianForm={setGuardianForm}
                     guardianSaving={guardianSaving}
+                    guardianAccountForm={guardianAccountForm}
+                    setGuardianAccountForm={setGuardianAccountForm}
+                    guardianAccountSaving={guardianAccountSaving}
+                    startGuardianAccount={startGuardianAccount}
+                    handleGuardianAccountSubmit={handleGuardianAccountSubmit}
+                    cancelGuardianAccount={cancelGuardianAccount}
                     pickupPointsLoading={pickupPointsLoading}
                     pickupPoints={pickupPoints}
                     startPickupPointEdit={startPickupPointEdit}
