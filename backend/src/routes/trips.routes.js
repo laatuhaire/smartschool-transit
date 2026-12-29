@@ -56,7 +56,26 @@ router.get("/trips", asyncHandler(async (req, res) => {
         return res.status(403).json({ message: "You are not permitted to view trips." });
     }
 
-    return res.status(200).json({ trips });
+    const routeStops = await req.models.RouteStop.findAll();
+    const departureByRoute = new Map();
+
+    for (const stop of routeStops) {
+        const routeId = Number(stop.route_id);
+        const current = departureByRoute.get(routeId);
+        if (!current || Number(stop.sequence_number) < Number(current.sequence_number)) {
+            departureByRoute.set(routeId, stop);
+        }
+    }
+
+    const tripsWithSchedule = trips.map(trip => {
+        const firstStop = departureByRoute.get(Number(trip.route_id));
+        return {
+            ...trip.toJSON(),
+            scheduled_departure_time: firstStop?.planned_time ?? null
+        };
+    });
+
+    return res.status(200).json({ trips: tripsWithSchedule });
 }));
 
 /*
@@ -230,8 +249,13 @@ router.get("/trips/:tripId", asyncHandler(async (req, res) => {
         })
     ]);
 
+    const trip = {
+        ...context.trip.toJSON(),
+        scheduled_departure_time: routeStops[0]?.planned_time ?? null
+    };
+
     return res.status(200).json({
-        trip: context.trip,
+        trip,
         route: context.route,
         direction: context.plan.direction,
         safetyCheck,
