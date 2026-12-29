@@ -1,6 +1,6 @@
 import TrackingMap from "../components/TrackingMap";
 
-export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation }) {
+export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
@@ -24,6 +24,7 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                         <TrackingMap
                             location={trackingLocation?.location}
                             isStale={trackingLocation?.is_stale}
+                            schoolLocation={schoolLocation}
                         />
 
                         {trackingLoading && trackingTrips.length === 0 ? (
