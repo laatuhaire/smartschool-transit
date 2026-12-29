@@ -198,7 +198,7 @@ router.post("/register", async (req, res) => {
             user: { id: user.id, full_name: user.full_name, email: user.email, role, school_id: user.school_id },
             school: { id: school.id, name: school.name },
             ...(driver ? { driver_profile_id: driver.id } : {}),
-            ...(guardian ? { guardian_id: guardian.id } : {})
+            ...(guardian ? { guardian_linked: true } : {})
         });
     } catch (error) {
         if (transaction && !transaction.finished) await transaction.rollback();
