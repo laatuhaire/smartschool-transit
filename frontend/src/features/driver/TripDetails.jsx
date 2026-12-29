@@ -1,4 +1,5 @@
 import { useState } from "react";
+import DriverRouteMap from "./DriverRouteMap";
 
 function formatDate(value) {
     if (!value) return "Not recorded";
@@ -143,6 +144,14 @@ export default function TripDetails({
                         </div>
                     </div>
                 </section>
+            )}
+
+            {routeStops.length > 0 && (
+                <DriverRouteMap
+                    routeStops={routeStops}
+                    gpsLocation={gpsLocation}
+                    tripState={trip.state}
+                />
             )}
 
             {trip.state === "scheduled" && (
