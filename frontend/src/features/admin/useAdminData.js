@@ -489,6 +489,35 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         }
     }
 
+    async function recordTripStopEvent(studentId, status, reason = "") {
+        if (!selectedTrackingTripId) return;
+        setSafetyConfirmationFeedback("");
+        setSafetyConfirmationBusy(true);
+        try {
+            const result = await apiRequest(
+                `/trips/${selectedTrackingTripId}/stops`,
+                session.token,
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        student_id: Number(studentId),
+                        status,
+                        ...(reason.trim() ? { reason: reason.trim() } : {}),
+                        device_time: new Date().toISOString()
+                    })
+                }
+            );
+            const details = await apiRequest(`/trips/${selectedTrackingTripId}`, session.token);
+            setSelectedTripDetails(details);
+            setSafetyConfirmationFeedback(result.message || "Student outcome recorded.");
+            await loadTrackingTrips();
+        } catch (requestError) {
+            setSafetyConfirmationFeedback(requestError.message);
+        } finally {
+            setSafetyConfirmationBusy(false);
+        }
+    }
+
     async function resolveTripIncident(incidentId, payload) {
         if (!selectedTrackingTripId) return;
         setSafetyConfirmationFeedback("");
@@ -576,5 +605,6 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         loadSchoolLocation,
         confirmSelectedTripSafety,
         resolveTripIncident,
+        recordTripStopEvent,
     };
 }
