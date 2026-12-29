@@ -1,4 +1,4 @@
-const AVERAGE_SPEED_KMH = 25;
+export const AVERAGE_SPEED_KMH = 25;
 
 export function distanceKm(a, b) {
     const radians = value => value * Math.PI / 180;
