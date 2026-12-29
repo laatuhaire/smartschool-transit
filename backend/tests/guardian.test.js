@@ -189,6 +189,40 @@ test("guardian sees a completed morning trip as arrived at school", async () => 
     assert.equal(response.body.data[0].journey.completed_at, journey.trip.completed_at);
 });
 
+test("guardian sees a completed evening drop-off as a completed journey", async () => {
+    const journey = {
+        routeStop: { id: 3, student_id: 44, route_id: 12, planned_time: "16:30:00" },
+        route: { id: 12, plan_id: 13 },
+        plan: { id: 13, school_id: 3, direction: "PM" },
+        trip: {
+            id: 16,
+            route_id: 12,
+            trip_date: "2026-12-29",
+            state: "completed",
+            started_at: "2026-12-29T15:30:00.000Z",
+            completed_at: "2026-12-29T17:00:00.000Z"
+        },
+        event: {
+            id: 19,
+            trip_id: 16,
+            student_id: 44,
+            status: "dropped_off",
+            server_time: "2026-12-29T16:55:00.000Z"
+        }
+    };
+    const { app } = createGuardianApp({ journey });
+
+    const response = await request(app)
+        .get("/api/v1/guardian/me/students")
+        .set("Authorization", `Bearer ${createToken()}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data[0].journey.student_event, "dropped_off");
+    assert.equal(response.body.data[0].journey.trip_state, "completed");
+    assert.equal(response.body.data[0].journey.status_label, "Dropped off — journey completed");
+    assert.equal(response.body.data[0].journey.completed_at, journey.trip.completed_at);
+});
+
 test("guardian sees an active morning trip as on the way rather than arrived", async () => {
     const journey = {
         routeStop: { id: 3, student_id: 44, route_id: 12, planned_time: "06:30:00" },

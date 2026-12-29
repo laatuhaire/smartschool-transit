@@ -130,6 +130,12 @@ export default function createGuardianRouter(models) {
             statusLabel = "On the way to school";
         } else if (latest.direction === "AM" && latest.trip.state === "in_progress") {
             statusLabel = "Awaiting pickup";
+        } else if (
+            latest.direction === "PM" &&
+            event?.status === "dropped_off" &&
+            latest.trip.state === "completed"
+        ) {
+            statusLabel = "Dropped off — journey completed";
         } else if (latest.direction === "PM" && event?.status === "dropped_off") {
             statusLabel = "Dropped off";
         } else if (latest.direction === "PM" && latest.trip.state === "in_progress") {

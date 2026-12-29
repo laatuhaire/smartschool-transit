@@ -163,9 +163,9 @@ function StudentCard({ link, sessionToken, onSaved, setNotice, setError }) {
                                 )}
                             </div>
                         ))}
-                        {link.journey.status_label === "Arrived at school" && (
+                        {link.journey.completed_at && link.journey.trip_state === "completed" && (
                             <p className="parent-journey-detail">
-                                Trip completed: {formatJourneyDateTime(link.journey.completed_at)}
+                                Journey completed: {formatJourneyDateTime(link.journey.completed_at)}
                             </p>
                         )}
                     </>
