@@ -90,12 +90,16 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
         } catch (requestError) {
             setError(requestError.message);
         }
-    }, [session?.token]);
+    }, [session.token]);
 
     useEffect(() => {
-        if (selectedTrip || trips.length === 0) return;
+        if (selectedTrip || trips.length === 0) return undefined;
         const activeTrip = trips.find(trip => trip.state === "in_progress") || trips[0];
-        void openTrip(activeTrip);
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (!cancelled) void openTrip(activeTrip);
+        });
+        return () => { cancelled = true; };
     }, [trips, selectedTrip, openTrip]);
 
     async function refreshDetails() {
