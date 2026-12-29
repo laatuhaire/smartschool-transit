@@ -526,6 +526,27 @@ test("Driver can submit a safety declaration for an assigned trip", async () => 
     assert.equal(body.canStartTrip, false);
 });
 
+test("Driver safety declaration accepts capitalized Verified profile status", async () => {
+    const models = createMockModels({
+        trips: [createScheduledTrip()],
+        driverVerificationStatus: "Verified"
+    });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/safety-check",
+        {
+            token: createToken({ id: 2, role: "Driver" }),
+            body: { inspection_recorded: true }
+        }
+    );
+
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.safetyCheck.licence_valid, true);
+});
+
 test("Trip cannot start without a valid safety check", async () => {
     const models = createMockModels({
         trips: [createScheduledTrip()]
