@@ -1,3 +1,5 @@
+import TrackingMap from "../components/TrackingMap";
+
 export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation }) {
     return (
                     <section className="admin-panel">
@@ -77,6 +79,11 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                     {String(selectedTrip.state || "unknown").replaceAll("_", " ")}
                                                 </span>
                                             </div>
+
+                                            <TrackingMap
+                                                location={trackingLocation?.location}
+                                                isStale={trackingLocation?.is_stale}
+                                            />
 
                                             <section className="subsection safety-section">
                                                 <h3>Pre-trip safety confirmation</h3>
