@@ -10,6 +10,18 @@ function formatCoordinate(value) {
     return Number.isFinite(coordinate) ? coordinate.toFixed(5) : "Unavailable";
 }
 
+function formatJourneyDate(value) {
+    if (!value) return "Not recorded";
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? "Not recorded" : date.toLocaleDateString();
+}
+
+function formatJourneyDateTime(value) {
+    if (!value) return "Not recorded";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Not recorded" : date.toLocaleString();
+}
+
 function StudentCard({ link, sessionToken, onSaved, setNotice, setError }) {
     const student = link?.student;
     const [form, setForm] = useState(emptyPickupForm);
@@ -114,6 +126,42 @@ function StudentCard({ link, sessionToken, onSaved, setNotice, setError }) {
                 <div><dt>Ride-time limit</dt><dd>{Number.isFinite(Number(student.ride_limit_minutes)) ? `${student.ride_limit_minutes} minutes` : "Not recorded"}</dd></div>
             </dl>
 
+            <section className="parent-journey-section">
+                <div className="parent-journey-heading">
+                    <h3>Journey progress</h3>
+                    {link.journey && (
+                        <span className="parent-journey-status">
+                            {link.journey.status_label}
+                        </span>
+                    )}
+                </div>
+                {link.journey ? (
+                    <>
+                        <p className="parent-journey-direction">
+                            {link.journey.direction === "AM" ? "Morning pickup" : "Evening drop-off"}
+                            {" · "}{formatJourneyDate(link.journey.trip_date)}
+                        </p>
+                        {link.journey.planned_stop_time && (
+                            <p className="parent-journey-detail">
+                                Planned stop: {String(link.journey.planned_stop_time).slice(0, 5)}
+                            </p>
+                        )}
+                        {link.journey.last_event_at && (
+                            <p className="parent-journey-detail">
+                                Last student update: {formatJourneyDateTime(link.journey.last_event_at)}
+                            </p>
+                        )}
+                        {link.journey.status_label === "Arrived at school" && (
+                            <p className="parent-journey-detail">
+                                Trip completed: {formatJourneyDateTime(link.journey.completed_at)}
+                            </p>
+                        )}
+                    </>
+                ) : (
+                    <p className="parent-muted">No trip has been scheduled for this student yet.</p>
+                )}
+            </section>
+
             <section className="parent-pickup-section">
                 <div className="parent-pickup-heading">
                     <h3>Pickup location</h3>
@@ -189,6 +237,14 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
         queueMicrotask(() => { void loadStudents(); });
     }, [loadStudents]);
 
+    useEffect(() => {
+        const refreshId = window.setInterval(() => {
+            void loadStudents(false);
+        }, 15000);
+
+        return () => window.clearInterval(refreshId);
+    }, [loadStudents]);
+
     return (
         <div className="parent-workspace">
             <header className="parent-header">
@@ -207,7 +263,7 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
                 <section className="parent-welcome">
                     <p className="parent-card-eyebrow">FAMILY TRANSPORT</p>
                     <h1>Your linked students</h1>
-                    <p>View your children's transport information and submit or update the locations where they should be picked up.</p>
+                    <p>Follow your children's trip progress and submit or update the locations where they should be picked up.</p>
                 </section>
 
                 <div className="parent-section-heading">
