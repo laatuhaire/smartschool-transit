@@ -176,7 +176,7 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                             {guardiansLoading
                                                 ? "Loading guardian records"
                                                 : guardians.length
-                                                    ? guardians.map((link) => link.Guardian?.full_name).filter(Boolean).join(", ")
+                                                    ? guardians.map((link) => link.guardian?.full_name).filter(Boolean).join(", ")
                                                     : "No guardian linked yet"}
                                         </small>
                                     </div>
@@ -216,7 +216,7 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                                     <tbody>
                                                         {guardians.map((link) => (
                                                             <tr key={`${link.student_id}-${link.guardian_id}`}>
-                                                                <td>{link.Guardian?.full_name || "—"}</td>
+                                                                <td>{link.guardian?.full_name || "—"}</td>
                                                                 <td>{link.Guardian?.phone || "—"}</td>
                                                                 <td>{link.relationship}</td>
                                                                 <td>{link.is_primary ? "Yes" : "No"}</td>

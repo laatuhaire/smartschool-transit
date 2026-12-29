@@ -279,7 +279,7 @@ export default function createStudentRouter(models) {
                 where: { student_id: student.id },
                 include: [{
                     model: models.Guardian,
-                    as: "Guardian"
+                    as: "guardian"
                 }]
             });
 
