@@ -482,7 +482,7 @@ export default function useAdminForms({ session, schoolId, isSystemAdmin, state,
             return;
         }
 
-        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10) {
             setError("Enter the guardian's real email address and an initial password of at least 10 characters.");
             return;
         }
