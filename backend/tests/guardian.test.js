@@ -97,6 +97,9 @@ function createGuardianApp(options = {}) {
         StopEvent: {
             findOne: async () => options.journey?.event ?? null
         },
+        Incident: {
+            findAll: async () => options.journey?.incidents ?? []
+        },
         PickupPoint: {
             create: async values => {
                 createdPickup = values;
@@ -334,4 +337,31 @@ test("guardian endpoint does not expose internal lookup errors", async () => {
     assert.equal(response.status, 500);
     assert.equal(response.body.message, "Unable to load your linked students.");
     assert.equal(JSON.stringify(response.body).includes("private database detail"), false);
+});
+
+
+test("guardian journey view includes management-published disruption notices", async () => {
+    const journey = {
+        routeStop: { id: 1, route_id: 5, student_id: 44, planned_time: "06:45" },
+        route: { id: 5, plan_id: 6 },
+        plan: { id: 6, school_id: 3, direction: "AM" },
+        trip: { id: 9, trip_date: "2026-12-29", state: "interrupted" },
+        event: null,
+        incidents: [{
+            incident_type: "vehicle_breakdown",
+            guardian_message: "A replacement minibus has been arranged.",
+            estimated_delay_minutes: null,
+            state: "open",
+            reported_at: new Date("2026-12-29T06:50:00Z")
+        }]
+    };
+    const { app } = createGuardianApp({ journey });
+    const response = await request(app)
+        .get("/api/v1/guardian/me/students")
+        .set("Authorization", `Bearer ${createToken()}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data[0].journey.trip_state, "interrupted");
+    assert.equal(response.body.data[0].journey.status_label, "Journey interrupted — contact school");
+    assert.equal(response.body.data[0].journey.service_notices[0].message, "A replacement minibus has been arranged.");
 });
