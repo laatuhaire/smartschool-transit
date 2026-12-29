@@ -1,7 +1,7 @@
 import TrackingMap from "../components/TrackingMap";
 import { getTripDisplayStatus } from "../tripStatus";
 
-export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation, vehicles = [], drivers = [], resolveTripIncident, disruptionSaving = false }) {
+export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation, vehicles = [], drivers = [], resolveTripIncident, recordTripStopEvent, disruptionSaving = false }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
@@ -197,6 +197,65 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                     </div>
                                                 )}
                                             </section>
+
+                                            {selectedTrip.state === "in_progress" && selectedTripDetails && (
+                                                <section className="subsection">
+                                                    <h3>Pickup and student handovers</h3>
+                                                    <p className="muted">
+                                                        Administrator recording is available for this school's active trip. Confirm the driver's arrival and the student's handover before recording an outcome.
+                                                    </p>
+                                                    <div className="incident-list">
+                                                        {(selectedTripDetails.routeStops || []).map((stop, index) => {
+                                                            const event = (selectedTripDetails.stopEvents || []).find(
+                                                                item => Number(item.student_id) === Number(stop.student_id)
+                                                            );
+                                                            const expectedOutcome = selectedTripDetails.direction === "AM" ? "picked_up" : "dropped_off";
+                                                            const canMark = !event;
+                                                            return (
+                                                                <article className="incident-item" key={stop.id || stop.student_id}>
+                                                                    <div className="section-heading">
+                                                                        <div>
+                                                                            <strong>Stop {stop.sequence_number || index + 1} · Student #{stop.student_id}</strong>
+                                                                            <span>{stop.planned_time ? `Planned: ${String(stop.planned_time).slice(0, 5)} Uganda time` : "Planned time unavailable"}</span>
+                                                                        </div>
+                                                                        <span className={`status-pill ${event ? "status-in_progress" : "status-scheduled"}`}>
+                                                                            {event ? String(event.status).replaceAll("_", " ") : "Awaiting confirmation"}
+                                                                        </span>
+                                                                    </div>
+                                                                    {event ? (
+                                                                        <p className="muted">
+                                                                            Recorded {event.server_time ? new Date(event.server_time).toLocaleString() : "successfully"}.
+                                                                            {event.reason ? ` Reason: ${event.reason}` : ""}
+                                                                        </p>
+                                                                    ) : (
+                                                                        <div className="incident-form">
+                                                                            <button
+                                                                                type="button"
+                                                                                className="primary-button"
+                                                                                disabled={disruptionSaving}
+                                                                                onClick={() => recordTripStopEvent?.(stop.student_id, expectedOutcome)}
+                                                                            >
+                                                                                {selectedTripDetails.direction === "AM" ? "Confirm student picked up" : "Confirm student dropped off"}
+                                                                            </button>
+                                                                            <form onSubmit={event => {
+                                                                                event.preventDefault();
+                                                                                const reason = String(new FormData(event.currentTarget).get("absence_reason") || "").trim();
+                                                                                if (reason) recordTripStopEvent?.(stop.student_id, "absent", reason);
+                                                                            }}>
+                                                                                <label className="settings-field">
+                                                                                    <span>Reason if student is absent</span>
+                                                                                    <input name="absence_reason" maxLength={500} required placeholder="Record why the student was not present" />
+                                                                                </label>
+                                                                                <button type="submit" className="secondary-button" disabled={disruptionSaving}>Record student absent</button>
+                                                                            </form>
+                                                                        </div>
+                                                                    )}
+                                                                </article>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </section>
+                                            )}
 
                                             <section className="subsection safety-section">
                                                 <h3>Pre-trip safety confirmation</h3>
