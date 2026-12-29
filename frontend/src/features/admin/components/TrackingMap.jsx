@@ -1,6 +1,12 @@
 import "./TrackingMap.css";
 
 const UGANDA_OVERVIEW = { latitude: 1.3733, longitude: 32.2903 };
+const MAP_PADDING = 0.045;
+
+function mercatorY(latitude) {
+    const radians = Math.max(-85, Math.min(85, latitude)) * Math.PI / 180;
+    return Math.log(Math.tan(Math.PI / 4 + radians / 2));
+}
 
 export default function TrackingMap({ location, isStale, schoolLocation }) {
     const hasPosition = Number.isFinite(Number(location?.latitude)) &&
@@ -13,27 +19,30 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         schoolLocation?.latitude !== null &&
         schoolLocation?.longitude !== null;
 
-    const mapCenter = hasPosition
-        ? { latitude: Number(location.latitude), longitude: Number(location.longitude) }
-        : hasSchoolLocation
-            ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
-            : UGANDA_OVERVIEW;
+    // Keep the map viewport anchored to the school. GPS updates move only the
+    // overlay marker, so the OpenStreetMap iframe is not reloaded every 10 seconds.
+    const mapCenter = hasSchoolLocation
+        ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
+        : UGANDA_OVERVIEW;
 
-    const latitude = mapCenter.latitude;
-    const longitude = mapCenter.longitude;
-    const padding = 0.018;
-    const bounds = [
-        longitude - padding,
-        latitude - padding,
-        longitude + padding,
-        latitude + padding,
-    ].map(value => value.toFixed(6)).join("%2C");
+    const north = mapCenter.latitude + MAP_PADDING;
+    const south = mapCenter.latitude - MAP_PADDING;
+    const west = mapCenter.longitude - MAP_PADDING;
+    const east = mapCenter.longitude + MAP_PADDING;
+    const bounds = [west, south, east, north]
+        .map(value => value.toFixed(6)).join("%2C");
+    const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bounds}&layer=mapnik`;
 
-    const marker = hasPosition
-        ? `&marker=${latitude.toFixed(6)}%2C${longitude.toFixed(6)}`
-        : "";
-
-    const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bounds}&layer=mapnik${marker}`;
+    const markerX = hasPosition
+        ? ((Number(location.longitude) - west) / (east - west)) * 100
+        : null;
+    const markerY = hasPosition
+        ? ((mercatorY(north) - mercatorY(Number(location.latitude))) /
+            (mercatorY(north) - mercatorY(south))) * 100
+        : null;
+    const markerVisible = hasPosition &&
+        markerX >= 0 && markerX <= 100 &&
+        markerY >= 0 && markerY <= 100;
 
     return (
         <section className="tracking-map-section" aria-label="Vehicle location map">
@@ -42,7 +51,7 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
                     <h3>Vehicle location map</h3>
                     <p className="muted">
                         {hasPosition
-                            ? "Map centred on the latest GPS position received from the driver's device."
+                            ? "The vehicle marker follows genuine GPS readings on this map without reloading the map."
                             : hasSchoolLocation
                                 ? `School-area map centred on ${schoolLocation.name || "the registered school location"}. The vehicle will appear here after its driver shares a GPS position.`
                                 : "School location is not configured yet; showing a Uganda overview until a school location or vehicle GPS position is available."}
@@ -59,13 +68,29 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
                     loading="lazy"
                     referrerPolicy="no-referrer"
                 />
+                {markerVisible && (
+                    <div
+                        className={`tracking-vehicle-marker ${isStale ? "is-stale" : ""}`}
+                        style={{ left: `${markerX}%`, top: `${markerY}%` }}
+                        role="img"
+                        aria-label={isStale ? "Last known vehicle position, GPS is stale" : "Latest vehicle GPS position"}
+                        title={isStale ? "Last known position — GPS is stale" : "Latest GPS position"}
+                    >
+                        <span />
+                    </div>
+                )}
+                {hasPosition && !markerVisible && (
+                    <div className="tracking-map-outside">
+                        Vehicle position is outside this school-area view. Open the coordinates below to inspect it.
+                    </div>
+                )}
             </div>
             <p className="tracking-map-attribution">
                 Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.
                 {hasPosition
-                    ? ` Position: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}.`
+                    ? ` Latest genuine GPS position: ${Number(location.latitude).toFixed(6)}, ${Number(location.longitude).toFixed(6)}.`
                     : hasSchoolLocation
-                        ? ` School coordinates: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}.`
+                        ? ` School coordinates: ${mapCenter.latitude.toFixed(6)}, ${mapCenter.longitude.toFixed(6)}.`
                         : " No vehicle marker is shown until a real GPS reading arrives."}
             </p>
         </section>
