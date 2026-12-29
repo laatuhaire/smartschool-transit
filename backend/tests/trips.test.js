@@ -1270,3 +1270,52 @@ test("replacement vehicle capacity is checked before a breakdown can be resolved
     assert.equal(trip.vehicle_id, 1);
     assert.equal(incident.state, "open");
 });
+
+test("Transport Administrator can record a pickup outcome for a trip in their school", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+    const models = createMockModels({ trips: [trip] });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/stops",
+        {
+            token: createToken({ id: 1, role: "Transport Administrator", school_id: 10 }),
+            body: {
+                student_id: 1,
+                status: "picked_up",
+                device_time: "2026-12-30T06:30:00.000Z"
+            }
+        }
+    );
+
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.stopEvent.status, "picked_up");
+    assert.equal(Number(body.stopEvent.student_id), 1);
+});
+
+test("Transport Administrator cannot record a stop outcome for another school's trip", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+    const models = createMockModels({
+        trips: [trip],
+        planSchoolId: 99
+    });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/stops",
+        {
+            token: createToken({ id: 1, role: "Transport Administrator", school_id: 10 }),
+            body: {
+                student_id: 1,
+                status: "picked_up"
+            }
+        }
+    );
+
+    assert.equal(response.status, 403);
+});
