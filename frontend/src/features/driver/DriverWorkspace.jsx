@@ -354,6 +354,8 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
 
                 {error && <div className="alert error page-alert">{error}</div>}
 
+                <PracticeJourneyPanel role={session.user?.role} />
+
                 <div className="workspace-grid">
                     <section className="trips-panel">
                         <div className="section-heading">
