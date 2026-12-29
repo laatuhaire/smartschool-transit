@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ path: "../.env" });
 
 const postgresConfig = process.env.DATABASE_URL
     ? {

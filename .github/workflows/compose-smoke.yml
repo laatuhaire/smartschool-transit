@@ -2,26 +2,22 @@ name: Docker Compose Smoke Test
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, fix/SST-S6-01-18-auth-registration-branding]
     paths:
       - "docker-compose.yml"
-      - "Dockerfile"
-      - ".dockerignore"
+      - "backend/**"
       - "frontend/Dockerfile"
       - "frontend/nginx.conf.template"
       - "frontend/**"
-      - "src/**"
       - ".github/workflows/compose-smoke.yml"
   push:
-    branches: [main]
+    branches: [main, refactor/SST-S6-01-19-codebase-structure]
     paths:
       - "docker-compose.yml"
-      - "Dockerfile"
-      - ".dockerignore"
+      - "backend/**"
       - "frontend/Dockerfile"
       - "frontend/nginx.conf.template"
       - "frontend/**"
-      - "src/**"
       - ".github/workflows/compose-smoke.yml"
 
 permissions:
