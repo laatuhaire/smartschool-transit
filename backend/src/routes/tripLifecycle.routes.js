@@ -52,7 +52,7 @@ export default function registerTripLifecycleRoutes(router) {
         const driver = await getDriverProfile(models, req);
         const licenceValid = Boolean(
             driver &&
-            driver.verification_status === "verified" &&
+            String(driver.verification_status ?? "").trim().toLowerCase() === "verified" &&
             driver.licence_expiry &&
             driver.licence_expiry >= context.trip.trip_date
         );
@@ -133,7 +133,7 @@ export default function registerTripLifecycleRoutes(router) {
     
         const driverReady = Boolean(
             driver &&
-            driver.verification_status === "verified" &&
+            String(driver.verification_status ?? "").trim().toLowerCase() === "verified" &&
             driver.licence_expiry &&
             driver.licence_expiry >= context.trip.trip_date &&
             driverUser &&
@@ -206,7 +206,7 @@ export default function registerTripLifecycleRoutes(router) {
     
         const driverReady = Boolean(
             driver &&
-            driver.verification_status === "verified" &&
+            String(driver.verification_status ?? "").trim().toLowerCase() === "verified" &&
             driver.licence_expiry &&
             driver.licence_expiry >= context.trip.trip_date &&
             driverUser &&
