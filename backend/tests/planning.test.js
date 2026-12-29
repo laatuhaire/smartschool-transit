@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { Op } from "sequelize";
 import jwt from "jsonwebtoken";
 import { createApp } from "../src/app.js";
 
@@ -110,9 +111,11 @@ function createMockModels(options = {}) {
         },
 
         Vehicle: {
-            findAll: async query => vehicles.filter(vehicle =>
-                !query?.where?.status || vehicle.status === query.where.status
-            )
+            findAll: async query => vehicles.filter(vehicle => {
+                const activeFilter = query?.where?.status?.[Op.iLike];
+                return !activeFilter ||
+                    String(vehicle.status).toLowerCase() === activeFilter.toLowerCase();
+            })
         },
 
         Absence: {
@@ -245,6 +248,37 @@ test("route plan generation creates a draft plan with routes and ordered stops",
     assert.equal(body.routes[0].stops[0].sequence_number, 1);
     assert.equal(body.routes[0].stops[1].sequence_number, 2);
     assert.equal(body.estimates.assumed_average_speed_kmh, 25);
+});
+
+test("route planning includes legacy vehicles with capitalized Active status", async () => {
+    const models = createMockModels({
+        vehicles: [{
+            id: 1,
+            school_id: 10,
+            passenger_seats: 2,
+            km_per_litre: 10,
+            status: "Active"
+        }]
+    });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/plans/generate",
+        {
+            token: createToken(),
+            body: {
+                direction: "AM",
+                effective_from: "2026-12-21"
+            }
+        }
+    );
+
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.routes.length, 1);
+    assert.equal(body.routes[0].seats_used, 2);
 });
 
 test("route plan generation rejects an invalid direction", async () => {

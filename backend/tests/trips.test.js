@@ -362,6 +362,27 @@ test("Transport Administrator can create a trip from an approved plan", async ()
     assert.equal(body.trip.driver_id, 5);
 });
 
+test("trip creation accepts a legacy vehicle with capitalized Active status", async () => {
+    const models = createMockModels({ vehicleStatus: "Active" });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips",
+        {
+            token: createToken(),
+            body: {
+                route_id: 1,
+                driver_id: 5,
+                vehicle_id: 1,
+                trip_date: "2026-12-18"
+            }
+        }
+    );
+
+    assert.equal(response.status, 201);
+});
+
 test("trip creation rejects an inactive driver account", async () => {
     const models = createMockModels({ driverStatus: "inactive" });
 
@@ -506,7 +527,8 @@ test("Driver can complete the trip lifecycle and record a stop event", async () 
     const trip = createScheduledTrip();
 
     const models = createMockModels({
-        trips: [trip]
+        trips: [trip],
+        vehicleStatus: "Active"
     });
 
     const token = createToken({
