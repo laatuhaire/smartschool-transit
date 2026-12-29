@@ -77,7 +77,8 @@ function createMockModels(options = {}) {
     const route = record({
         id: 1,
         plan_id: 1,
-        vehicle_id: 1
+        vehicle_id: 1,
+        seats_used: 3
     });
 
     const driver = record({
@@ -91,7 +92,23 @@ function createMockModels(options = {}) {
     const vehicle = record({
         id: 1,
         school_id: 10,
-        status: options.vehicleStatus ?? "active"
+        status: options.vehicleStatus ?? "active",
+        passenger_seats: 14,
+        update: async function (updates) { Object.assign(this, updates); return this; }
+    });
+    const replacementDriver = record({
+        id: 6,
+        user_id: 3,
+        licence_number: "DL-67890",
+        licence_expiry: "2027-12-31",
+        verification_status: "verified"
+    });
+    const replacementVehicle = record({
+        id: 2,
+        school_id: 10,
+        status: "active",
+        passenger_seats: options.replacementVehicleSeats ?? 14,
+        update: async function (updates) { Object.assign(this, updates); return this; }
     });
 
     return {
@@ -113,6 +130,10 @@ function createMockModels(options = {}) {
                     };
                 }
 
+                if (userId === 3) {
+                    return { id: 3, school_id: 10, status: "active", role: { id: 3, name: "Driver" } };
+                }
+
                 if (userId === 2) {
                     return {
                         id: 2,
@@ -131,7 +152,8 @@ function createMockModels(options = {}) {
 
         Driver: {
             findByPk: async id =>
-                Number(id) === driver.id ? driver : null,
+                Number(id) === driver.id ? driver :
+                Number(id) === replacementDriver.id ? replacementDriver : null,
 
             findOne: async query =>
                 Number(query.where.user_id) === driver.user_id
@@ -141,7 +163,8 @@ function createMockModels(options = {}) {
 
         Vehicle: {
             findByPk: async id =>
-                Number(id) === vehicle.id ? vehicle : null
+                Number(id) === vehicle.id ? vehicle :
+                Number(id) === replacementVehicle.id ? replacementVehicle : null
         },
 
         Plan: {
@@ -678,6 +701,8 @@ test("Assigned driver can report an incident during an active trip", async () =>
     assert.equal(body.incident.incident_type, "vehicle_breakdown");
     assert.equal(body.incident.state, "open");
     assert.equal(body.incident.reported_by, 2);
+    assert.equal(body.trip.state, "interrupted");
+    assert.equal(trip.state, "interrupted");
     assert.ok(body.incident.reported_at);
 });
 
@@ -738,7 +763,9 @@ test("Transport Administrator can view and resolve a trip incident", async () =>
             token: createToken(),
             body: {
                 state: "resolved",
-                outcome: "Vehicle repaired and trip safely completed."
+                outcome: "Replacement vehicle dispatched and students transferred safely.",
+                guardian_message: "A replacement minibus has been arranged. The journey will continue shortly.",
+                replacement_vehicle_id: 2
             }
         }
     );
@@ -747,9 +774,13 @@ test("Transport Administrator can view and resolve a trip incident", async () =>
     assert.equal(incident.state, "resolved");
     assert.equal(
         incident.outcome,
-        "Vehicle repaired and trip safely completed."
+        "Replacement vehicle dispatched and students transferred safely."
     );
     assert.equal(incident.resolved_by, 1);
+    assert.equal(incident.replacement_vehicle_id, 2);
+    assert.equal(incident.guardian_message, "A replacement minibus has been arranged. The journey will continue shortly.");
+    assert.equal(trip.vehicle_id, 2);
+    assert.equal((await models.Vehicle.findByPk(1)).status, "maintenance");
     assert.ok(incident.resolved_at);
 });
 
@@ -1028,4 +1059,86 @@ test("assigned driver trip details include route stops, direction and incident h
     );
     assert.equal(body.incidents.length, 1);
     assert.equal(body.incidents[0].id, 4);
+});
+
+
+test("traffic delay reports retain a manual estimate without pausing the trip", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "in_progress";
+    const models = createMockModels({ trips: [trip] });
+
+    const response = await makeRequest(models, "POST", "/api/v1/trips/1/incidents", {
+        token: createToken({ id: 2, role: "Driver" }),
+        body: {
+            incident_type: "traffic_delay",
+            description: "Heavy traffic near the town centre.",
+            estimated_delay_minutes: 18
+        }
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.incident.description, "Heavy traffic near the town centre.");
+    assert.equal(body.incident.estimated_delay_minutes, 18);
+    assert.equal(trip.state, "in_progress");
+});
+
+test("driver emergency resolution requires and assigns a verified replacement driver", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "interrupted";
+    const incident = record({
+        id: 9,
+        trip_id: 1,
+        incident_type: "driver_emergency",
+        reported_at: new Date(),
+        state: "open",
+        outcome: null
+    });
+    const models = createMockModels({ trips: [trip], incidents: [incident] });
+
+    const response = await makeRequest(models, "PATCH", "/api/v1/trips/1/incidents/9", {
+        token: createToken(),
+        body: {
+            state: "resolved",
+            outcome: "Verified relief driver took over the route.",
+            guardian_message: "A verified replacement driver has taken over. The journey is continuing.",
+            replacement_driver_id: 6
+        }
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(trip.driver_id, 6);
+    assert.equal(trip.state, "in_progress");
+    assert.equal(incident.replacement_driver_id, 6);
+});
+
+test("replacement vehicle capacity is checked before a breakdown can be resolved", async () => {
+    const trip = createScheduledTrip();
+    trip.state = "interrupted";
+    const incident = record({
+        id: 10,
+        trip_id: 1,
+        incident_type: "vehicle_breakdown",
+        reported_at: new Date(),
+        state: "open",
+        outcome: null
+    });
+    const models = createMockModels({
+        trips: [trip],
+        incidents: [incident],
+        replacementVehicleSeats: 2
+    });
+
+    const response = await makeRequest(models, "PATCH", "/api/v1/trips/1/incidents/10", {
+        token: createToken(),
+        body: {
+            state: "resolved",
+            outcome: "Attempted replacement assignment.",
+            replacement_vehicle_id: 2
+        }
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal(trip.vehicle_id, 1);
+    assert.equal(incident.state, "open");
 });

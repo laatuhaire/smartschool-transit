@@ -141,6 +141,9 @@ function StudentCard({ link, sessionToken, onSaved, setNotice, setError }) {
                             {link.journey.direction === "AM" ? "Morning pickup" : "Evening drop-off"}
                             {" · "}{formatJourneyDate(link.journey.trip_date)}
                         </p>
+                        {link.journey.student_event === "absent" && link.journey.student_event_reason && (
+                            <p className="parent-journey-detail">Pickup outcome: {link.journey.student_event_reason}</p>
+                        )}
                         {link.journey.planned_stop_time && (
                             <p className="parent-journey-detail">
                                 Planned stop: {String(link.journey.planned_stop_time).slice(0, 5)}
@@ -151,6 +154,15 @@ function StudentCard({ link, sessionToken, onSaved, setNotice, setError }) {
                                 Last student update: {formatJourneyDateTime(link.journey.last_event_at)}
                             </p>
                         )}
+                        {(link.journey.service_notices || []).map((notice, index) => (
+                            <div className="parent-journey-detail" role="status" key={`${notice.reported_at || "notice"}-${index}`}>
+                                <strong>{String(notice.incident_type || "Journey update").replaceAll("_", " ")}</strong>
+                                <p>{notice.message}</p>
+                                {notice.estimated_delay_minutes != null && (
+                                    <p>Estimated delay: {notice.estimated_delay_minutes} minutes. This is an operational estimate and may change.</p>
+                                )}
+                            </div>
+                        ))}
                         {link.journey.status_label === "Arrived at school" && (
                             <p className="parent-journey-detail">
                                 Trip completed: {formatJourneyDateTime(link.journey.completed_at)}

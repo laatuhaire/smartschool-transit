@@ -1,6 +1,6 @@
 import TrackingMap from "../components/TrackingMap";
 
-export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation }) {
+export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation, vehicles = [], drivers = [], resolveTripIncident, disruptionSaving = false }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
@@ -85,6 +85,103 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                     {String(selectedTrip.state || "unknown").replaceAll("_", " ")}
                                                 </span>
                                             </div>
+
+                                            {selectedTrip.state === "interrupted" && (
+                                                <div className="alert error">
+                                                    This trip is paused while transport management handles a breakdown or driver emergency. Do not treat it as a normal active journey.
+                                                </div>
+                                            )}
+
+                                            <section className="subsection incident-section">
+                                                <h3>Journey disruptions and guardian updates</h3>
+                                                <p className="muted">
+                                                    Review driver reports, arrange safe replacements and publish a clear update in the linked guardians' journey screens.
+                                                </p>
+                                                {!selectedTripDetails ? (
+                                                    <p className="muted">Loading reported disruptions...</p>
+                                                ) : (selectedTripDetails.incidents || []).length === 0 ? (
+                                                    <p className="muted">No disruptions have been reported for this trip.</p>
+                                                ) : (
+                                                    <div className="incident-list">
+                                                        {(selectedTripDetails.incidents || []).map(incident => (
+                                                            <article className="incident-item" key={incident.id}>
+                                                                <div className="section-heading">
+                                                                    <div>
+                                                                        <strong>{String(incident.incident_type).replaceAll("_", " ")}</strong>
+                                                                        <span>{new Date(incident.reported_at).toLocaleString()}</span>
+                                                                    </div>
+                                                                    <span className={`status-pill status-${incident.state}`}>{incident.state}</span>
+                                                                </div>
+                                                                {incident.description && <p>{incident.description}</p>}
+                                                                {incident.estimated_delay_minutes != null && (
+                                                                    <p className="muted">Driver's estimated delay: {incident.estimated_delay_minutes} minutes. This is a manual estimate, not live traffic data.</p>
+                                                                )}
+                                                                {incident.outcome && <p className="muted">Management action: {incident.outcome}</p>}
+                                                                {incident.guardian_message && <p className="muted">Guardian update: {incident.guardian_message}</p>}
+                                                                {incident.state === "open" && (
+                                                                    <form
+                                                                        className="incident-form"
+                                                                        onSubmit={event => {
+                                                                            event.preventDefault();
+                                                                            const values = new FormData(event.currentTarget);
+                                                                            const payload = {
+                                                                                state: "resolved",
+                                                                                outcome: String(values.get("outcome") || "").trim(),
+                                                                                guardian_message: String(values.get("guardian_message") || "").trim()
+                                                                            };
+                                                                            if (incident.incident_type === "vehicle_breakdown") {
+                                                                                payload.replacement_vehicle_id = Number(values.get("replacement_vehicle_id"));
+                                                                            }
+                                                                            if (incident.incident_type === "driver_emergency") {
+                                                                                payload.replacement_driver_id = Number(values.get("replacement_driver_id"));
+                                                                            }
+                                                                            resolveTripIncident?.(incident.id, payload);
+                                                                        }}
+                                                                    >
+                                                                        {incident.incident_type === "vehicle_breakdown" && (
+                                                                            <label className="settings-field">
+                                                                                <span>Replacement vehicle (must have enough seats)</span>
+                                                                                <select name="replacement_vehicle_id" required defaultValue="">
+                                                                                    <option value="" disabled>Select active vehicle</option>
+                                                                                    {vehicles.filter(vehicle => String(vehicle.status).toLowerCase() === "active").map(vehicle => (
+                                                                                        <option key={vehicle.id} value={vehicle.id}>
+                                                                                            {vehicle.plate_number} — {vehicle.name || "School vehicle"} ({vehicle.passenger_seats} seats)
+                                                                                        </option>
+                                                                                    ))}
+                                                                                </select>
+                                                                            </label>
+                                                                        )}
+                                                                        {incident.incident_type === "driver_emergency" && (
+                                                                            <label className="settings-field">
+                                                                                <span>Replacement driver (verified and licence-valid)</span>
+                                                                                <select name="replacement_driver_id" required defaultValue="">
+                                                                                    <option value="" disabled>Select replacement driver</option>
+                                                                                    {drivers.map(driver => (
+                                                                                        <option key={driver.id} value={driver.id}>
+                                                                                            Driver #{driver.id} — {driver.verification_status} — licence expiry {driver.licence_expiry}
+                                                                                        </option>
+                                                                                    ))}
+                                                                                </select>
+                                                                            </label>
+                                                                        )}
+                                                                        <label className="settings-field">
+                                                                            <span>Management action / resolution</span>
+                                                                            <textarea name="outcome" rows={2} maxLength={1000} required placeholder="Record what was done and confirm students are safe." />
+                                                                        </label>
+                                                                        <label className="settings-field">
+                                                                            <span>Message visible to linked guardians</span>
+                                                                            <textarea name="guardian_message" rows={2} maxLength={1000} placeholder="Explain the delay, replacement arrangement or revised journey status." />
+                                                                        </label>
+                                                                        <button type="submit" className="primary-button" disabled={disruptionSaving}>
+                                                                            {disruptionSaving ? "Saving..." : "Resolve disruption and update trip"}
+                                                                        </button>
+                                                                    </form>
+                                                                )}
+                                                            </article>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </section>
 
                                             <section className="subsection safety-section">
                                                 <h3>Pre-trip safety confirmation</h3>

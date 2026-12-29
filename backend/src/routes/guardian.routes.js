@@ -76,10 +76,11 @@ export default function createGuardianRouter(models) {
         }
 
         const tripPriority = state => ({
-            in_progress: 0,
-            scheduled: 1,
-            completed: 2,
-            cancelled: 3
+            interrupted: 0,
+            in_progress: 1,
+            scheduled: 2,
+            completed: 3,
+            cancelled: 4
         }[state] ?? 4);
 
         candidates.sort((a, b) =>
@@ -99,8 +100,23 @@ export default function createGuardianRouter(models) {
             order: [["server_time", "DESC"]]
         });
 
+        const incidents = typeof models.Incident?.findAll === "function"
+            ? await models.Incident.findAll({ where: { trip_id: latest.trip.id } })
+            : [];
+        const serviceNotices = incidents
+            .filter(incident => incident.guardian_message)
+            .map(incident => ({
+                incident_type: incident.incident_type,
+                message: incident.guardian_message,
+                estimated_delay_minutes: incident.estimated_delay_minutes ?? null,
+                state: incident.state,
+                reported_at: incident.reported_at
+            }));
+
         let statusLabel = "Trip scheduled";
-        if (latest.trip.state === "cancelled") {
+        if (latest.trip.state === "interrupted") {
+            statusLabel = "Journey interrupted — contact school";
+        } else if (latest.trip.state === "cancelled") {
             statusLabel = "Trip cancelled";
         } else if (event?.status === "absent") {
             statusLabel = "Marked absent";
@@ -126,11 +142,13 @@ export default function createGuardianRouter(models) {
             direction: latest.direction,
             trip_state: latest.trip.state,
             student_event: event?.status ?? null,
+            student_event_reason: event?.reason ?? null,
             status_label: statusLabel,
             planned_stop_time: latest.routeStop.planned_time ?? null,
             last_event_at: event?.server_time ?? null,
             started_at: latest.trip.started_at ?? null,
-            completed_at: latest.trip.completed_at ?? null
+            completed_at: latest.trip.completed_at ?? null,
+            service_notices: serviceNotices
         };
     }
 

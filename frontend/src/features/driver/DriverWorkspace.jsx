@@ -160,8 +160,8 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
         }
     }
 
-    async function reportIncident(incidentTypeValue) {
-        if (!selectedTrip || !incidentTypeValue.trim()) return;
+    async function reportIncident(incidentDetails) {
+        if (!selectedTrip || !incidentDetails?.incident_type) return;
 
         setBusy(true);
         setError("");
@@ -170,7 +170,7 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
             await apiRequest(
                 `/trips/${selectedTrip.id}/incidents`,
                 session.token,
-                { method: "POST", body: JSON.stringify({ incident_type: incidentTypeValue.trim() }) }
+                { method: "POST", body: JSON.stringify(incidentDetails) }
             );
             await refreshDetails();
         } catch (requestError) {
