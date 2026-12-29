@@ -2,23 +2,98 @@ import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./services/api";
 import "./ParentWorkspace.css";
 
-function formatCoordinate(value) {
-    if (value === null || value === undefined || value === "") {
-        return "Unavailable";
-    }
+const emptyPickupForm = () => ({ label: "", latitude: "", longitude: "" });
 
+function formatCoordinate(value) {
+    if (value === null || value === undefined || value === "") return "Unavailable";
     const coordinate = Number(value);
     return Number.isFinite(coordinate) ? coordinate.toFixed(5) : "Unavailable";
 }
 
-function StudentCard({ link }) {
+function StudentCard({ link, sessionToken, onSaved, setNotice, setError }) {
     const student = link?.student;
+    const [form, setForm] = useState(emptyPickupForm);
+    const [editingPointId, setEditingPointId] = useState(null);
+    const [saving, setSaving] = useState(false);
+    const [locating, setLocating] = useState(false);
 
     if (!student) return null;
 
-    const pickupPoints = (student.pickupPoints || []).filter(
-        point => point.is_active === true
-    );
+    const pickupPoints = (student.pickupPoints || []).filter(point => point.is_active === true);
+
+    function beginEdit(point) {
+        setEditingPointId(point.id);
+        setForm({
+            label: point.label || "",
+            latitude: String(point.latitude ?? ""),
+            longitude: String(point.longitude ?? "")
+        });
+        setNotice("");
+        setError("");
+    }
+
+    function captureLocation() {
+        setError("");
+        setNotice("");
+        if (!navigator.geolocation) {
+            setError("This browser does not support location capture.");
+            return;
+        }
+        setLocating(true);
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                setForm(current => ({
+                    ...current,
+                    latitude: String(position.coords.latitude),
+                    longitude: String(position.coords.longitude)
+                }));
+                setLocating(false);
+                setNotice("Your current location was captured. Confirm that this is the correct student pickup point before saving.");
+            },
+            locationError => {
+                setLocating(false);
+                setError(locationError.code === locationError.PERMISSION_DENIED
+                    ? "Location permission was denied. Allow location access or enter the coordinates manually."
+                    : "The browser could not obtain your location. You can enter coordinates manually.");
+            },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+    }
+
+    async function submitPickup(event) {
+        event.preventDefault();
+        setNotice("");
+        setError("");
+
+        const latitude = Number(form.latitude);
+        const longitude = Number(form.longitude);
+        if (!form.label.trim() || form.latitude === "" || form.longitude === "" ||
+            !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+            !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+            setError("Enter a location description and valid latitude and longitude.");
+            return;
+        }
+
+        setSaving(true);
+        try {
+            const isEditing = Boolean(editingPointId);
+            const path = isEditing
+                ? `/guardian/me/students/${student.id}/pickup-points/${editingPointId}`
+                : `/guardian/me/students/${student.id}/pickup-points`;
+            const result = await apiRequest(path, sessionToken, {
+                method: isEditing ? "PATCH" : "POST",
+                body: JSON.stringify({ label: form.label.trim(), latitude, longitude })
+            });
+            setNotice(result.message || "Pickup location saved. The school can now review it for transport planning.");
+            setForm(emptyPickupForm());
+            setEditingPointId(null);
+            await onSaved();
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setSaving(false);
+        }
+    }
 
     return (
         <article className="parent-student-card">
@@ -27,54 +102,62 @@ function StudentCard({ link }) {
                     <p className="parent-card-eyebrow">LINKED STUDENT</p>
                     <h2>{student.full_name}</h2>
                     <p className="parent-relationship">
-                        {link.relationship || "Guardian"}
-                        {link.is_primary ? " · Primary guardian" : ""}
+                        {link.relationship || "Guardian"}{link.is_primary ? " · Primary guardian" : ""}
                     </p>
                 </div>
-                <span className="parent-status-pill">
-                    {student.status || "Status unavailable"}
-                </span>
+                <span className="parent-status-pill">{student.status || "Status unavailable"}</span>
             </div>
 
             <dl className="parent-student-facts">
-                <div>
-                    <dt>Class</dt>
-                    <dd>{student.class_name || "Not recorded"}</dd>
-                </div>
-                <div>
-                    <dt>Age group</dt>
-                    <dd>{student.age_group || "Not recorded"}</dd>
-                </div>
-                <div>
-                    <dt>Ride-time limit</dt>
-                    <dd>
-                        {Number.isFinite(Number(student.ride_limit_minutes))
-                            ? `${student.ride_limit_minutes} minutes`
-                            : "Not recorded"}
-                    </dd>
-                </div>
+                <div><dt>Class</dt><dd>{student.class_name || "Not recorded"}</dd></div>
+                <div><dt>Age group</dt><dd>{student.age_group || "Not recorded"}</dd></div>
+                <div><dt>Ride-time limit</dt><dd>{Number.isFinite(Number(student.ride_limit_minutes)) ? `${student.ride_limit_minutes} minutes` : "Not recorded"}</dd></div>
             </dl>
 
             <section className="parent-pickup-section">
-                <h3>Registered pickup points</h3>
+                <div className="parent-pickup-heading">
+                    <h3>Pickup location</h3>
+                    <span>For {student.full_name}</span>
+                </div>
                 {pickupPoints.length === 0 ? (
-                    <p className="parent-muted">
-                        No active pickup point is currently recorded for this student.
-                        Please contact the school's transport administrator if this is unexpected.
-                    </p>
+                    <p className="parent-muted">No active pickup location has been submitted for this student yet.</p>
                 ) : (
                     <ul className="parent-pickup-list">
                         {pickupPoints.map(point => (
                             <li key={point.id}>
-                                <strong>{point.label}</strong>
-                                <span>
-                                    {formatCoordinate(point.latitude)},{" "}
-                                    {formatCoordinate(point.longitude)}
-                                </span>
+                                <div>
+                                    <strong>{point.label}</strong>
+                                    <span>{formatCoordinate(point.latitude)}, {formatCoordinate(point.longitude)}</span>
+                                </div>
+                                <button type="button" className="parent-edit-location" onClick={() => beginEdit(point)}>Edit</button>
                             </li>
                         ))}
                     </ul>
                 )}
+
+                <h4>{editingPointId ? "Update pickup location" : "Submit pickup location"}</h4>
+                <form className="parent-location-form" onSubmit={submitPickup}>
+                    <label>
+                        <span>Location name or description</span>
+                        <input value={form.label} onChange={event => setForm(current => ({ ...current, label: event.target.value }))} placeholder="e.g. Home gate, estate entrance, nearby landmark" required />
+                    </label>
+                    <div className="parent-coordinate-grid">
+                        <label>
+                            <span>Latitude</span>
+                            <input type="number" step="any" min="-90" max="90" value={form.latitude} onChange={event => setForm(current => ({ ...current, latitude: event.target.value }))} required />
+                        </label>
+                        <label>
+                            <span>Longitude</span>
+                            <input type="number" step="any" min="-180" max="180" value={form.longitude} onChange={event => setForm(current => ({ ...current, longitude: event.target.value }))} required />
+                        </label>
+                    </div>
+                    <div className="parent-location-actions">
+                        <button type="button" className="parent-location-secondary" onClick={captureLocation} disabled={locating}>{locating ? "Getting location..." : "Use my current location"}</button>
+                        {editingPointId && <button type="button" className="parent-location-secondary" onClick={() => { setEditingPointId(null); setForm(emptyPickupForm()); }}>Cancel edit</button>}
+                        <button type="submit" className="parent-location-submit" disabled={saving}>{saving ? "Saving..." : editingPointId ? "Update location" : "Submit pickup location"}</button>
+                    </div>
+                    <p className="parent-location-help">Your submitted location is linked only to this child. Check the map position before submitting. The school transport team uses approved pickup points for planning.</p>
+                </form>
             </section>
         </article>
     );
@@ -84,20 +167,15 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [notice, setNotice] = useState("");
 
     const loadStudents = useCallback(async (showSpinner = false) => {
         if (showSpinner) setLoading(true);
-
         try {
-            const result = await apiRequest(
-                "/guardian/me/students",
-                session.token
-            );
-
+            const result = await apiRequest("/guardian/me/students", session.token);
             if (!result.success || !Array.isArray(result.data)) {
                 throw new Error("The linked student information could not be read.");
             }
-
             setStudents(result.data);
             setError("");
         } catch (requestError) {
@@ -108,9 +186,7 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
     }, [session.token]);
 
     useEffect(() => {
-        queueMicrotask(() => {
-            void loadStudents();
-        });
+        queueMicrotask(() => { void loadStudents(); });
     }, [loadStudents]);
 
     return (
@@ -118,19 +194,11 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
             <header className="parent-header">
                 <div className="parent-brand">
                     <div className="parent-brand-mark">ST</div>
-                    <div>
-                        <strong>SmartSchool Transit</strong>
-                        <span>Family workspace</span>
-                    </div>
+                    <div><strong>SmartSchool Transit</strong><span>Family workspace</span></div>
                 </div>
                 <div className="parent-account">
-                    <div>
-                        <strong>{session.user?.full_name || "Parent/Guardian"}</strong>
-                        <span>Parent / Guardian</span>
-                    </div>
-                    <button type="button" onClick={onLogout}>
-                        Sign out
-                    </button>
+                    <div><strong>{session.user?.full_name || "Parent/Guardian"}</strong><span>Parent / Guardian</span></div>
+                    <button type="button" onClick={onLogout}>Sign out</button>
                 </div>
             </header>
 
@@ -139,78 +207,41 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
                 <section className="parent-welcome">
                     <p className="parent-card-eyebrow">FAMILY TRANSPORT</p>
                     <h1>Your linked students</h1>
-                    <p>
-                        View the student and pickup-point information the school
-                        has linked to your guardian account.
-                    </p>
+                    <p>View your children's transport information and submit or update the locations where they should be picked up.</p>
                 </section>
 
                 <div className="parent-section-heading">
-                    <div>
-                        <h2>My students</h2>
-                        <p>
-                            This list is loaded from your authenticated guardian
-                            profile. You cannot browse other families' records.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        className="parent-refresh-button"
-                        onClick={() => loadStudents(true)}
-                        disabled={loading}
-                    >
-                        {loading ? "Refreshing..." : "Refresh"}
-                    </button>
+                    <div><h2>My students</h2><p>Only students linked to your authenticated guardian account are shown here.</p></div>
+                    <button type="button" className="parent-refresh-button" onClick={() => loadStudents(true)} disabled={loading}>{loading ? "Refreshing..." : "Refresh"}</button>
                 </div>
 
-                {error && (
-                    <div className="parent-alert" role="alert">
-                        <p>{error}</p>
-                        <button type="button" onClick={() => loadStudents(true)}>
-                            Try again
-                        </button>
-                    </div>
-                )}
+                {notice && <div className="parent-success" role="status">{notice}</div>}
+                {error && <div className="parent-alert" role="alert"><p>{error}</p><button type="button" onClick={() => loadStudents(true)}>Try again</button></div>}
 
                 {loading ? (
-                    <p className="parent-empty-state" role="status">
-                        Loading your linked students...
-                    </p>
+                    <p className="parent-empty-state" role="status">Loading your linked students...</p>
                 ) : error && students.length === 0 ? (
-                    <p className="parent-empty-state">
-                        We could not load your linked students. Use Try again
-                        above or sign out and sign in again if your session expired.
-                    </p>
+                    <p className="parent-empty-state">We could not load your linked students. Try again or sign in again if your session expired.</p>
                 ) : students.length === 0 ? (
-                    <section className="parent-empty-state">
-                        <h2>No linked students yet</h2>
-                        <p>
-                            No students are currently linked to this guardian
-                            account. Please contact your school's transport
-                            administrator to check the guardian relationship.
-                        </p>
-                    </section>
+                    <section className="parent-empty-state"><h2>No linked students yet</h2><p>Contact your school's transport administrator to check the guardian relationship.</p></section>
                 ) : (
                     <div className="parent-student-grid">
                         {students.map((link, index) => (
                             <StudentCard
                                 key={link.student?.id ?? `${link.relationship}-${index}`}
                                 link={link}
+                                sessionToken={session.token}
+                                onSaved={() => loadStudents(false)}
+                                setNotice={setNotice}
+                                setError={setError}
                             />
                         ))}
                     </div>
                 )}
 
                 <aside className="parent-information-note">
-                    <strong>Transport updates</strong>
-                    <p>
-                        This workspace currently shows linked student and
-                        registered pickup-point information. Trip progress,
-                        live maps and notifications are not exposed by the
-                        current guardian API, so they are not displayed here.
-                        Contact the school transport administrator for updates
-                        that are not shown in this portal.
-                    </p>
+                    <strong>Pickup location review</strong>
+                    <p>Locations submitted by guardians are saved against their linked child. Confirm the coordinates carefully. The school's transport administrator can review these locations before using them in a transport plan. GPS coordinates are captured only when you choose to use your current location.</p>
                 </aside>
             </main>
         </div>
