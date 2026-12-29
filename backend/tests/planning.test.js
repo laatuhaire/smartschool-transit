@@ -513,6 +513,42 @@ test("approving a new plan supersedes the previous approved plan", async () => {
     assert.equal(newPlan.is_valid, true);
 });
 
+test("a plan with a journey above the preferred time target can still be approved", async () => {
+    const plan = record({
+        id: 1,
+        school_id: 10,
+        direction: "AM",
+        status: "draft",
+        effective_from: "2026-12-21",
+        effective_until: null,
+        is_valid: false,
+        created_at: new Date()
+    });
+
+    const models = createMockModels({
+        plans: [plan],
+        routes: [{ id: 1, plan_id: 1 }],
+        stops: [{
+            id: 1,
+            route_id: 1,
+            student_id: 1,
+            sequence_number: 1,
+            planned_ride_minutes: 42
+        }]
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/plans/1/approve",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(plan.status, "approved");
+    assert.equal(plan.is_valid, true);
+});
+
 test("a draft plan without routes cannot be approved", async () => {
     const plan = record({
         id: 1,

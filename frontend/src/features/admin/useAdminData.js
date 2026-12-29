@@ -36,6 +36,7 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         setTripSavingRoute,
         setTrackingTrips,
         setTrackingLoading,
+        setSchoolLocation,
         selectedTrackingTripId,
         setSelectedTrackingTripId,
         setTrackingLocation,
@@ -348,6 +349,20 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
             setTripSavingRoute(null);
         }
     }
+    const loadSchoolLocation = useCallback(async () => {
+        if (!schoolId) {
+            setSchoolLocation(null);
+            return;
+        }
+
+        try {
+            const result = await apiRequest(`/schools/${schoolId}`, session.token);
+            setSchoolLocation(result.data || null);
+        } catch {
+            setSchoolLocation(null);
+        }
+    }, [schoolId, session.token, setSchoolLocation]);
+
     const loadTrackingTrips = useCallback(async () => {
         setTrackingLoading(true);
         setTrackingLocationError("");
@@ -395,7 +410,10 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
                     loadDrivers();
                 }
             }
-            if (activePage === "tracking") loadTrackingTrips();
+            if (activePage === "tracking") {
+                loadSchoolLocation();
+                loadTrackingTrips();
+            }
             if (activePage === "access" && isSystemAdmin) loadPendingAccounts();
         });
 
@@ -411,6 +429,7 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         loadStudents,
         loadPlans,
         loadTrackingTrips,
+        loadSchoolLocation,
         loadPendingAccounts,
         isSystemAdmin,
     ]);
@@ -528,6 +547,7 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         handlePlanDecision,
         handleCreateTrip,
         loadTrackingTrips,
+        loadSchoolLocation,
         confirmSelectedTripSafety,
     };
 }

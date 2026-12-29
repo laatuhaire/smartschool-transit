@@ -1,20 +1,26 @@
 import "./TrackingMap.css";
 
-const SCHOOL_FALLBACK = { latitude: -0.6, longitude: 30.65 };
+const UGANDA_OVERVIEW = { latitude: 1.3733, longitude: 32.2903 };
 
-export default function TrackingMap({ location, isStale }) {
+export default function TrackingMap({ location, isStale, schoolLocation }) {
     const hasPosition = Number.isFinite(Number(location?.latitude)) &&
         Number.isFinite(Number(location?.longitude)) &&
         location?.latitude !== null &&
         location?.longitude !== null;
 
-    const latitude = hasPosition
-        ? Number(location.latitude)
-        : SCHOOL_FALLBACK.latitude;
-    const longitude = hasPosition
-        ? Number(location.longitude)
-        : SCHOOL_FALLBACK.longitude;
+    const hasSchoolLocation = Number.isFinite(Number(schoolLocation?.latitude)) &&
+        Number.isFinite(Number(schoolLocation?.longitude)) &&
+        schoolLocation?.latitude !== null &&
+        schoolLocation?.longitude !== null;
 
+    const mapCenter = hasPosition
+        ? { latitude: Number(location.latitude), longitude: Number(location.longitude) }
+        : hasSchoolLocation
+            ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
+            : UGANDA_OVERVIEW;
+
+    const latitude = mapCenter.latitude;
+    const longitude = mapCenter.longitude;
     const padding = 0.018;
     const bounds = [
         longitude - padding,
@@ -37,7 +43,9 @@ export default function TrackingMap({ location, isStale }) {
                     <p className="muted">
                         {hasPosition
                             ? "Map centred on the latest GPS position received from the driver's device."
-                            : "School-area map. The vehicle will appear here after its driver shares a GPS position."}
+                            : hasSchoolLocation
+                                ? `School-area map centred on ${schoolLocation.name || "the registered school location"}. The vehicle will appear here after its driver shares a GPS position.`
+                                : "School location is not configured yet; showing a Uganda overview until a school location or vehicle GPS position is available."}
                     </p>
                 </div>
                 <span className={`tracking-map-state ${hasPosition ? (isStale ? "is-stale" : "is-live") : "is-waiting"}`}>
@@ -56,7 +64,9 @@ export default function TrackingMap({ location, isStale }) {
                 Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.
                 {hasPosition
                     ? ` Position: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}.`
-                    : " No vehicle marker is shown until a real GPS reading arrives."}
+                    : hasSchoolLocation
+                        ? ` School coordinates: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}.`
+                        : " No vehicle marker is shown until a real GPS reading arrives."}
             </p>
         </section>
     );

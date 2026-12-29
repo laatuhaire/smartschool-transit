@@ -1,5 +1,5 @@
 export const settingFields = [
-    { name: "ride_limit_minutes", label: "Maximum student ride time (minutes)", type: "number" },
+    { name: "ride_limit_minutes", label: "Preferred journey-time target (minutes)", type: "number" },
     { name: "planning_buffer_percent", label: "Route planning buffer (%)", type: "number" },
     { name: "dwell_seconds", label: "Stop dwell time (seconds)", type: "number" },
     { name: "earliest_pickup_time", label: "Earliest pickup time", type: "time" },

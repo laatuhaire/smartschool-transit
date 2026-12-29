@@ -283,16 +283,20 @@ function createPlanningRouter(models) {
                         ...stop
                     });
 
+                    // Journey-time targets are advisory only. A longer estimated
+                    // journey must never remove a student from the plan or block approval.
                     const effectiveRideLimit = Math.min(
                         rideLimit,
                         Number(student.ride_limit_minutes)
                     );
+                    const exceedsJourneyTarget =
+                        stop.planned_ride_minutes > effectiveRideLimit;
 
                     savedStops.push({
                         ...savedStop.toJSON(),
                         ride_limit_minutes: effectiveRideLimit,
-                        exceeds_ride_limit:
-                            stop.planned_ride_minutes > effectiveRideLimit
+                        exceeds_ride_limit: exceedsJourneyTarget,
+                        journey_time_advisory: exceedsJourneyTarget
                     });
                 }
 
