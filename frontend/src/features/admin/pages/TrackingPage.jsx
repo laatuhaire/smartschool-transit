@@ -1,4 +1,5 @@
 import TrackingMap from "../components/TrackingMap";
+import { getTripDisplayStatus } from "../tripStatus";
 
 export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation, vehicles = [], drivers = [], resolveTripIncident, disruptionSaving = false }) {
     return (
@@ -55,7 +56,7 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                         >
                                             {trackingTrips.map((trip) => (
                                                 <option key={trip.id} value={trip.id}>
-                                                    {`Trip #${trip.id} — ${trip.state} — ${formatDate(trip.trip_date)}`}
+                                                    {`Trip #${trip.id} — ${getTripDisplayStatus(trip).label} — ${formatDate(trip.trip_date)}`}
                                                 </option>
                                             ))}
                                         </select>
@@ -88,12 +89,15 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                     <h3>Trip #{selectedTrip.id}</h3>
                                                     <p className="muted">
                                                         Trip date: {formatDate(selectedTrip.trip_date)}
+                                                        {selectedTrip.scheduled_departure_time
+                                                            ? ` · Scheduled departure: ${String(selectedTrip.scheduled_departure_time).slice(0, 5)} (Uganda time)`
+                                                            : " · Scheduled departure time unavailable"}
                                                         {" · "}Route: {selectedTrip.route_id}
                                                         {" · "}Vehicle: {selectedTrip.vehicle_id}
                                                     </p>
                                                 </div>
-                                                <span className={`status-pill status-${selectedTrip.state || "scheduled"}`}>
-                                                    {String(selectedTrip.state || "unknown").replaceAll("_", " ")}
+                                                <span className={`status-pill ${getTripDisplayStatus(selectedTrip).className}`}>
+                                                    {getTripDisplayStatus(selectedTrip).label}
                                                 </span>
                                             </div>
 
