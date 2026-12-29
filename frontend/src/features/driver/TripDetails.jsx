@@ -448,9 +448,21 @@ export default function TripDetails({
             )}
 
             {trip.state === "interrupted" && (
-                <div className="alert error">
-                    This trip is temporarily paused following a reported breakdown or driver emergency. Keep students safe and wait for transport management to arrange the next step.
-                </div>
+                <section className="subsection">
+                    <div className="alert error">
+                        This trip is temporarily paused following a reported breakdown or driver emergency. Keep students safe and wait for transport management to arrange the next step.
+                    </div>
+                    {incidents.filter(incident => incident.state === "open").map(incident => (
+                        <article className="incident-item" key={incident.id}>
+                            <strong>{String(incident.incident_type).replaceAll("_", " ")}</strong>
+                            {incident.description && <p>{incident.description}</p>}
+                            <span>Reported {formatDateTime(incident.reported_at)}</span>
+                        </article>
+                    ))}
+                    <button type="button" className="text-button" onClick={onRefresh} disabled={busy}>
+                        Refresh trip status
+                    </button>
+                </section>
             )}
 
             {trip.state === "completed" && (
