@@ -1,4 +1,5 @@
 import TrackingMap from "../components/TrackingMap";
+import DriverNavigation from "../../driver/DriverNavigation";
 import { getTripDisplayStatus } from "../tripStatus";
 
 export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation, vehicles = [], drivers = [], resolveTripIncident, recordTripStopEvent, disruptionSaving = false }) {
@@ -197,6 +198,15 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                     </div>
                                                 )}
                                             </section>
+
+                                            {selectedTripDetails && (
+                                                <DriverNavigation
+                                                    routeStops={selectedTripDetails.routeStops || []}
+                                                    stopEvents={selectedTripDetails.stopEvents || []}
+                                                    gpsLocation={trackingLocation?.location}
+                                                    route={selectedTripDetails.route}
+                                                />
+                                            )}
 
                                             {selectedTrip.state === "in_progress" && selectedTripDetails && (
                                                 <section className="subsection">
