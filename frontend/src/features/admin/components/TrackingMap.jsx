@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPracticeJourney, practiceVehiclePosition, readPracticeJourney } from "../../practice/practiceJourney";
 import "./TrackingMap.css";
 
@@ -25,9 +25,9 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         schoolLocation?.latitude !== null &&
         schoolLocation?.longitude !== null;
 
-    const practiceOrigin = useMemo(() => hasSchoolLocation
+    const practiceOrigin = hasSchoolLocation
         ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
-        : null, [hasSchoolLocation, schoolLocation?.latitude, schoolLocation?.longitude]);
+        : null;
     const practicePosition = practiceOrigin && practiceJourney.status !== "ready"
         ? practiceVehiclePosition(practiceJourney, practiceOrigin, practiceNow)
         : null;
@@ -178,7 +178,7 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         }
 
         if (!hasPosition) map.panTo(point, { animate: true, duration: 0.35 });
-    }, [leafletReady, practicePosition?.latitude, practicePosition?.longitude, hasPosition]);
+    }, [leafletReady, practicePosition, hasPosition]);
 
 
     const mapCenterLabel = hasSchoolLocation
