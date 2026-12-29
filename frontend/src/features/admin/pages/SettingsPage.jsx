@@ -15,6 +15,9 @@ export default function SettingsPage({ settingsLoading, handleSettingsSubmit, se
                             <p className="muted">Loading school settings...</p>
                         ) : (
                             <form className="admin-settings-form" onSubmit={handleSettingsSubmit}>
+                                <p className="muted">
+                                    Journey-time targets guide route planning; they are not eligibility limits. Students are not refused transport because they live farther away. Review longer estimates alongside school arrival needs, route conditions and available vehicles.
+                                </p>
                                 <div className="settings-grid">
                                     {settingFields.map((field) => (
                                         <Field
