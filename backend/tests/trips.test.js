@@ -921,6 +921,57 @@ test("trip creation rejects a duplicate route and date", async () => {
 });
 
 
+test("a scheduled trip can start after its planned date has passed when safety is confirmed", async () => {
+    const trip = createScheduledTrip();
+    trip.trip_date = "2026-12-18";
+    const safetyCheck = record({
+        id: 1,
+        trip_id: 1,
+        driver_declared_by: 2,
+        confirmed_by: 1,
+        confirmed_at: new Date(),
+        licence_valid: true,
+        inspection_recorded: true
+    });
+    const models = createMockModels({ trips: [trip], safetyChecks: [safetyCheck] });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/start",
+        { token: createToken({ id: 2, role: "Driver" }) }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(trip.state, "in_progress");
+    assert.ok(trip.started_at);
+});
+
+test("trip list exposes the first planned route stop as its scheduled departure time", async () => {
+    const trip = createScheduledTrip();
+    const models = createMockModels({
+        trips: [trip],
+        routeStops: [{
+            id: 1,
+            route_id: 1,
+            student_id: 1,
+            sequence_number: 1,
+            planned_time: "18:45:00"
+        }]
+    });
+
+    const response = await makeRequest(
+        models,
+        "GET",
+        "/api/v1/trips",
+        { token: createToken() }
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.trips[0].scheduled_departure_time, "18:45:00");
+});
+
 test("administrator confirmation is required before a driver can start", async () => {
     const trip = createScheduledTrip();
     const models = createMockModels({ trips: [trip] });

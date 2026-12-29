@@ -532,7 +532,10 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
             } catch (requestError) {
                 if (!cancelled) {
                     setTrackingLocationError(requestError.message);
-                    setTrackingLocation(null);
+                    // Keep the last genuine reading visible, but never present it as live.
+                    setTrackingLocation(current => current?.location
+                        ? { ...current, is_stale: true }
+                        : current);
                 }
             } finally {
                 if (!cancelled) {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import DriverRouteMap from "./DriverRouteMap";
+import { useTripDisplayStatus } from "../admin/tripStatus";
 
 function formatDate(value) {
     if (!value) return "Not recorded";
@@ -23,12 +24,12 @@ function formatSpeed(speed) {
     return `${(speed * 3.6).toFixed(1)} km/h`;
 }
 
-function StatusPill({ state }) {
-    const value = (state || "unknown").toLowerCase();
+function StatusPill({ trip }) {
+    const status = useTripDisplayStatus(trip);
 
     return (
-        <span className={`status-pill status-${value}`}>
-            {value.replaceAll("_", " ")}
+        <span className={`status-pill ${status.className}`}>
+            {status.label}
         </span>
     );
 }
@@ -42,7 +43,7 @@ export function TripCard({ trip, selected, onSelect }) {
         >
             <div className="trip-card-top">
                 <span className="trip-number">Trip #{trip.id}</span>
-                <StatusPill state={trip.state} />
+                <StatusPill trip={trip} />
             </div>
 
             <p className="trip-date">{formatDate(trip.trip_date)}</p>
@@ -107,6 +108,12 @@ export default function TripDetails({
                 <div className="detail-item">
                     <span>Trip date</span>
                     <strong>{formatDate(trip.trip_date)}</strong>
+                </div>
+                <div className="detail-item">
+                    <span>Scheduled departure (Uganda time)</span>
+                    <strong>{trip.scheduled_departure_time
+                        ? String(trip.scheduled_departure_time).slice(0, 5)
+                        : "Not available"}</strong>
                 </div>
                 <div className="detail-item">
                     <span>Route</span>

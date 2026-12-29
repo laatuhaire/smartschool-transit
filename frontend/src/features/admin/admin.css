@@ -620,3 +620,13 @@
 }
 
 
+
+.status-pill.status-due {
+    color: #79520b;
+    background: #fff0c2;
+}
+
+.status-pill.status-overdue {
+    color: #8a3b12;
+    background: #ffe2d5;
+}

@@ -48,6 +48,7 @@
 }
 
 .tracking-map-frame {
+    position: relative;
     width: 100%;
     height: 390px;
     overflow: hidden;
@@ -56,11 +57,15 @@
     background: #e8edf2;
 }
 
-.tracking-map-frame iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
+.tracking-map-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    color: #455468;
+    font-size: 13px;
+    text-align: center;
 }
 
 .tracking-map-attribution {
