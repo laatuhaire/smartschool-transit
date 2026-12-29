@@ -1,0 +1,17 @@
+.journey-map{display:grid;gap:10px;margin:14px 0;padding:14px;border:1px solid #d7e0e8;border-radius:12px;background:#fff}
+.journey-map-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.journey-map-heading h3{margin:0 0 5px;font-size:1rem}
+.journey-map-heading p{margin:0;color:#637282;font-size:.86rem;line-height:1.45}
+.journey-map-key{flex:none;border-radius:999px;padding:5px 9px;background:#e5f3f1;color:#17624f;font-size:.75rem;font-weight:700}
+.journey-map-key.is-practice{background:#f1eafe;color:#6d28d9}
+.journey-map-frame{position:relative;width:100%;height:360px;overflow:hidden;border:1px solid #d6deea;border-radius:10px;background:#e8edf2;z-index:0}
+.journey-map-frame .leaflet-container{width:100%;height:100%;font:inherit}
+.journey-map-loading{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;color:#526170;background:#eef2f6;z-index:500}
+.journey-map-legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;color:#526170;font-size:.78rem}
+.journey-map-legend span{display:inline-flex;align-items:center;gap:6px}
+.journey-map-legend i{display:inline-block;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#d97706;box-shadow:0 0 0 1px #9aa8b5}
+.journey-map-legend i.vehicle-dot{background:#087f8c}
+.journey-map-legend i.practice-dot{background:#9333ea}
+.journey-map-legend i.complete-dot{background:#16805d}
+.journey-map-attribution{color:#718096}
+@media(max-width:600px){.journey-map{padding:10px}.journey-map-heading{flex-direction:column}.journey-map-frame{height:280px}}
