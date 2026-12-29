@@ -805,6 +805,36 @@ test("Transport Administrator can view and resolve a trip incident", async () =>
     assert.ok(incident.resolved_at);
 });
 
+test("administrator revalidates a previously false licence flag against the current driver profile", async () => {
+    const trip = createScheduledTrip();
+    const safetyCheck = record({
+        id: 1,
+        trip_id: 1,
+        driver_declared_by: 2,
+        confirmed_by: null,
+        confirmed_at: null,
+        licence_valid: false,
+        inspection_recorded: true
+    });
+    const models = createMockModels({
+        trips: [trip],
+        safetyChecks: [safetyCheck],
+        driverVerificationStatus: "Verified"
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/safety-check/confirm",
+        { token: createToken(), body: {} }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(safetyCheck.licence_valid, true);
+    assert.equal(safetyCheck.confirmed_by, 1);
+    assert.ok(safetyCheck.confirmed_at);
+});
+
 test("Driver cannot resolve a trip incident", async () => {
     const trip = createScheduledTrip();
 
