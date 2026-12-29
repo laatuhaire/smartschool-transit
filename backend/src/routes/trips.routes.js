@@ -172,7 +172,7 @@ router.post("/trips", asyncHandler(async (req, res) => {
         });
     }
 
-    if (vehicle.status !== "active") {
+    if (typeof vehicle.status !== "string" || vehicle.status.trim().toLowerCase() !== "active") {
         return res.status(400).json({
             message: "The selected vehicle is not active."
         });
