@@ -147,7 +147,7 @@ export default function registerTripLifecycleRoutes(router) {
             });
         }
     
-        if (!vehicle || vehicle.status !== "active") {
+        if (!vehicle || typeof vehicle.status !== "string" || vehicle.status.trim().toLowerCase() !== "active") {
             return res.status(409).json({
                 message: "The assigned vehicle must be active before safety confirmation."
             });
@@ -222,7 +222,7 @@ export default function registerTripLifecycleRoutes(router) {
             !safetyCheck.confirmed_at ||
             !driverReady ||
             !vehicle ||
-            vehicle.status !== "active"
+            (typeof vehicle.status !== "string" || vehicle.status.trim().toLowerCase() !== "active")
         ) {
             return res.status(400).json({
                 message: "A manager-confirmed safety declaration, verified driver with a valid licence and active vehicle are required before starting the trip."
