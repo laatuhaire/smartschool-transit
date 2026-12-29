@@ -229,6 +229,7 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
+    const [schoolLocation, setSchoolLocation] = useState(null);
 
     const loadStudents = useCallback(async (showSpinner = false) => {
         if (showSpinner) setLoading(true);
@@ -245,6 +246,16 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
             setLoading(false);
         }
     }, [session.token]);
+
+    useEffect(() => {
+        const schoolId = session.user?.school_id;
+        if (!schoolId) return undefined;
+        let cancelled = false;
+        apiRequest(`/schools/${schoolId}`, session.token)
+            .then(result => { if (!cancelled) setSchoolLocation(result.data || null); })
+            .catch(() => { if (!cancelled) setSchoolLocation(null); });
+        return () => { cancelled = true; };
+    }, [session?.user?.school_id, session?.token]);
 
     useEffect(() => {
         queueMicrotask(() => { void loadStudents(); });
@@ -279,7 +290,7 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
                     <p>Follow your children's trip progress and submit or update the locations where they should be picked up.</p>
                 </section>
 
-                <PracticeJourneyPanel role={session.user?.role} />
+                <PracticeJourneyPanel role={session.user?.role} schoolLocation={schoolLocation} />
 
                 <div className="parent-section-heading">
                     <div><h2>My students</h2><p>Only students linked to your authenticated guardian account are shown here.</p></div>

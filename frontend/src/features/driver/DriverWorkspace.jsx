@@ -16,6 +16,7 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
     const [gpsStatus, setGpsStatus] = useState("GPS sharing is off.");
     const [gpsError, setGpsError] = useState("");
     const [gpsLocation, setGpsLocation] = useState(null);
+    const [schoolLocation, setSchoolLocation] = useState(null);
 
     const watchIdRef = useRef(null);
     const lastSentAtRef = useRef(0);
@@ -42,6 +43,20 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
     }, [logout]);
 
     useEffect(() => {
+        const schoolId = session.user?.school_id;
+        if (!schoolId || !session?.token) return undefined;
+        let cancelled = false;
+        apiRequest(`/schools/${schoolId}`, session.token)
+            .then(result => {
+                if (!cancelled) setSchoolLocation(result.data || null);
+            })
+            .catch(() => {
+                if (!cancelled) setSchoolLocation(null);
+            });
+        return () => { cancelled = true; };
+    }, [session?.user?.school_id, session?.token]);
+
+    useEffect(() => {
         let cancelled = false;
 
         queueMicrotask(() => {
@@ -61,7 +76,7 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
         };
     }, [session?.token, session?.user?.role, loadTrips]);
 
-    async function openTrip(trip) {
+    const openTrip = useCallback(async (trip) => {
         setSelectedTrip(trip);
         setDetails(null);
         setError("");
@@ -75,7 +90,17 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
         } catch (requestError) {
             setError(requestError.message);
         }
-    }
+    }, [session.token]);
+
+    useEffect(() => {
+        if (selectedTrip || trips.length === 0) return undefined;
+        const activeTrip = trips.find(trip => trip.state === "in_progress") || trips[0];
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (!cancelled) void openTrip(activeTrip);
+        });
+        return () => { cancelled = true; };
+    }, [trips, selectedTrip, openTrip]);
 
     async function refreshDetails() {
         if (!selectedTrip || !session) return;
@@ -355,7 +380,7 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
 
                 {error && <div className="alert error page-alert">{error}</div>}
 
-                <PracticeJourneyPanel role={session.user?.role} />
+                <PracticeJourneyPanel role={session.user?.role} schoolLocation={schoolLocation} />
 
                 <div className="workspace-grid">
                     <section className="trips-panel">
@@ -400,6 +425,7 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
                             <TripDetails
                                 trip={selectedTrip}
                                 details={details}
+                                schoolLocation={schoolLocation}
                                 onRefresh={refreshDetails}
                                 onSafetyCheck={submitSafetyCheck}
                                 onStartTrip={startTrip}

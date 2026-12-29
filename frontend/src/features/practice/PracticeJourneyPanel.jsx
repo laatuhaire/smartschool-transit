@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import JourneyMap from "../driver/JourneyMap";
 import {
     createPracticeJourney,
     pausePracticeJourney,
     practiceProgress,
     practiceVehiclePosition,
+    practiceStopsWithCoordinates,
     readPracticeJourney,
     recordPracticeStop,
     reportPracticeIncident,
@@ -51,11 +53,18 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
 
     const progress = practiceProgress(journey, now);
     const origin = useMemo(() => {
-        if (!Number.isFinite(Number(schoolLocation?.latitude)) ||
-            !Number.isFinite(Number(schoolLocation?.longitude))) return null;
+        if (schoolLocation?.latitude === null || schoolLocation?.latitude === undefined ||
+            schoolLocation?.longitude === null || schoolLocation?.longitude === undefined ||
+            !Number.isFinite(Number(schoolLocation.latitude)) ||
+            !Number.isFinite(Number(schoolLocation.longitude))) return null;
         return { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) };
     }, [schoolLocation?.latitude, schoolLocation?.longitude]);
     const position = origin ? practiceVehiclePosition(journey, origin, now) : null;
+    const mapStops = useMemo(() => origin ? practiceStopsWithCoordinates(origin).map((point, index) => ({
+        ...journey.stops[index],
+        ...point,
+        sequence_number: index + 1
+    })) : [], [origin, journey.stops]);
     const currentStop = journey.stops[journey.currentStopIndex] || null;
     const openIncident = journey.incidents.find(item => item.state === "open");
 
@@ -123,6 +132,21 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
             <div className="practice-notice" role="note">
                 Simulated location and practice records only. This experience does not change real trips, attendance, incidents or GPS records, and it does not send SMS, email or push notifications to real guardians. Updates are shared between SmartSchool Transit workspaces open in this browser.
             </div>
+
+            {origin && (
+                <JourneyMap
+                    title="Practice journey map"
+                    subtitle="Watch the simulated vehicle move along the practice route. Stop markers change as practice student outcomes are recorded."
+                    origin={origin}
+                    stops={mapStops}
+                    vehiclePosition={position}
+                    vehicleLabel="Simulated practice vehicle"
+                    simulated
+                    followVehicle={journey.status === "in_progress"}
+                />
+            )}
+
+            {!origin && <p className="practice-muted">The practice map is waiting for the registered school coordinates.</p>}
 
             <div className="practice-controls">
                 {canOperate && journey.status === "ready" && <button type="button" onClick={start}>Start practice journey</button>}

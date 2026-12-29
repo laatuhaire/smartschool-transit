@@ -60,6 +60,7 @@ export function TripCard({ trip, selected, onSelect }) {
 export default function TripDetails({
     trip,
     details,
+    schoolLocation,
     onRefresh,
     onSafetyCheck,
     onStartTrip,
@@ -159,6 +160,7 @@ export default function TripDetails({
                     routeStops={routeStops}
                     gpsLocation={gpsLocation}
                     tripState={trip.state}
+                    schoolLocation={schoolLocation}
                 />
             )}
 

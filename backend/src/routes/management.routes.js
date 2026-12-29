@@ -21,7 +21,6 @@ function createManagementRouter(models) {
 
     router.use("/vehicles", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
     router.use("/drivers", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
-    router.use("/schools", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
 
     function schoolAllowed(req, schoolId) {
         if (!positiveInteger(schoolId)) {
@@ -313,7 +312,7 @@ function createManagementRouter(models) {
 
     // SCHOOL DETAILS
     // Return the registered school location so maps work for schools anywhere in Uganda.
-    router.get("/schools/:schoolId", async (req, res) => {
+    router.get("/schools/:schoolId", authenticateToken, authorizeRoles(...MANAGERS, "Driver", "Parent/Guardian"), enforceSchoolScope, async (req, res) => {
         try {
             const schoolId = Number(req.params.schoolId);
 
@@ -342,7 +341,7 @@ function createManagementRouter(models) {
 
     // SCHOOL SETTINGS
 
-    router.get("/schools/:schoolId/settings", async (req, res) => {
+    router.get("/schools/:schoolId/settings", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope, async (req, res) => {
         try {
             const schoolId = Number(req.params.schoolId);
 
@@ -364,7 +363,7 @@ function createManagementRouter(models) {
         }
     });
 
-    router.put("/schools/:schoolId/settings", async (req, res) => {
+    router.put("/schools/:schoolId/settings", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope, async (req, res) => {
         try {
             const schoolId = Number(req.params.schoolId);
 
@@ -410,7 +409,7 @@ function createManagementRouter(models) {
         }
     });
 
-    router.patch("/schools/:schoolId/settings", async (req, res) => {
+    router.patch("/schools/:schoolId/settings", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope, async (req, res) => {
         try {
             const schoolId = Number(req.params.schoolId);
 

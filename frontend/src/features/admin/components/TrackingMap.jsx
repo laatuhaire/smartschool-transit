@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from "react";
-import { createPracticeJourney, practiceVehiclePosition, readPracticeJourney } from "../../practice/practiceJourney";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPracticeJourney, practiceStopsWithCoordinates, practiceVehiclePosition, readPracticeJourney } from "../../practice/practiceJourney";
 import "./TrackingMap.css";
 
 const UGANDA_OVERVIEW = [1.3733, 32.2903];
 const LEAFLET_VERSION = "1.9.4";
 
-export default function TrackingMap({ location, isStale, schoolLocation }) {
+export default function TrackingMap({ location, isStale, schoolLocation, routeStops = [] }) {
     const mapElementRef = useRef(null);
     const mapRef = useRef(null);
     const markerRef = useRef(null);
     const practiceMarkerRef = useRef(null);
+    const routeLayerRef = useRef(null);
+    const practiceRouteLayerRef = useRef(null);
     const [practiceJourneyState, setPracticeJourney] = useState(null);
     const [practiceNow, setPracticeNow] = useState(0);
     const practiceJourney = practiceJourneyState || createPracticeJourney(0);
@@ -25,9 +27,13 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         schoolLocation?.latitude !== null &&
         schoolLocation?.longitude !== null;
 
-    const practiceOrigin = hasSchoolLocation
-        ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
-        : null;
+    const practiceOrigin = useMemo(() => {
+        if (schoolLocation?.latitude === null || schoolLocation?.latitude === undefined ||
+            schoolLocation?.longitude === null || schoolLocation?.longitude === undefined ||
+            !Number.isFinite(Number(schoolLocation.latitude)) ||
+            !Number.isFinite(Number(schoolLocation.longitude))) return null;
+        return { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) };
+    }, [schoolLocation]);
     const practicePosition = practiceOrigin && practiceJourney.status !== "ready"
         ? practiceVehiclePosition(practiceJourney, practiceOrigin, practiceNow)
         : null;
@@ -114,6 +120,8 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
         }).addTo(map);
 
+        routeLayerRef.current = window.L.layerGroup().addTo(map);
+        practiceRouteLayerRef.current = window.L.layerGroup().addTo(map);
         mapRef.current = map;
 
         return () => {
@@ -121,6 +129,8 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
             mapRef.current = null;
             markerRef.current = null;
             practiceMarkerRef.current = null;
+            routeLayerRef.current = null;
+            practiceRouteLayerRef.current = null;
         };
     }, [
         leafletReady,
@@ -128,6 +138,56 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         schoolLocation?.latitude,
         schoolLocation?.longitude
     ]);
+
+    useEffect(() => {
+        const map = mapRef.current;
+        const layer = routeLayerRef.current;
+        if (!map || !layer) return;
+        layer.clearLayers();
+        const validStops = routeStops.filter(stop =>
+            stop?.latitude !== null && stop?.latitude !== undefined &&
+            stop?.longitude !== null && stop?.longitude !== undefined &&
+            Number.isFinite(Number(stop.latitude)) && Number.isFinite(Number(stop.longitude)) &&
+            Number(stop.latitude) >= -90 && Number(stop.latitude) <= 90 &&
+            Number(stop.longitude) >= -180 && Number(stop.longitude) <= 180
+        ).slice().sort((a, b) => Number(a.sequence_number) - Number(b.sequence_number));
+        const points = [
+            ...(hasSchoolLocation ? [[Number(schoolLocation.latitude), Number(schoolLocation.longitude)]] : []),
+            ...validStops.map(stop => [Number(stop.latitude), Number(stop.longitude)])
+        ];
+        if (points.length > 1) {
+            window.L.polyline(points, { color: "#087f8c", weight: 4, opacity: 0.75 }).addTo(layer);
+        }
+        if (hasSchoolLocation) {
+            window.L.circleMarker(points[0], {
+                radius: 7, color: "#ffffff", weight: 2, fillColor: "#174d73", fillOpacity: 1
+            }).addTo(layer).bindTooltip("School / journey start");
+        }
+        validStops.forEach((stop, index) => {
+            window.L.circleMarker([Number(stop.latitude), Number(stop.longitude)], {
+                radius: 7, color: "#ffffff", weight: 2, fillColor: "#d97706", fillOpacity: 1
+            }).addTo(layer).bindTooltip(`Real trip stop ${stop.sequence_number || index + 1}`);
+        });
+        if (points.length > 1) map.fitBounds(window.L.latLngBounds(points), { padding: [24, 24], maxZoom: 15 });
+    }, [leafletReady, routeStops, hasSchoolLocation, schoolLocation?.latitude, schoolLocation?.longitude]);
+
+    useEffect(() => {
+        const layer = practiceRouteLayerRef.current;
+        if (!layer || !practiceOrigin) return;
+        layer.clearLayers();
+        const points = practiceStopsWithCoordinates(practiceOrigin);
+        const routePoints = [[practiceOrigin.latitude, practiceOrigin.longitude], ...points.map(point => [point.latitude, point.longitude])];
+        window.L.polyline(routePoints, {
+            color: "#7c3aed", weight: 4, opacity: 0.8, dashArray: "8 8"
+        }).addTo(layer);
+        points.forEach((point, index) => {
+            const stop = practiceJourney.stops[index];
+            window.L.circleMarker([point.latitude, point.longitude], {
+                radius: 7, color: "#ffffff", weight: 2,
+                fillColor: stop?.outcome ? "#16805d" : "#7c3aed", fillOpacity: 1
+            }).addTo(layer).bindTooltip(`Practice stop ${index + 1}: ${stop?.student || "Practice student"}${stop?.outcome ? ` · ${stop.outcome.replaceAll("_", " ")}` : ""}`);
+        });
+    }, [leafletReady, practiceOrigin, practiceJourney.stops]);
 
     useEffect(() => {
         const map = mapRef.current;
