@@ -1,5 +1,5 @@
 import Field from "../components/Field";
-export default function VehicleManagementPage({ editingVehicle, handleVehicleSubmit, vehicleFields, vehicleForm, setVehicleForm, cancelVehicleEdit, vehicleSaving, vehicles, loadVehicles, vehiclesLoading }) {
+export default function VehicleManagementPage({ editingVehicle, startVehicleEdit, handleVehicleSubmit, vehicleFields, vehicleForm, setVehicleForm, cancelVehicleEdit, vehicleSaving, vehicles, loadVehicles, vehiclesLoading }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
