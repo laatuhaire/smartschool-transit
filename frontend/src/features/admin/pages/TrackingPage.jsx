@@ -210,7 +210,6 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                                 item => Number(item.student_id) === Number(stop.student_id)
                                                             );
                                                             const expectedOutcome = selectedTripDetails.direction === "AM" ? "picked_up" : "dropped_off";
-                                                            const canMark = !event;
                                                             return (
                                                                 <article className="incident-item" key={stop.id || stop.student_id}>
                                                                     <div className="section-heading">
