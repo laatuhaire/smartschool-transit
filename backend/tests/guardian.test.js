@@ -16,6 +16,8 @@ function createToken(role = "Parent/Guardian") {
 
 function createGuardianApp(options = {}) {
     let studentQuery = null;
+    let createdPickup = null;
+    let updatedPickup = null;
 
     const linkedStudents = options.linkedStudents ?? [{
         relationship: "Mother",
@@ -66,15 +68,42 @@ function createGuardianApp(options = {}) {
                 studentQuery = query;
                 if (options.lookupError) throw new Error("private database detail");
                 return linkedStudents;
-            }
+            },
+            findOne: async ({ where }) => where.guardian_id === 21 && where.student_id === 44
+                ? { guardian_id: 21, student_id: 44 }
+                : null
         },
-        Student: {},
-        PickupPoint: {}
+        Student: {
+            findOne: async ({ where }) => where.id === 44 && where.school_id === 3
+                ? { id: 44, school_id: 3 }
+                : null
+        },
+        PickupPoint: {
+            create: async values => {
+                createdPickup = values;
+                return { id: 91, ...values };
+            },
+            findOne: async ({ where }) => where.id === 8 && where.student_id === 44
+                ? {
+                    id: 8,
+                    student_id: 44,
+                    label: "Old pickup",
+                    latitude: 0.3,
+                    longitude: 32.5,
+                    update: async values => {
+                        updatedPickup = values;
+                        return values;
+                    }
+                }
+                : null
+        }
     };
 
     return {
         app: createApp(models),
-        getStudentQuery: () => studentQuery
+        getStudentQuery: () => studentQuery,
+        getCreatedPickup: () => createdPickup,
+        getUpdatedPickup: () => updatedPickup
     };
 }
 
@@ -96,69 +125,98 @@ test("guardian endpoint returns only linked student and pickup information", asy
     assert.deepEqual(query.attributes, ["relationship", "is_primary"]);
     assert.equal(query.include[0].where.school_id, 3);
     assert.deepEqual(query.include[0].attributes, [
-        "id",
-        "full_name",
-        "class_name",
-        "age_group",
-        "ride_limit_minutes",
-        "status"
+        "id", "full_name", "class_name", "age_group", "ride_limit_minutes", "status"
     ]);
     assert.deepEqual(query.include[0].include[0].attributes, [
-        "id",
-        "label",
-        "latitude",
-        "longitude",
-        "is_active"
+        "id", "label", "latitude", "longitude", "is_active"
     ]);
+});
+
+test("guardian can submit a pickup location for a linked student", async () => {
+    const { app, getCreatedPickup } = createGuardianApp();
+    const response = await request(app)
+        .post("/api/v1/guardian/me/students/44/pickup-points")
+        .set("Authorization", `Bearer ${createToken()}`)
+        .send({ label: "Home gate", latitude: 0.31, longitude: 32.51 });
+
+    assert.equal(response.status, 201);
+    assert.equal(response.body.data.label, "Home gate");
+    assert.equal(getCreatedPickup().student_id, 44);
+    assert.equal(getCreatedPickup().is_active, true);
+});
+
+test("guardian cannot submit a pickup location for an unlinked student", async () => {
+    const { app } = createGuardianApp();
+    const response = await request(app)
+        .post("/api/v1/guardian/me/students/45/pickup-points")
+        .set("Authorization", `Bearer ${createToken()}`)
+        .send({ label: "Other home", latitude: 0.31, longitude: 32.51 });
+
+    assert.equal(response.status, 404);
+});
+
+test("guardian pickup submission validates coordinates", async () => {
+    const { app } = createGuardianApp();
+    const response = await request(app)
+        .post("/api/v1/guardian/me/students/44/pickup-points")
+        .set("Authorization", `Bearer ${createToken()}`)
+        .send({ label: "Home gate", latitude: 120, longitude: 32.51 });
+
+    assert.equal(response.status, 400);
+});
+
+test("guardian can update a pickup location belonging to their linked student", async () => {
+    const { app, getUpdatedPickup } = createGuardianApp();
+    const response = await request(app)
+        .patch("/api/v1/guardian/me/students/44/pickup-points/8")
+        .set("Authorization", `Bearer ${createToken()}`)
+        .send({ label: "New home gate", latitude: 0.32, longitude: 32.52 });
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.message, "Pickup location updated successfully.");
+    assert.deepEqual(getUpdatedPickup(), {
+        label: "New home gate",
+        latitude: 0.32,
+        longitude: 32.52
+    });
 });
 
 test("guardian endpoint rejects unauthenticated requests", async () => {
     const { app } = createGuardianApp();
-
-    const response = await request(app)
-        .get("/api/v1/guardian/me/students");
-
+    const response = await request(app).get("/api/v1/guardian/me/students");
     assert.equal(response.status, 401);
 });
 
 test("guardian endpoint rejects non-guardian roles", async () => {
     const { app } = createGuardianApp({ role: "Driver" });
-
     const response = await request(app)
         .get("/api/v1/guardian/me/students")
         .set("Authorization", `Bearer ${createToken("Driver")}`);
-
     assert.equal(response.status, 403);
 });
 
 test("guardian endpoint rejects a parent account without a guardian profile", async () => {
     const { app } = createGuardianApp({ missingGuardian: true });
-
     const response = await request(app)
         .get("/api/v1/guardian/me/students")
         .set("Authorization", `Bearer ${createToken()}`);
-
     assert.equal(response.status, 401);
 });
 
 test("guardian endpoint returns an empty list when no students are linked", async () => {
     const { app } = createGuardianApp({ linkedStudents: [] });
-
     const response = await request(app)
         .get("/api/v1/guardian/me/students")
         .set("Authorization", `Bearer ${createToken()}`);
-
     assert.equal(response.status, 200);
     assert.deepEqual(response.body.data, []);
 });
 
 test("guardian endpoint does not expose internal lookup errors", async () => {
     const { app } = createGuardianApp({ lookupError: true });
-
     const response = await request(app)
         .get("/api/v1/guardian/me/students")
         .set("Authorization", `Bearer ${createToken()}`);
-
     assert.equal(response.status, 500);
     assert.equal(response.body.message, "Unable to load your linked students.");
     assert.equal(JSON.stringify(response.body).includes("private database detail"), false);
