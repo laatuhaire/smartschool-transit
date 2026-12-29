@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPracticeJourney, practiceStopsWithCoordinates, practiceVehiclePosition, readPracticeJourney } from "../../practice/practiceJourney";
 import "./TrackingMap.css";
 
@@ -27,9 +27,9 @@ export default function TrackingMap({ location, isStale, schoolLocation, routeSt
         schoolLocation?.latitude !== null &&
         schoolLocation?.longitude !== null;
 
-    const practiceOrigin = hasSchoolLocation
+    const practiceOrigin = useMemo(() => hasSchoolLocation
         ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
-        : null;
+        : null, [hasSchoolLocation, schoolLocation?.latitude, schoolLocation?.longitude]);
     const practicePosition = practiceOrigin && practiceJourney.status !== "ready"
         ? practiceVehiclePosition(practiceJourney, practiceOrigin, practiceNow)
         : null;
@@ -183,7 +183,7 @@ export default function TrackingMap({ location, isStale, schoolLocation, routeSt
                 fillColor: stop?.outcome ? "#16805d" : "#7c3aed", fillOpacity: 1
             }).addTo(layer).bindTooltip(`Practice stop ${index + 1}: ${stop?.student || "Practice student"}${stop?.outcome ? ` · ${stop.outcome.replaceAll("_", " ")}` : ""}`);
         });
-    }, [leafletReady, practiceOrigin?.latitude, practiceOrigin?.longitude, practiceJourney.stops]);
+    }, [leafletReady, practiceOrigin, practiceJourney.stops]);
 
     useEffect(() => {
         const map = mapRef.current;
