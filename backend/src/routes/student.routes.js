@@ -356,7 +356,25 @@ export default function createStudentRouter(models) {
                     });
                 }
 
-                guardian = await models.Guardian.create({
+                const schoolGuardians = await models.Guardian.findAll({
+                    where: {
+                        school_id: student.school_id,
+                        phone: phone.trim()
+                    }
+                });
+                const matchingGuardians = schoolGuardians.filter(record =>
+                    String(record.full_name || "").trim().toLocaleLowerCase() ===
+                    full_name.trim().toLocaleLowerCase()
+                );
+
+                if (matchingGuardians.length > 1) {
+                    return res.status(409).json({
+                        success: false,
+                        message: "More than one guardian record matches this name and phone number. Review the existing records before adding another."
+                    });
+                }
+
+                guardian = matchingGuardians[0] || await models.Guardian.create({
                     school_id: student.school_id,
                     full_name: full_name.trim(),
                     phone: phone.trim(),
@@ -373,9 +391,14 @@ export default function createStudentRouter(models) {
             });
 
             if (existingLink) {
-                return res.status(409).json({
-                    success: false,
-                    message: "This guardian is already linked to the student."
+                return res.status(200).json({
+                    success: true,
+                    message: `${guardian.full_name} is already linked to ${student.full_name}. The existing guardian record was kept; no duplicate was created.`,
+                    data: {
+                        guardian,
+                        relationship: existingLink.relationship,
+                        is_primary: existingLink.is_primary
+                    }
                 });
             }
 
@@ -388,7 +411,7 @@ export default function createStudentRouter(models) {
 
             return res.status(201).json({
                 success: true,
-                message: "Guardian linked to student successfully.",
+                message: `${guardian.full_name} was linked to ${student.full_name} successfully. The guardian record is now visible in this student's details.`,
                 data: {
                     guardian,
                     relationship: link.relationship,
