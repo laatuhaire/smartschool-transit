@@ -21,6 +21,11 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                             </button>
                         </div>
 
+                        <TrackingMap
+                            location={trackingLocation?.location}
+                            isStale={trackingLocation?.is_stale}
+                        />
+
                         {trackingLoading && trackingTrips.length === 0 ? (
                             <p className="muted">Loading your school's trips...</p>
                         ) : trackingTrips.length === 0 ? (
@@ -79,11 +84,6 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                     {String(selectedTrip.state || "unknown").replaceAll("_", " ")}
                                                 </span>
                                             </div>
-
-                                            <TrackingMap
-                                                location={trackingLocation?.location}
-                                                isStale={trackingLocation?.is_stale}
-                                            />
 
                                             <section className="subsection safety-section">
                                                 <h3>Pre-trip safety confirmation</h3>
