@@ -48,6 +48,7 @@
 }
 
 .tracking-map-frame {
+    position: relative;
     width: 100%;
     height: 390px;
     overflow: hidden;
@@ -56,11 +57,15 @@
     background: #e8edf2;
 }
 
-.tracking-map-frame iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
+.tracking-map-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    color: #455468;
+    font-size: 13px;
+    text-align: center;
 }
 
 .tracking-map-attribution {
@@ -85,48 +90,4 @@
     .tracking-map-frame {
         height: 300px;
     }
-}
-
-.tracking-map-frame {
-    position: relative;
-}
-
-.tracking-vehicle-marker {
-    position: absolute;
-    z-index: 3;
-    width: 22px;
-    height: 22px;
-    display: grid;
-    place-items: center;
-    transform: translate(-50%, -50%);
-    border: 3px solid #ffffff;
-    border-radius: 50%;
-    background: #087f8c;
-    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-    pointer-events: none;
-}
-
-.tracking-vehicle-marker span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #ffffff;
-}
-
-.tracking-vehicle-marker.is-stale {
-    background: #a66a16;
-}
-
-.tracking-map-outside {
-    position: absolute;
-    z-index: 4;
-    right: 12px;
-    bottom: 12px;
-    max-width: 280px;
-    padding: 9px 12px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.96);
-    color: #704b13;
-    font-size: 12px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
 }
