@@ -37,6 +37,14 @@ function createMockModels() {
         }
     };
 
+    const school = {
+        id: 10,
+        name: "Mbarara Demo School",
+        latitude: -0.6,
+        longitude: 30.65,
+        operating_radius_km: 10
+    };
+
     const settings = {
         id: 1,
         school_id: 10,
@@ -109,6 +117,10 @@ function createMockModels() {
         },
 
         Role: {},
+
+        School: {
+            findByPk: async (id) => Number(id) === 10 ? school : null
+        },
 
         Vehicle: {
             findAll: async () => [vehicle],
@@ -433,6 +445,31 @@ test("PATCH /api/v1/drivers/:id updates a driver profile", async () => {
 });
 
 // SCHOOL SETTINGS ENDPOINT TESTS
+
+test("GET /api/v1/schools/:schoolId returns the registered school location", async () => {
+    const response = await makeRequest(
+        "GET",
+        "/api/v1/schools/10",
+        { token: createToken() }
+    );
+
+    const data = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(data.data.name, "Mbarara Demo School");
+    assert.equal(data.data.latitude, -0.6);
+    assert.equal(data.data.longitude, 30.65);
+});
+
+test("GET school details rejects access to another school", async () => {
+    const response = await makeRequest(
+        "GET",
+        "/api/v1/schools/99",
+        { token: createToken() }
+    );
+
+    assert.equal(response.status, 403);
+});
 
 test("GET /api/v1/schools/:schoolId/settings returns school settings", async () => {
     const response = await makeRequest(
