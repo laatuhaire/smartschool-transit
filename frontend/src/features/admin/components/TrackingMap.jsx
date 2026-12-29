@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { practiceVehiclePosition, readPracticeJourney } from "../../practice/practiceJourney";
+import { createPracticeJourney, practiceVehiclePosition, readPracticeJourney } from "../../practice/practiceJourney";
 import "./TrackingMap.css";
 
 const UGANDA_OVERVIEW = [1.3733, 32.2903];
@@ -10,8 +10,9 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
     const mapRef = useRef(null);
     const markerRef = useRef(null);
     const practiceMarkerRef = useRef(null);
-    const [practiceJourney, setPracticeJourney] = useState(() => readPracticeJourney());
-    const [practiceNow, setPracticeNow] = useState(Date.now());
+    const [practiceJourneyState, setPracticeJourney] = useState(null);
+    const [practiceNow, setPracticeNow] = useState(0);
+    const practiceJourney = practiceJourneyState || createPracticeJourney(0);
     const [leafletReady, setLeafletReady] = useState(() => Boolean(window.L));
     const [mapError, setMapError] = useState("");
 
@@ -33,6 +34,8 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
 
     useEffect(() => {
         const refreshPractice = () => setPracticeJourney(readPracticeJourney());
+        refreshPractice();
+        setPracticeNow(Date.now());
         window.addEventListener("storage", refreshPractice);
         let channel;
         if ("BroadcastChannel" in window) {
