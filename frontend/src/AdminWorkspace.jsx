@@ -90,6 +90,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
 
     // ADMIN LIVE GPS MONITORING
     const [trackingTrips, setTrackingTrips] = useState([]);
+    const [schoolLocation, setSchoolLocation] = useState(null);
     const [trackingLoading, setTrackingLoading] = useState(false);
     const [selectedTrackingTripId, setSelectedTrackingTripId] = useState("");
     const [trackingLocation, setTrackingLocation] = useState(null);
@@ -210,6 +211,8 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         setTripSavingRoute,
         trackingTrips,
         setTrackingTrips,
+        schoolLocation,
+        setSchoolLocation,
         trackingLoading,
         setTrackingLoading,
         selectedTrackingTripId,
@@ -536,6 +539,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     trackingLocationError={trackingLocationError}
                     trackingLocationLoading={trackingLocationLoading}
                     trackingLocation={trackingLocation}
+                    schoolLocation={schoolLocation}
                 />
                 )}
 
