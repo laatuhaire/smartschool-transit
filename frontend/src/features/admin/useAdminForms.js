@@ -1,6 +1,7 @@
 import { apiRequest } from "../../services/api";
 import {
     emptyGuardian,
+    emptyGuardianAccount,
     emptyPickupPoint,
     emptyStaff,
     emptyStudent,
@@ -37,11 +38,15 @@ export default function useAdminForms({ session, schoolId, isSystemAdmin, state,
         setEditingStudent,
         selectedStudent,
         setSelectedStudent,
+        guardians,
         setGuardians,
         setGuardiansLoading,
         guardianForm,
         setGuardianForm,
         setGuardianSaving,
+        guardianAccountForm,
+        setGuardianAccountForm,
+        setGuardianAccountSaving,
         setPickupPoints,
         setPickupPointsLoading,
         pickupPointForm,
@@ -441,6 +446,77 @@ export default function useAdminForms({ session, schoolId, isSystemAdmin, state,
         }
     }
 
+    function startGuardianAccount(link) {
+        const guardian = link?.guardian;
+        if (!guardian || guardian.user_id) {
+            setError("This guardian is already linked to a login account or the guardian record is unavailable.");
+            return;
+        }
+
+        setGuardianAccountForm({
+            guardian_id: String(link.guardian_id),
+            email: "",
+            password: "",
+        });
+        clearFeedback();
+    }
+
+    function cancelGuardianAccount() {
+        setGuardianAccountForm(emptyGuardianAccount());
+    }
+
+    async function handleGuardianAccountSubmit(event) {
+        event.preventDefault();
+        clearFeedback();
+
+        const guardianId = Number(guardianAccountForm.guardian_id);
+        const guardianLink = guardians.find(
+            link => Number(link.guardian_id) === guardianId
+        );
+        const fullName = guardianLink?.guardian?.full_name;
+        const email = guardianAccountForm.email.trim();
+        const password = guardianAccountForm.password;
+
+        if (!Number.isInteger(guardianId) || guardianId <= 0 || !fullName) {
+            setError("Select an existing unlinked guardian record before creating a login.");
+            return;
+        }
+
+        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10) {
+            setError("Enter the guardian's real email address and an initial password of at least 10 characters.");
+            return;
+        }
+
+        setGuardianAccountSaving(true);
+        try {
+            const result = await apiRequest("/setup/users", session.token, {
+                method: "POST",
+                body: JSON.stringify({
+                    full_name: fullName,
+                    email,
+                    password,
+                    role: "Parent/Guardian",
+                    guardian_id: guardianId,
+                }),
+            });
+
+            setMessage(result.message || "Guardian login created and linked successfully.");
+            setGuardianAccountForm(emptyGuardianAccount());
+
+            if (selectedStudent) {
+                const refreshed = await apiRequest(
+                    `/students/${selectedStudent.id}/guardians`,
+                    session.token
+                );
+                setGuardians(refreshed.data || []);
+            }
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setGuardianAccountSaving(false);
+        }
+    }
+
     async function unlinkGuardian(guardianId) {
         if (!selectedStudent) return;
         if (!window.confirm("Unlink this guardian from the selected student?")) return;
@@ -583,6 +659,9 @@ export default function useAdminForms({ session, schoolId, isSystemAdmin, state,
         handleStudentSubmit,
         openStudentRecords,
         handleGuardianSubmit,
+        startGuardianAccount,
+        handleGuardianAccountSubmit,
+        cancelGuardianAccount,
         unlinkGuardian,
         startPickupPointEdit,
         captureCurrentLocation,
