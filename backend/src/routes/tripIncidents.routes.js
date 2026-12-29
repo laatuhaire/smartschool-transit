@@ -151,6 +151,10 @@ export default function registerTripIncidentRoutes(router) {
             if (Number(vehicle.passenger_seats) < Number(context.route.seats_used)) {
                 return res.status(400).json({ message: "Replacement vehicle does not have enough seats for every assigned student." });
             }
+            const vehicleTrips = await models.Trip.findAll({ where: { trip_date: context.trip.trip_date, vehicle_id: vehicle.id } });
+            if (vehicleTrips.some(item => Number(item.id) !== Number(context.trip.id) && ["scheduled", "in_progress", "interrupted"].includes(item.state))) {
+                return res.status(409).json({ message: "Replacement vehicle is already assigned to another trip on this date." });
+            }
             if (state !== "resolved") {
                 return res.status(400).json({ message: "A replacement vehicle can only be assigned while resolving the incident." });
             }
@@ -170,6 +174,10 @@ export default function registerTripIncidentRoutes(router) {
                 driver.verification_status !== "verified" ||
                 !driver.licence_expiry || driver.licence_expiry < context.trip.trip_date) {
                 return res.status(400).json({ message: "Replacement driver must be verified, active and hold a valid licence for the trip date." });
+            }
+            const driverTrips = await models.Trip.findAll({ where: { trip_date: context.trip.trip_date, driver_id: driver.id } });
+            if (driverTrips.some(item => Number(item.id) !== Number(context.trip.id) && ["scheduled", "in_progress", "interrupted"].includes(item.state))) {
+                return res.status(409).json({ message: "Replacement driver is already assigned to another trip on this date." });
             }
             if (state !== "resolved") {
                 return res.status(400).json({ message: "A replacement driver can only be assigned while resolving the incident." });
