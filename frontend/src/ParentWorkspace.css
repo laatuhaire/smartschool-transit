@@ -30,6 +30,12 @@
 .parent-student-facts div { min-width:0; padding:11px; border-radius:8px; background:#f6f8fb; }
 .parent-student-facts dt { color:#627d98; font-size:11px; }
 .parent-student-facts dd { margin:5px 0 0; color:#243b53; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+.parent-journey-section { margin:0 0 16px; padding:14px; border:1px solid #dce6f1; border-radius:9px; background:#f8fbfd; }
+.parent-journey-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.parent-journey-section h3 { margin:0; color:#243b53; font-size:14px; }
+.parent-journey-status { display:inline-flex; padding:5px 9px; border-radius:999px; background:#e5f4ef; color:#176b4d; font-size:11px; font-weight:800; }
+.parent-journey-direction { margin:9px 0 4px; color:#315b72; font-size:12px; font-weight:700; }
+.parent-journey-detail { margin:4px 0 0; color:#627d98; font-size:11px; line-height:1.5; }
 .parent-pickup-section { padding-top:15px; border-top:1px solid #e5eaf1; }
 .parent-pickup-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
 .parent-pickup-section h3 { margin:0 0 10px; color:#243b53; font-size:14px; }
