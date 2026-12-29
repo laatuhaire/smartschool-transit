@@ -1,4 +1,4 @@
-export default function StudentsPage({ students, editingStudent, handleStudentSubmit, studentForm, setStudentForm, cancelStudentEdit, studentSaving, loadStudents, studentsLoading, startStudentEdit, openStudentRecords, studentPagination, studentPage, setStudentPage, selectedStudent, setSelectedStudent, guardiansLoading, guardians, unlinkGuardian, handleGuardianSubmit, guardianForm, setGuardianForm, guardianSaving, pickupPointsLoading, pickupPoints, startPickupPointEdit, editingPickupPoint, handlePickupPointSubmit, pickupPointForm, setPickupPointForm, captureCurrentLocation, locationLoading, setEditingPickupPoint, emptyPickupPoint, pickupPointSaving }) {
+export default function StudentsPage({ students, editingStudent, handleStudentSubmit, studentForm, setStudentForm, cancelStudentEdit, studentSaving, loadStudents, studentsLoading, startStudentEdit, openStudentRecords, studentPagination, studentPage, setStudentPage, selectedStudent, setSelectedStudent, guardiansLoading, guardians, unlinkGuardian, handleGuardianSubmit, guardianForm, setGuardianForm, guardianSaving, guardianAccountForm, setGuardianAccountForm, guardianAccountSaving, startGuardianAccount, handleGuardianAccountSubmit, cancelGuardianAccount, pickupPointsLoading, pickupPoints, startPickupPointEdit, editingPickupPoint, handlePickupPointSubmit, pickupPointForm, setPickupPointForm, captureCurrentLocation, locationLoading, setEditingPickupPoint, emptyPickupPoint, pickupPointSaving }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
@@ -210,6 +210,7 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                                             <th>Phone</th>
                                                             <th>Relationship</th>
                                                             <th>Primary</th>
+                                                            <th>Login</th>
                                                             <th>Action</th>
                                                         </tr>
                                                     </thead>
@@ -217,10 +218,21 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                                         {guardians.map((link) => (
                                                             <tr key={`${link.student_id}-${link.guardian_id}`}>
                                                                 <td>{link.guardian?.full_name || "—"}</td>
-                                                                <td>{link.Guardian?.phone || "—"}</td>
+                                                                <td>{link.guardian?.phone || "—"}</td>
                                                                 <td>{link.relationship}</td>
                                                                 <td>{link.is_primary ? "Yes" : "No"}</td>
+                                                                <td>{link.guardian?.user_id ? "Login linked" : "No login"}</td>
                                                                 <td>
+                                                                    {!link.guardian?.user_id && (
+                                                                        <button
+                                                                            type="button"
+                                                                            className="table-action"
+                                                                            onClick={() => startGuardianAccount(link)}
+                                                                        >
+                                                                            Create login
+                                                                        </button>
+                                                                    )}
+                                                                    {" "}
                                                                     <button
                                                                         type="button"
                                                                         className="table-action"
@@ -234,6 +246,47 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                                     </tbody>
                                                 </table>
                                             </div>
+                                        )}
+
+                                        {guardianAccountForm.guardian_id && (
+                                            <section className="guardian-account-panel">
+                                                <h3 className="student-subheading">
+                                                    Create login for {guardians.find(link => Number(link.guardian_id) === Number(guardianAccountForm.guardian_id))?.guardian?.full_name || "selected guardian"}
+                                                </h3>
+                                                <p className="muted">
+                                                    This creates a login for the existing guardian record. It does not create another guardian or student link. The signed-in administrator session is used securely; there is no access token to copy.
+                                                </p>
+                                                <form className="admin-settings-form" onSubmit={handleGuardianAccountSubmit}>
+                                                    <div className="settings-grid">
+                                                        <label className="settings-field">
+                                                            <span>Guardian email address</span>
+                                                            <input
+                                                                type="email"
+                                                                value={guardianAccountForm.email}
+                                                                onChange={event => setGuardianAccountForm(current => ({ ...current, email: event.target.value }))}
+                                                                placeholder="Enter the guardian's real email"
+                                                                required
+                                                            />
+                                                        </label>
+                                                        <label className="settings-field">
+                                                            <span>Initial password (at least 10 characters)</span>
+                                                            <input
+                                                                type="password"
+                                                                minLength="10"
+                                                                value={guardianAccountForm.password}
+                                                                onChange={event => setGuardianAccountForm(current => ({ ...current, password: event.target.value }))}
+                                                                required
+                                                            />
+                                                        </label>
+                                                    </div>
+                                                    <div className="settings-actions">
+                                                        <button type="button" className="secondary-button" onClick={cancelGuardianAccount} disabled={guardianAccountSaving}>Cancel</button>
+                                                        <button type="submit" className="primary-button" disabled={guardianAccountSaving}>
+                                                            {guardianAccountSaving ? "Creating login..." : "Create guardian login"}
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </section>
                                         )}
 
                                         <h3 className="student-subheading">Add guardian</h3>
