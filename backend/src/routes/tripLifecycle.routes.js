@@ -255,12 +255,12 @@ export default function registerTripLifecycleRoutes(router) {
             return res.status(404).json({ message: "Trip not found." });
         }
     
-        if (req.auth.role !== DRIVER_ROLE) {
+        if (req.auth.role !== DRIVER_ROLE && !isManager(req)) {
             return res.status(403).json({
-                message: "Only the assigned driver can record stop events."
+                message: "Only the assigned driver or an authorised transport administrator can record stop events."
             });
         }
-    
+
         if (!(await canAccessTrip(models, req, context))) {
             return res.status(403).json({ message: "This trip is not assigned to you." });
         }
