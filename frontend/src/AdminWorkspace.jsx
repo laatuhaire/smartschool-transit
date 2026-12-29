@@ -21,6 +21,7 @@ import DriversPage from "./features/admin/pages/DriversPage";
 import StudentsPage from "./features/admin/pages/StudentsPage";
 import PlanningPage from "./features/admin/pages/PlanningPage";
 import TrackingPage from "./features/admin/pages/TrackingPage";
+import PracticeJourneyPanel from "./features/practice/PracticeJourneyPanel";
 import AccessRequestsPage from "./features/admin/pages/AccessRequestsPage";
 import StaffAccountPage from "./features/admin/pages/StaffAccountPage";
 
@@ -542,6 +543,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     trackingLocationLoading={trackingLocationLoading}
                     trackingLocation={trackingLocation}
                     schoolLocation={schoolLocation}
+                    role={session.user?.role}
                     vehicles={vehicles}
                     drivers={drivers}
                     resolveTripIncident={resolveTripIncident}
