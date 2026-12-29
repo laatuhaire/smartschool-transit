@@ -5,7 +5,7 @@ export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin,
                             <div>
                                 <h2>Generate and review transport plans</h2>
                                 <p className="muted">
-                                    Generate pickup routes from active students, pickup points and available vehicle capacity.
+                                    Generate pickup routes from active students, pickup points and available vehicle capacity. Longer estimated journeys remain eligible for transport and can be reviewed by the administrator.
                                 </p>
                             </div>
                         </div>
@@ -159,7 +159,7 @@ export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin,
                                                                         <span>Planned time: {stop.planned_time || "—"}</span>
                                                                         <span>Ride estimate: {stop.planned_ride_minutes ?? "—"} min</span>
                                                                         {stop.exceeds_ride_limit && (
-                                                                            <em className="planning-ride-warning">Exceeds student ride limit</em>
+                                                                            <em className="planning-ride-warning">Above preferred journey-time target — review recommended</em>
                                                                         )}
                                                                     </li>
                                                                 ))}
