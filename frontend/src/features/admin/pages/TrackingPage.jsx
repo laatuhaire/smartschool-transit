@@ -1,8 +1,9 @@
 import TrackingMap from "../components/TrackingMap";
 import DriverNavigation from "../../driver/DriverNavigation";
+import PracticeJourneyPanel from "../../practice/PracticeJourneyPanel";
 import { getTripDisplayStatus } from "../tripStatus";
 
-export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation, vehicles = [], drivers = [], resolveTripIncident, recordTripStopEvent, disruptionSaving = false }) {
+export default function TrackingPage({ loadTrackingTrips, trackingLoading, trackingTrips, selectedTrackingTripId, setSelectedTrackingTripId, setSelectedTripDetails, setSafetyConfirmationFeedback, setTrackingLocation, setTrackingLocationError, setTrackingLocationLoading, formatDate, selectedTripDetails, confirmSelectedTripSafety, safetyConfirmationBusy, safetyConfirmationFeedback, trackingLocationError, trackingLocationLoading, trackingLocation, schoolLocation, role, vehicles = [], drivers = [], resolveTripIncident, recordTripStopEvent, disruptionSaving = false }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
@@ -28,6 +29,8 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                             isStale={trackingLocation?.is_stale}
                             schoolLocation={schoolLocation}
                         />
+
+                        <PracticeJourneyPanel role={role} schoolLocation={schoolLocation} />
 
                         {trackingLoading && trackingTrips.length === 0 ? (
                             <p className="muted">Loading your school's trips...</p>
