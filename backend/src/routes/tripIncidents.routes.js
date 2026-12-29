@@ -154,6 +154,10 @@ export default function registerTripIncidentRoutes(router) {
             if (state !== "resolved") {
                 return res.status(400).json({ message: "A replacement vehicle can only be assigned while resolving the incident." });
             }
+            const originalVehicle = await models.Vehicle.findByPk(context.trip.vehicle_id);
+            if (originalVehicle && Number(originalVehicle.id) !== Number(vehicle.id)) {
+                await originalVehicle.update({ status: "maintenance" });
+            }
             await context.trip.update({ vehicle_id: vehicle.id });
             updates.replacement_vehicle_id = vehicle.id;
         }
