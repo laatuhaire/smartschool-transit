@@ -3,6 +3,7 @@ import authenticateToken from "../middleware/authenticateToken.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import enforceSchoolScope from "../middleware/enforceSchoolScope.js";
 import {
+    AVERAGE_SPEED_KMH,
     calculateRoute,
     distanceKm,
     groupStudents,
