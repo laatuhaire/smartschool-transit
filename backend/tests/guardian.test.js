@@ -186,6 +186,66 @@ test("guardian sees a completed morning trip as arrived at school", async () => 
     assert.equal(response.body.data[0].journey.completed_at, journey.trip.completed_at);
 });
 
+test("guardian sees an active morning trip as on the way rather than arrived", async () => {
+    const journey = {
+        routeStop: { id: 3, student_id: 44, route_id: 12, planned_time: "06:30:00" },
+        route: { id: 12, plan_id: 13 },
+        plan: { id: 13, school_id: 3, direction: "AM" },
+        trip: {
+            id: 15,
+            route_id: 12,
+            trip_date: "2026-12-29",
+            state: "in_progress",
+            started_at: "2026-12-29T05:45:00.000Z",
+            completed_at: null
+        },
+        event: {
+            id: 18,
+            trip_id: 15,
+            student_id: 44,
+            status: "picked_up",
+            server_time: "2026-12-29T06:10:00.000Z"
+        }
+    };
+    const { app } = createGuardianApp({ journey });
+
+    const response = await request(app)
+        .get("/api/v1/guardian/me/students")
+        .set("Authorization", `Bearer ${createToken()}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data[0].journey.status_label, "On the way to school");
+});
+
+test("guardian journey lookup excludes routes belonging to another school", async () => {
+    const journey = {
+        routeStop: { id: 3, student_id: 44, route_id: 12, planned_time: "06:30:00" },
+        route: { id: 12, plan_id: 13 },
+        plan: { id: 13, school_id: 99, direction: "AM" },
+        trip: {
+            id: 15,
+            route_id: 12,
+            trip_date: "2026-12-29",
+            state: "completed"
+        },
+        event: {
+            id: 18,
+            trip_id: 15,
+            student_id: 44,
+            status: "picked_up",
+            server_time: "2026-12-29T06:10:00.000Z"
+        }
+    };
+    const { app } = createGuardianApp({ journey });
+
+    const response = await request(app)
+        .get("/api/v1/guardian/me/students")
+        .set("Authorization", `Bearer ${createToken()}`);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data[0].journey, null);
+});
+
 test("guardian can submit a pickup location for a linked student", async () => {
     const { app, getCreatedPickup } = createGuardianApp();
     const response = await request(app)
