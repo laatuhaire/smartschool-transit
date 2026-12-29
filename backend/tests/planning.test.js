@@ -241,6 +241,7 @@ test("route plan generation creates a draft plan with routes and ordered stops",
 
     assert.equal(response.status, 201);
     assert.equal(body.plan.status, "draft");
+    assert.equal(body.plan.effective_until, null);
     assert.equal(body.plan.is_valid, false);
     assert.equal(body.routes.length, 1);
     assert.equal(body.routes[0].seats_used, 2);
