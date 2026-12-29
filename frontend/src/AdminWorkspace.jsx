@@ -276,6 +276,7 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
         handleCreateTrip,
         loadTrackingTrips,
         confirmSelectedTripSafety,
+        resolveTripIncident,
     } = data;
     const {
         handleSettingsChange,
@@ -540,6 +541,10 @@ export default function AdminWorkspace({ session, onLogout, sessionWarning = fal
                     trackingLocationLoading={trackingLocationLoading}
                     trackingLocation={trackingLocation}
                     schoolLocation={schoolLocation}
+                    vehicles={vehicles}
+                    drivers={drivers}
+                    resolveTripIncident={resolveTripIncident}
+                    disruptionSaving={safetyConfirmationBusy}
                 />
                 )}
 
