@@ -32,7 +32,7 @@ export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin,
                                         onChange={(event) => setPlanningDirection(event.target.value)}
                                     >
                                         <option value="AM">Morning pickup (AM)</option>
-                                        <option value="PM">Afternoon drop-off (PM)</option>
+                                        <option value="PM">Evening drop-off (PM)</option>
                                     </select>
                                 </label>
 

@@ -52,7 +52,8 @@ function RegisterDialog({ onClose, onRegister }) {
   const [schools, setSchools] = useState([]);
   const [form, setForm] = useState({
     full_name: "", email: "", password: "", school_id: "",
-    guardian_id: "", guardian_phone: "", licence_number: "", licence_expiry: ""
+    child_full_name: "", child_class_name: "", guardian_phone: "", relationship: "Parent",
+    licence_number: "", licence_expiry: ""
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -76,7 +77,12 @@ function RegisterDialog({ onClose, onRegister }) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     const payload = { ...form, role };
     if (role !== "Driver") { delete payload.licence_number; delete payload.licence_expiry; }
-    if (role !== "Parent/Guardian") { delete payload.guardian_id; delete payload.guardian_phone; }
+    if (role !== "Parent/Guardian") {
+      delete payload.child_full_name;
+      delete payload.child_class_name;
+      delete payload.guardian_phone;
+      delete payload.relationship;
+    }
     try {
       const result = await onRegister(payload);
       setSuccess(result.message || "Your registration has been submitted for school approval.");
@@ -91,7 +97,7 @@ function RegisterDialog({ onClose, onRegister }) {
       <button className="sst-modal-close" type="button" onClick={onClose} aria-label="Close registration">×</button>
       <div className="sst-brand-mark">ST</div><p className="sst-eyebrow">JOIN SMARTSCHOOL TRANSIT</p>
       <h2 id="sst-register-title">Create an account</h2>
-      <p className="sst-muted">Register for a stakeholder account. Your school's System Administrator will review and approve access.</p>
+      <p className="sst-muted">Create your account directly. Your school will review the details before access is activated.</p>
       {success ? <div className="sst-register-success" role="status"><strong>Registration submitted</strong><p>{success}</p><button type="button" className="sst-button sst-button-primary" onClick={onClose}>Return to home</button></div> : <form className="sst-login-form" onSubmit={submit}>
         <label htmlFor="sst-register-role">I am registering as</label>
         <select id="sst-register-role" value={role} onChange={event => { setRole(event.target.value); setError(""); }}>
@@ -114,10 +120,20 @@ function RegisterDialog({ onClose, onRegister }) {
           <label htmlFor="sst-licence-expiry">Driving licence expiry</label><input id="sst-licence-expiry" type="date" name="licence_expiry" value={form.licence_expiry} onChange={change} required />
         </>}
         {role === "Parent/Guardian" && <>
-          <label htmlFor="sst-guardian-id">Guardian record ID provided by the school</label><input id="sst-guardian-id" type="number" min="1" name="guardian_id" value={form.guardian_id} onChange={change} required />
-          <label htmlFor="sst-guardian-phone">Phone number recorded by the school</label><input id="sst-guardian-phone" type="tel" name="guardian_phone" value={form.guardian_phone} onChange={change} required />
+          <p className="sst-register-hint">Tell us which child attends this school. You do not need a guardian record number.</p>
+          <label htmlFor="sst-child-name">Child's full name</label><input id="sst-child-name" name="child_full_name" value={form.child_full_name} onChange={change} required />
+          <label htmlFor="sst-child-class">Child's class</label><input id="sst-child-class" name="child_class_name" value={form.child_class_name} onChange={change} placeholder="e.g. Primary 5" required />
+          <label htmlFor="sst-guardian-phone">Your phone number</label><input id="sst-guardian-phone" type="tel" name="guardian_phone" value={form.guardian_phone} onChange={change} autoComplete="tel" required />
+          <label htmlFor="sst-guardian-relationship">Your relationship to the child</label>
+          <select id="sst-guardian-relationship" name="relationship" value={form.relationship} onChange={change} required>
+            <option value="Parent">Parent</option>
+            <option value="Mother">Mother</option>
+            <option value="Father">Father</option>
+            <option value="Guardian">Guardian</option>
+            <option value="Other">Other</option>
+          </select>
         </>}
-        <p className="sst-register-hint">System Administrator accounts have platform-wide access and are not self-registered. All other registrations remain pending until approved by the selected school's System Administrator.</p>
+        <p className="sst-register-hint">System Administrator accounts are securely provisioned by the platform. Parent registrations are matched to a student and reviewed by the school before access is activated. Staff registrations also require school approval.</p>
         {error && <div className="sst-login-error" role="alert">{error}</div>}
         <button className="sst-button sst-button-primary sst-login-submit" disabled={busy || schools.length === 0}>{busy ? "Submitting..." : "Create account"}</button>
       </form>}
