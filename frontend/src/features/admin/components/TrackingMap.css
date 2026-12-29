@@ -1,0 +1,88 @@
+.tracking-map-section {
+    margin: 22px 0;
+    padding: 18px;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    background: #fbfcfe;
+}
+
+.tracking-map-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.tracking-map-heading h3 {
+    margin: 0 0 6px;
+    color: #172b4d;
+}
+
+.tracking-map-heading .muted {
+    margin: 0;
+    font-size: 13px;
+}
+
+.tracking-map-state {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tracking-map-state.is-live {
+    color: #176b3a;
+    background: #e8f7ee;
+}
+
+.tracking-map-state.is-stale {
+    color: #80520d;
+    background: #fff4dc;
+}
+
+.tracking-map-state.is-waiting {
+    color: #455468;
+    background: #eef1f5;
+}
+
+.tracking-map-frame {
+    width: 100%;
+    height: 390px;
+    overflow: hidden;
+    border: 1px solid #d6deea;
+    border-radius: 9px;
+    background: #e8edf2;
+}
+
+.tracking-map-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.tracking-map-attribution {
+    margin: 9px 0 0;
+    color: #718096;
+    font-size: 11px;
+}
+
+.tracking-map-attribution a {
+    color: #0e817f;
+}
+
+@media (max-width: 600px) {
+    .tracking-map-section {
+        padding: 12px;
+    }
+
+    .tracking-map-heading {
+        flex-direction: column;
+    }
+
+    .tracking-map-frame {
+        height: 300px;
+    }
+}
