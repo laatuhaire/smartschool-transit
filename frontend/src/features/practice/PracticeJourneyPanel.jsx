@@ -29,8 +29,10 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
 
     useEffect(() => {
         const refresh = () => setJourney(readPracticeJourney());
-        refresh();
-        setNow(Date.now());
+        queueMicrotask(() => {
+            refresh();
+            setNow(Date.now());
+        });
         window.addEventListener("storage", refresh);
         let channel;
         if ("BroadcastChannel" in window) {
