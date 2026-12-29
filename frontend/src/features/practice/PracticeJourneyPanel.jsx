@@ -53,16 +53,18 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
 
     const progress = practiceProgress(journey, now);
     const origin = useMemo(() => {
-        if (!Number.isFinite(Number(schoolLocation?.latitude)) ||
-            !Number.isFinite(Number(schoolLocation?.longitude))) return null;
+        if (schoolLocation?.latitude === null || schoolLocation?.latitude === undefined ||
+            schoolLocation?.longitude === null || schoolLocation?.longitude === undefined ||
+            !Number.isFinite(Number(schoolLocation.latitude)) ||
+            !Number.isFinite(Number(schoolLocation.longitude))) return null;
         return { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) };
     }, [schoolLocation?.latitude, schoolLocation?.longitude]);
     const position = origin ? practiceVehiclePosition(journey, origin, now) : null;
-    const mapStops = origin ? practiceStopsWithCoordinates(origin).map((point, index) => ({
+    const mapStops = useMemo(() => origin ? practiceStopsWithCoordinates(origin).map((point, index) => ({
         ...journey.stops[index],
         ...point,
         sequence_number: index + 1
-    })) : [];
+    })) : [], [origin, journey.stops]);
     const currentStop = journey.stops[journey.currentStopIndex] || null;
     const openIncident = journey.incidents.find(item => item.state === "open");
 
