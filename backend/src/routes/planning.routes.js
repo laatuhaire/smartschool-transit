@@ -1,4 +1,5 @@
 import express from "express";
+import { Op } from "sequelize";
 import authenticateToken from "../middleware/authenticateToken.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import enforceSchoolScope from "../middleware/enforceSchoolScope.js";
@@ -125,7 +126,12 @@ function createPlanningRouter(models) {
                 }),
                 models.PickupPoint.findAll({ where: { is_active: true } }),
                 models.Vehicle.findAll({
-                    where: { school_id: schoolId, status: "active" }
+                    // Legacy records may contain "Active" while newer records use
+                    // "active". PostgreSQL ILIKE keeps both eligible for planning.
+                    where: {
+                        school_id: schoolId,
+                        status: { [Op.iLike]: "active" }
+                    }
                 }),
                 models.Absence.findAll({
                     where: { absence_date: effective_from }
