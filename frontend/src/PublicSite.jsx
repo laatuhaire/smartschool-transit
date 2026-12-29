@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiRequest } from "./services/api";
 
 const cards = [
   ["🚌", "Fleet and drivers", "Keep vehicle, driver and seating information organised."],
@@ -45,9 +46,89 @@ function LoginDialog({ onClose, onLogin }) {
   </div>;
 }
 
-export default function PublicSite({ onLogin }) {
+
+function RegisterDialog({ onClose, onRegister }) {
+  const [role, setRole] = useState("Parent/Guardian");
+  const [schools, setSchools] = useState([]);
+  const [form, setForm] = useState({
+    full_name: "", email: "", password: "", school_id: "",
+    guardian_id: "", guardian_phone: "", licence_number: "", licence_expiry: ""
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/auth/schools").then(result => {
+      if (active) setSchools(Array.isArray(result.schools) ? result.schools : []);
+    }).catch(() => { if (active) setSchools([]); });
+    const handler = event => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", handler);
+    return () => { active = false; window.removeEventListener("keydown", handler); };
+  }, [onClose]);
+
+  function change(event) {
+    setForm(current => ({ ...current, [event.target.name]: event.target.value }));
+  }
+
+  async function submit(event) {
+    event.preventDefault(); setBusy(true); setError(""); setSuccess("");
+    const payload = { ...form, role };
+    if (role !== "Driver") { delete payload.licence_number; delete payload.licence_expiry; }
+    if (role !== "Parent/Guardian") { delete payload.guardian_id; delete payload.guardian_phone; }
+    try {
+      const result = await onRegister(payload);
+      setSuccess(result.message || "Your registration has been submitted for school approval.");
+      setForm(current => ({ ...current, password: "" }));
+    } catch (requestError) {
+      setError(requestError.message || "Registration could not be completed.");
+    } finally { setBusy(false); }
+  }
+
+  return <div className="sst-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}>
+    <section className="sst-login-modal sst-register-modal" role="dialog" aria-modal="true" aria-labelledby="sst-register-title">
+      <button className="sst-modal-close" type="button" onClick={onClose} aria-label="Close registration">×</button>
+      <div className="sst-brand-mark">ST</div><p className="sst-eyebrow">JOIN SMARTSCHOOL TRANSIT</p>
+      <h2 id="sst-register-title">Create an account</h2>
+      <p className="sst-muted">Register for a stakeholder account. Your school's System Administrator will review and approve access.</p>
+      {success ? <div className="sst-register-success" role="status"><strong>Registration submitted</strong><p>{success}</p><button type="button" className="sst-button sst-button-primary" onClick={onClose}>Return to home</button></div> : <form className="sst-login-form" onSubmit={submit}>
+        <label htmlFor="sst-register-role">I am registering as</label>
+        <select id="sst-register-role" value={role} onChange={event => { setRole(event.target.value); setError(""); }}>
+          <option value="Transport Administrator">Transport Administrator</option>
+          <option value="Driver">Driver</option>
+          <option value="Parent/Guardian">Parent / Guardian</option>
+          <option value="System Administrator" disabled>System Administrator — secure platform provisioning only</option>
+        </select>
+        <label htmlFor="sst-register-name">Full name</label><input id="sst-register-name" name="full_name" value={form.full_name} onChange={change} autoComplete="name" required />
+        <label htmlFor="sst-register-email">Email address</label><input id="sst-register-email" type="email" name="email" value={form.email} onChange={change} autoComplete="email" required />
+        <label htmlFor="sst-register-password">Password (at least 10 characters)</label><input id="sst-register-password" type="password" name="password" value={form.password} onChange={change} minLength="10" autoComplete="new-password" required />
+        <label htmlFor="sst-register-school">School</label>
+        <select id="sst-register-school" name="school_id" value={form.school_id} onChange={change} required>
+          <option value="">Select your school</option>
+          {schools.map(school => <option key={school.id} value={school.id}>{school.name}</option>)}
+        </select>
+        {schools.length === 0 && <p className="sst-register-hint">No schools are available yet. Contact the platform administrator.</p>}
+        {role === "Driver" && <>
+          <label htmlFor="sst-licence-number">Driving licence number</label><input id="sst-licence-number" name="licence_number" value={form.licence_number} onChange={change} required />
+          <label htmlFor="sst-licence-expiry">Driving licence expiry</label><input id="sst-licence-expiry" type="date" name="licence_expiry" value={form.licence_expiry} onChange={change} required />
+        </>}
+        {role === "Parent/Guardian" && <>
+          <label htmlFor="sst-guardian-id">Guardian record ID provided by the school</label><input id="sst-guardian-id" type="number" min="1" name="guardian_id" value={form.guardian_id} onChange={change} required />
+          <label htmlFor="sst-guardian-phone">Phone number recorded by the school</label><input id="sst-guardian-phone" type="tel" name="guardian_phone" value={form.guardian_phone} onChange={change} required />
+        </>}
+        <p className="sst-register-hint">System Administrator accounts have platform-wide access and are not self-registered. All other registrations remain pending until approved by the selected school's System Administrator.</p>
+        {error && <div className="sst-login-error" role="alert">{error}</div>}
+        <button className="sst-button sst-button-primary sst-login-submit" disabled={busy || schools.length === 0}>{busy ? "Submitting..." : "Create account"}</button>
+      </form>}
+    </section>
+  </div>;
+}
+
+export default function PublicSite({ onLogin, onRegister }) {
   const [page, setPage] = useState("home");
   const [loginOpen, setLoginOpen] = useState(false);
+  const [registerOpen, setRegisterOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const navigate = (value) => { setPage(value); window.scrollTo({ top: 0, behavior: "smooth" }); };
   return <div className="sst-public-site">
@@ -55,7 +136,7 @@ export default function PublicSite({ onLogin }) {
     <header className="sst-public-header"><div className="sst-public-container sst-header-inner">
       <button className="sst-public-brand" onClick={() => navigate("home")} aria-label="SmartSchool Transit home"><span className="sst-brand-mark">ST</span><span><strong>SmartSchool</strong><small>TRANSIT</small></span></button>
       <nav className="sst-public-nav" aria-label="Main navigation"><button className={page === "home" ? "active" : ""} onClick={() => navigate("home")}>Home</button><button className={page === "about" ? "active" : ""} onClick={() => navigate("about")}>About</button><a href="#sst-support" onClick={() => setPage("home")}>Support</a></nav>
-      <button className="sst-button sst-button-primary sst-header-login" onClick={() => setLoginOpen(true)}>Log in <span>↗</span></button>
+      <div className="sst-header-actions"><button className="sst-button sst-button-outline" onClick={() => setRegisterOpen(true)}>Create account</button><button className="sst-button sst-button-primary sst-header-login" onClick={() => setLoginOpen(true)}>Log in <span>↗</span></button></div>
     </div></header>
     {page === "home" ? <main>
       <section className="sst-hero"><div className="sst-public-container sst-hero-grid"><div className="sst-hero-copy">
@@ -73,7 +154,7 @@ export default function PublicSite({ onLogin }) {
         <button onClick={() => navigate("about")}><span>🏫</span><strong>For schools</strong><small>Organise transport operations</small><b>Explore →</b></button>
         <button onClick={() => navigate("about")}><span>👨‍👩‍👧</span><strong>For families</strong><small>Access linked child information</small><b>Explore →</b></button>
         <button onClick={() => navigate("about")}><span>🧑‍✈️</span><strong>For drivers</strong><small>Follow assigned trip steps</small><b>Explore →</b></button>
-        <button onClick={() => setLoginOpen(true)}><span>🔐</span><strong>Sign in</strong><small>Open your secure workspace</small><b>Log in →</b></button>
+        <button onClick={() => setRegisterOpen(true)}><span>＋</span><strong>Create account</strong><small>Register for the right role</small><b>Get started →</b></button>
       </section>
       <section className="sst-announcement"><div className="sst-public-container sst-announcement-inner"><div><span className="sst-announcement-tag">A SCHOOL-FIRST APPROACH</span><h2>One school. One coordinated view of transport.</h2><p>Support the people who plan journeys, drive vehicles and care for learners.</p></div><button className="sst-button sst-button-light" onClick={() => navigate("about")}>Discover how it works →</button></div></section>
       <section className="sst-feature-section sst-public-container"><div className="sst-section-heading"><div><span className="sst-kicker">BUILT AROUND THE JOURNEY</span><h2>Everything starts with coordination.</h2><p>Explore the building blocks of an organised school transport service.</p></div><div className="sst-carousel-controls"><button aria-label="Previous features" onClick={() => setSlide((slide + cards.length - 1) % cards.length)}>←</button><button aria-label="Next features" onClick={() => setSlide((slide + 1) % cards.length)}>→</button></div></div>
@@ -93,7 +174,8 @@ export default function PublicSite({ onLogin }) {
       <section className="sst-about-guardrails"><div className="sst-public-container"><h2>Technology supports people. It does not replace them.</h2><p>Schools remain responsible for validating records, confirming operational decisions, supervising journeys and communicating with families. Location updates depend on device permissions and network availability. Route plans are tools for human review—not a substitute for local knowledge and judgement.</p></div></section>
       <section className="sst-cta-section sst-public-container"><div><span className="sst-kicker">READY TO ACCESS YOUR WORKSPACE?</span><h2>Welcome to SmartSchool Transit.</h2><p>Use the account provided by your school to continue.</p></div><button className="sst-button sst-button-primary" onClick={() => setLoginOpen(true)}>Log in securely →</button></section>
     </main>}
-    <footer className="sst-public-footer"><div className="sst-public-container sst-footer-main"><div className="sst-footer-brand"><span className="sst-brand-mark">ST</span><div><strong>SmartSchool Transit</strong><p>Better coordination for school journeys.</p></div></div><div><strong>Explore</strong><button onClick={() => navigate("home")}>Home</button><button onClick={() => navigate("about")}>About</button></div><div><strong>Workspace</strong><button onClick={() => setLoginOpen(true)}>Sign in</button><span>For authorised school accounts</span></div></div><div className="sst-public-container sst-footer-bottom"><span>© {new Date().getFullYear()} SmartSchool Transit</span><span>Designed for primary schools in Uganda 🇺🇬</span></div></footer>
+    <footer className="sst-public-footer"><div className="sst-public-container sst-footer-main"><div className="sst-footer-brand"><span className="sst-brand-mark">ST</span><div><strong>SmartSchool Transit</strong><p>Better coordination for school journeys.</p></div></div><div><strong>Explore</strong><button onClick={() => navigate("home")}>Home</button><button onClick={() => navigate("about")}>About</button></div><div><strong>Workspace</strong><button onClick={() => setLoginOpen(true)}>Sign in</button><button onClick={() => setRegisterOpen(true)}>Create account</button><span>For school stakeholders</span></div></div><div className="sst-public-container sst-footer-bottom"><span>© {new Date().getFullYear()} SmartSchool Transit</span><span>Designed for primary schools in Uganda 🇺🇬</span></div></footer>
     {loginOpen && <LoginDialog onClose={() => setLoginOpen(false)} onLogin={onLogin}/>}
+    {registerOpen && <RegisterDialog onClose={() => setRegisterOpen(false)} onRegister={onRegister} onLogin={onLogin}/>}
   </div>;
 }

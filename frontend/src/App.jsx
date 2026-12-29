@@ -545,6 +545,13 @@ function App() {
         setError("");
     }
 
+    async function registerAccount(payload) {
+        return apiRequest("/auth/register", null, {
+            method: "POST",
+            body: JSON.stringify(payload),
+        });
+    }
+
 
 
     useEffect(() => {
@@ -811,7 +818,7 @@ function App() {
     }, [tracking, selectedTrip, selectedTrip?.id, selectedTrip?.state, session?.token]);
 
     if (!session) {
-        return <PublicSite onLogin={login} />;
+        return <PublicSite onLogin={login} onRegister={registerAccount} />;
     }
 
     const isDriver = session.user?.role === "Driver";
