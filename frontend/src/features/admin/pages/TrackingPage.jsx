@@ -99,7 +99,7 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
 
                                             {selectedTrip.state === "interrupted" && (
                                                 <div className="alert error">
-                                                    This trip is paused while transport management handles a breakdown or driver emergency. Do not treat it as a normal active journey.
+                                                    This trip is paused while transport management handles a breakdown, out-of-fuel stop or driver emergency. Do not treat it as a normal active journey.
                                                 </div>
                                             )}
 

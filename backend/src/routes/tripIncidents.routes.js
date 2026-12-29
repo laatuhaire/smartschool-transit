@@ -10,10 +10,11 @@ import {
 const INCIDENT_TYPES = new Set([
     "traffic_delay",
     "vehicle_breakdown",
+    "out_of_fuel",
     "driver_emergency",
     "other"
 ]);
-const INTERRUPTING_TYPES = new Set(["vehicle_breakdown", "driver_emergency"]);
+const INTERRUPTING_TYPES = new Set(["vehicle_breakdown", "out_of_fuel", "driver_emergency"]);
 
 export default function registerTripIncidentRoutes(router) {
     router.post("/trips/:tripId/incidents", asyncHandler(async (req, res) => {
@@ -37,7 +38,7 @@ export default function registerTripIncidentRoutes(router) {
 
         if (!INCIDENT_TYPES.has(incidentType)) {
             return res.status(400).json({
-                message: "Choose traffic_delay, vehicle_breakdown, driver_emergency or other."
+                message: "Choose traffic_delay, vehicle_breakdown, out_of_fuel, driver_emergency or other."
             });
         }
         if (description.length > 1000) {

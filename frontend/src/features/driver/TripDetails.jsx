@@ -397,6 +397,7 @@ export default function TripDetails({
                             >
                                 <option value="traffic_delay">Traffic or road delay</option>
                                 <option value="vehicle_breakdown">Vehicle breakdown</option>
+                                <option value="out_of_fuel">Vehicle out of fuel</option>
                                 <option value="driver_emergency">Driver emergency</option>
                                 <option value="other">Other disruption</option>
                             </select>
@@ -459,7 +460,7 @@ export default function TripDetails({
             {trip.state === "interrupted" && (
                 <section className="subsection">
                     <div className="alert error">
-                        This trip is temporarily paused following a reported breakdown or driver emergency. Keep students safe and wait for transport management to arrange the next step.
+                        This trip is temporarily paused following a reported breakdown, out-of-fuel stop or driver emergency. Keep students safe and wait for transport management to arrange the next step.
                     </div>
                     {incidents.filter(incident => incident.state === "open").map(incident => (
                         <article className="incident-item" key={incident.id}>
