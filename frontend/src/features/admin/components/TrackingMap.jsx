@@ -21,12 +21,15 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         schoolLocation?.longitude !== null;
 
     useEffect(() => {
-        if (window.L) {
-            setLeafletReady(true);
-            return undefined;
-        }
-
         let cancelled = false;
+        if (window.L) {
+            queueMicrotask(() => {
+                if (!cancelled) setLeafletReady(true);
+            });
+            return () => {
+                cancelled = true;
+            };
+        }
         const styleId = "sst-leaflet-css";
         if (!document.getElementById(styleId)) {
             const link = document.createElement("link");
@@ -65,16 +68,14 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
     useEffect(() => {
         if (!leafletReady || !mapElementRef.current || mapRef.current) return undefined;
 
-        const center = hasPosition
-            ? [Number(location.latitude), Number(location.longitude)]
-            : hasSchoolLocation
-                ? [Number(schoolLocation.latitude), Number(schoolLocation.longitude)]
-                : UGANDA_OVERVIEW;
+        const center = hasSchoolLocation
+            ? [Number(schoolLocation.latitude), Number(schoolLocation.longitude)]
+            : UGANDA_OVERVIEW;
 
         const map = window.L.map(mapElementRef.current, {
             zoomControl: true,
             scrollWheelZoom: true
-        }).setView(center, hasPosition ? 14 : hasSchoolLocation ? 13 : 7);
+        }).setView(center, hasSchoolLocation ? 13 : 7);
 
         window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
@@ -90,7 +91,6 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         };
     }, [
         leafletReady,
-        hasPosition,
         hasSchoolLocation,
         schoolLocation?.latitude,
         schoolLocation?.longitude
