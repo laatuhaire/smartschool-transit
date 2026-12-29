@@ -63,8 +63,7 @@ export default function createGuardianRouter(models) {
 
             const trips = await models.Trip.findAll({
                 where: { route_id: route.id },
-                order: [["trip_date", "DESC"], ["id", "DESC"]],
-                limit: 1
+                order: [["trip_date", "DESC"], ["id", "DESC"]]
             });
 
             if (trips.length) {
@@ -76,7 +75,15 @@ export default function createGuardianRouter(models) {
             }
         }
 
+        const tripPriority = state => ({
+            in_progress: 0,
+            scheduled: 1,
+            completed: 2,
+            cancelled: 3
+        }[state] ?? 4);
+
         candidates.sort((a, b) =>
+            tripPriority(a.trip.state) - tripPriority(b.trip.state) ||
             String(b.trip.trip_date).localeCompare(String(a.trip.trip_date)) ||
             Number(b.trip.id) - Number(a.trip.id)
         );
