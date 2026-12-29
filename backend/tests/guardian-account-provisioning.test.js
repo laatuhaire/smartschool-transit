@@ -56,7 +56,7 @@ function createProvisioningApp(options = {}) {
         Guardian: {
             findOne: async ({ where }) =>
                 Number(where.id) === guardian.id &&
-                Number(where.school_id) === 3 &&
+                Number(where.school_id) === Number(guardian.school_id) &&
                 where.user_id === null
                     ? guardian
                     : null
