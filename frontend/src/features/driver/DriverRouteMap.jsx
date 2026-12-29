@@ -37,9 +37,6 @@ export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState
                 subtitle={tripState === "in_progress"
                     ? "Follow the planned pickup sequence. The vehicle marker follows genuine GPS from this device when GPS sharing is enabled."
                     : "Review the approved pickup sequence before departure. The genuine vehicle marker appears when GPS sharing is enabled."}
-                origin={validPoint(gpsLocation) ? gpsLocation : null}
-                originLabel="Current genuine vehicle position"
-                showOriginMarker={false}
                 stops={mapStops}
                 vehiclePosition={gpsLocation}
                 vehicleLabel="Genuine device GPS"
