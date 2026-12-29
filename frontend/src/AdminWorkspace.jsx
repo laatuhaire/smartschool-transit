@@ -21,7 +21,6 @@ import DriversPage from "./features/admin/pages/DriversPage";
 import StudentsPage from "./features/admin/pages/StudentsPage";
 import PlanningPage from "./features/admin/pages/PlanningPage";
 import TrackingPage from "./features/admin/pages/TrackingPage";
-import PracticeJourneyPanel from "./features/practice/PracticeJourneyPanel";
 import AccessRequestsPage from "./features/admin/pages/AccessRequestsPage";
 import StaffAccountPage from "./features/admin/pages/StaffAccountPage";
 
