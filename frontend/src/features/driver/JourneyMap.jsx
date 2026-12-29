@@ -79,14 +79,7 @@ export default function JourneyMap({
 
     useEffect(() => {
         if (!leafletReady || !elementRef.current || mapRef.current) return undefined;
-        const initial = hasOrigin
-            ? [Number(origin.latitude), Number(origin.longitude)]
-            : validStops.length
-                ? [Number(validStops[0].latitude), Number(validStops[0].longitude)]
-                : hasVehicle
-                    ? [Number(vehiclePosition.latitude), Number(vehiclePosition.longitude)]
-                    : UGANDA_CENTER;
-        const map = window.L.map(elementRef.current, { zoomControl: true, scrollWheelZoom: true }).setView(initial, hasOrigin || validStops.length || hasVehicle ? 14 : 7);
+        const map = window.L.map(elementRef.current, { zoomControl: true, scrollWheelZoom: true }).setView(UGANDA_CENTER, 7);
         window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
@@ -137,10 +130,8 @@ export default function JourneyMap({
             }).addTo(layer).bindTooltip(`Stop ${stop.sequence_number || index + 1}: ${stop.label || stop.student || `Student #${stop.student_id ?? "—"}`}${stop.outcome ? ` · ${String(stop.outcome).replaceAll("_", " ")}` : ""}`);
         });
 
-        const boundsPoints = [...routePoints];
-        if (hasVehicle) boundsPoints.push([Number(vehiclePosition.latitude), Number(vehiclePosition.longitude)]);
-        if (boundsPoints.length > 1) map.fitBounds(window.L.latLngBounds(boundsPoints), { padding: [28, 28], maxZoom: 15 });
-        else if (boundsPoints.length === 1) map.setView(boundsPoints[0], 14);
+        if (routePoints.length > 1) map.fitBounds(window.L.latLngBounds(routePoints), { padding: [28, 28], maxZoom: 15 });
+        else if (routePoints.length === 1) map.setView(routePoints[0], 14);
     }, [leafletReady, routeKey, hasOrigin, origin?.latitude, origin?.longitude, validStops, simulated, originLabel, showOriginMarker]);
 
     useEffect(() => {
