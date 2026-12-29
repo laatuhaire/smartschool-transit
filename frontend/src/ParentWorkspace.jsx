@@ -141,6 +141,9 @@ function StudentCard({ link, sessionToken, onSaved, setNotice, setError }) {
                             {link.journey.direction === "AM" ? "Morning pickup" : "Evening drop-off"}
                             {" · "}{formatJourneyDate(link.journey.trip_date)}
                         </p>
+                        {link.journey.student_event === "absent" && link.journey.student_event_reason && (
+                            <p className="parent-journey-detail">Pickup outcome: {link.journey.student_event_reason}</p>
+                        )}
                         {link.journey.planned_stop_time && (
                             <p className="parent-journey-detail">
                                 Planned stop: {String(link.journey.planned_stop_time).slice(0, 5)}
