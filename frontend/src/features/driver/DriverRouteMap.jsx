@@ -9,13 +9,14 @@ function validPoint(point) {
         point?.longitude !== null && point?.longitude !== undefined;
 }
 
-export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState }) {
+export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState, schoolLocation = null }) {
     const stops = useMemo(() => routeStops
         .filter(validPoint)
         .slice()
         .sort((a, b) => Number(a.sequence_number) - Number(b.sequence_number)), [routeStops]);
     const mapStops = useMemo(() => stops.map((stop, index) => ({ ...stop, sequence_number: stop.sequence_number ?? index + 1 })), [stops]);
-    const directionsPoints = [ ...(validPoint(gpsLocation) ? [gpsLocation] : []), ...stops ];
+    const origin = validPoint(schoolLocation) ? schoolLocation : null;
+    const directionsPoints = [ ...(validPoint(gpsLocation) ? [gpsLocation] : origin ? [origin] : []), ...stops ];
     const directionsRoute = directionsPoints.map(point => `${Number(point.latitude).toFixed(6)},${Number(point.longitude).toFixed(6)}`).join(";");
     const directionsUrl = directionsPoints.length > 1
         ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${encodeURIComponent(directionsRoute)}`
@@ -37,6 +38,8 @@ export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState
                 subtitle={tripState === "in_progress"
                     ? "Follow the planned pickup sequence. The vehicle marker follows genuine GPS from this device when GPS sharing is enabled."
                     : "Review the approved pickup sequence before departure. The genuine vehicle marker appears when GPS sharing is enabled."}
+                origin={origin}
+                originLabel="School / journey start"
                 stops={mapStops}
                 vehiclePosition={gpsLocation}
                 vehicleLabel="Genuine device GPS"
