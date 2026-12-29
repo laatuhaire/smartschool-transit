@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { practiceVehiclePosition, readPracticeJourney } from "../../practice/practiceJourney";
 import "./TrackingMap.css";
 
 const UGANDA_OVERVIEW = [1.3733, 32.2903];
@@ -8,6 +9,9 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
     const mapElementRef = useRef(null);
     const mapRef = useRef(null);
     const markerRef = useRef(null);
+    const practiceMarkerRef = useRef(null);
+    const [practiceJourney, setPracticeJourney] = useState(() => readPracticeJourney());
+    const [practiceNow, setPracticeNow] = useState(Date.now());
     const [leafletReady, setLeafletReady] = useState(() => Boolean(window.L));
     const [mapError, setMapError] = useState("");
 
@@ -19,6 +23,29 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
         Number.isFinite(Number(schoolLocation?.longitude)) &&
         schoolLocation?.latitude !== null &&
         schoolLocation?.longitude !== null;
+
+    const practiceOrigin = useMemo(() => hasSchoolLocation
+        ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
+        : null, [hasSchoolLocation, schoolLocation?.latitude, schoolLocation?.longitude]);
+    const practicePosition = practiceOrigin && practiceJourney.status !== "ready"
+        ? practiceVehiclePosition(practiceJourney, practiceOrigin, practiceNow)
+        : null;
+
+    useEffect(() => {
+        const refreshPractice = () => setPracticeJourney(readPracticeJourney());
+        window.addEventListener("storage", refreshPractice);
+        let channel;
+        if ("BroadcastChannel" in window) {
+            channel = new BroadcastChannel("sst-practice-journey");
+            channel.onmessage = refreshPractice;
+        }
+        const clock = window.setInterval(() => setPracticeNow(Date.now()), 500);
+        return () => {
+            window.removeEventListener("storage", refreshPractice);
+            window.clearInterval(clock);
+            channel?.close();
+        };
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -88,6 +115,7 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
             map.remove();
             mapRef.current = null;
             markerRef.current = null;
+            practiceMarkerRef.current = null;
         };
     }, [
         leafletReady,
@@ -118,6 +146,35 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
 
         map.panTo(point, { animate: true, duration: 0.4 });
     }, [leafletReady, hasPosition, location?.latitude, location?.longitude, isStale]);
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!map || !leafletReady) return;
+
+        if (!practicePosition) {
+            if (practiceMarkerRef.current) {
+                map.removeLayer(practiceMarkerRef.current);
+                practiceMarkerRef.current = null;
+            }
+            return;
+        }
+
+        const point = [Number(practicePosition.latitude), Number(practicePosition.longitude)];
+        if (!practiceMarkerRef.current) {
+            practiceMarkerRef.current = window.L.circleMarker(point, {
+                radius: 8,
+                color: "#6d28d9",
+                weight: 3,
+                dashArray: "4 3",
+                fillColor: "#a78bfa",
+                fillOpacity: 0.95
+            }).addTo(map).bindTooltip("Simulated vehicle position");
+        } else {
+            practiceMarkerRef.current.setLatLng(point);
+        }
+
+        if (!hasPosition) map.panTo(point, { animate: true, duration: 0.35 });
+    }, [leafletReady, practicePosition?.latitude, practicePosition?.longitude, hasPosition]);
+
 
     const mapCenterLabel = hasSchoolLocation
         ? `School area centred on ${schoolLocation.name || "the registered school location"}.`
@@ -130,7 +187,7 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
                     <h3>Live vehicle location map</h3>
                     <p className="muted">
                         {hasPosition
-                            ? "The vehicle marker follows genuine device GPS readings. The map stays open and moves with the vehicle."
+                            ? "The solid marker follows genuine device GPS. A separate purple marker shows the practice vehicle when Presentation demonstration mode is active."
                             : mapCenterLabel}
                     </p>
                 </div>
@@ -147,6 +204,7 @@ export default function TrackingMap({ location, isStale, schoolLocation }) {
             </div>
             <p className="tracking-map-attribution">
                 Map data &copy; OpenStreetMap contributors.
+                {practicePosition ? ` Simulated vehicle position: ${Number(practicePosition.latitude).toFixed(6)}, ${Number(practicePosition.longitude).toFixed(6)} (separate from genuine GPS).` : ""}
                 {hasPosition
                     ? ` Latest genuine GPS position: ${Number(location.latitude).toFixed(6)}, ${Number(location.longitude).toFixed(6)}.`
                     : hasSchoolLocation
