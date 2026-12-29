@@ -28,6 +28,7 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                             location={trackingLocation?.location}
                             isStale={trackingLocation?.is_stale}
                             schoolLocation={schoolLocation}
+                            routeStops={selectedTripDetails?.routeStops || []}
                         />
 
                         <PracticeJourneyPanel role={role} schoolLocation={schoolLocation} />
