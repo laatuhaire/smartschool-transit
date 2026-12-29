@@ -44,6 +44,96 @@ export default function createGuardianRouter(models) {
             Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
     }
 
+    async function findStudentJourney(req, studentId) {
+        const routeStops = await models.RouteStop.findAll({
+            where: { student_id: studentId },
+            order: [["id", "DESC"]]
+        });
+
+        const candidates = [];
+
+        for (const routeStop of routeStops) {
+            const route = await models.Route.findByPk(routeStop.route_id);
+            if (!route) continue;
+
+            const plan = await models.Plan.findByPk(route.plan_id);
+            if (!plan || Number(plan.school_id) !== Number(req.auth.school_id)) {
+                continue;
+            }
+
+            const trips = await models.Trip.findAll({
+                where: { route_id: route.id },
+                order: [["trip_date", "DESC"], ["id", "DESC"]]
+            });
+
+            if (trips.length) {
+                candidates.push({
+                    trip: trips[0],
+                    routeStop,
+                    direction: plan.direction
+                });
+            }
+        }
+
+        const tripPriority = state => ({
+            in_progress: 0,
+            scheduled: 1,
+            completed: 2,
+            cancelled: 3
+        }[state] ?? 4);
+
+        candidates.sort((a, b) =>
+            tripPriority(a.trip.state) - tripPriority(b.trip.state) ||
+            String(b.trip.trip_date).localeCompare(String(a.trip.trip_date)) ||
+            Number(b.trip.id) - Number(a.trip.id)
+        );
+
+        const latest = candidates[0];
+        if (!latest) return null;
+
+        const event = await models.StopEvent.findOne({
+            where: {
+                trip_id: latest.trip.id,
+                student_id: studentId
+            },
+            order: [["server_time", "DESC"]]
+        });
+
+        let statusLabel = "Trip scheduled";
+        if (latest.trip.state === "cancelled") {
+            statusLabel = "Trip cancelled";
+        } else if (event?.status === "absent") {
+            statusLabel = "Marked absent";
+        } else if (
+            latest.direction === "AM" &&
+            event?.status === "picked_up" &&
+            latest.trip.state === "completed"
+        ) {
+            statusLabel = "Arrived at school";
+        } else if (latest.direction === "AM" && event?.status === "picked_up") {
+            statusLabel = "On the way to school";
+        } else if (latest.direction === "AM" && latest.trip.state === "in_progress") {
+            statusLabel = "Awaiting pickup";
+        } else if (latest.direction === "PM" && event?.status === "dropped_off") {
+            statusLabel = "Dropped off";
+        } else if (latest.direction === "PM" && latest.trip.state === "in_progress") {
+            statusLabel = "On the way home";
+        }
+
+        return {
+            trip_id: Number(latest.trip.id),
+            trip_date: latest.trip.trip_date,
+            direction: latest.direction,
+            trip_state: latest.trip.state,
+            student_event: event?.status ?? null,
+            status_label: statusLabel,
+            planned_stop_time: latest.routeStop.planned_time ?? null,
+            last_event_at: event?.server_time ?? null,
+            started_at: latest.trip.started_at ?? null,
+            completed_at: latest.trip.completed_at ?? null
+        };
+    }
+
     guardianRouter.get(
         "/guardian/me/students",
         ...authenticateGuardian,
@@ -82,11 +172,12 @@ export default function createGuardianRouter(models) {
 
                 return res.status(200).json({
                     success: true,
-                    data: links.map(link => ({
+                    data: await Promise.all(links.map(async link => ({
                         relationship: link.relationship,
                         is_primary: link.is_primary,
-                        student: link.student
-                    }))
+                        student: link.student,
+                        journey: await findStudentJourney(req, Number(link.student.id))
+                    })))
                 });
             } catch (error) {
                 console.error("Guardian student lookup failed:", error.message);
