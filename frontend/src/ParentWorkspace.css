@@ -1,333 +1,72 @@
-.parent-workspace {
+ .parent-workspace {
     min-height: 100vh;
     background: #f4f7fb;
     color: #172b4d;
 }
-
-.parent-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 18px clamp(18px, 4vw, 48px);
-    background: #102a43;
-    color: #fff;
-}
-
-.parent-brand,
-.parent-account {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.parent-brand-mark {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: #176b87;
-    color: #fff;
-    font-weight: 800;
-}
-
-.parent-brand strong,
-.parent-brand span,
-.parent-account strong,
-.parent-account span {
-    display: block;
-}
-
-.parent-brand strong,
-.parent-account strong {
-    font-size: 14px;
-}
-
-.parent-brand span,
-.parent-account span {
-    margin-top: 4px;
-    color: #cbd5e1;
-    font-size: 12px;
-}
-
-.parent-account button {
-    min-height: 40px;
-    padding: 8px 14px;
-    border: 1px solid #6b879f;
-    border-radius: 8px;
-    background: transparent;
-    color: #fff;
-    font: inherit;
-    cursor: pointer;
-}
-
-.parent-main {
-    width: min(100%, 1080px);
-    margin: 0 auto;
-    padding: 36px 22px 56px;
-}
-
-.parent-welcome {
-    margin-bottom: 32px;
-}
-
-.parent-card-eyebrow {
-    margin: 0 0 8px;
-    color: #627d98;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-}
-
-.parent-welcome h1 {
-    margin: 0;
-    color: #102a43;
-    font-size: clamp(26px, 4vw, 34px);
-}
-
-.parent-welcome > p:last-child {
-    max-width: 650px;
-    margin: 10px 0 0;
-    color: #526176;
-    line-height: 1.6;
-}
-
-.parent-section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.parent-section-heading h2 {
-    margin: 0;
-    color: #102a43;
-    font-size: 20px;
-}
-
-.parent-section-heading p {
-    margin: 6px 0 0;
-    color: #627d98;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.parent-refresh-button,
-.parent-alert button {
-    min-height: 42px;
-    padding: 9px 15px;
-    border: 1px solid #c4d1df;
-    border-radius: 8px;
-    background: #fff;
-    color: #0e817f;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.parent-refresh-button:disabled {
-    opacity: 0.65;
-    cursor: wait;
-}
-
-.parent-student-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-    gap: 16px;
-}
-
-.parent-student-card {
-    min-width: 0;
-    padding: 20px;
-    border: 1px solid #dce6f1;
-    border-radius: 13px;
-    background: #fff;
-}
-
-.parent-student-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.parent-student-heading h2 {
-    margin: 0;
-    color: #102a43;
-    font-size: 19px;
-}
-
-.parent-relationship {
-    margin: 6px 0 0;
-    color: #627d98;
-    font-size: 12px;
-}
-
-.parent-status-pill {
-    flex: 0 0 auto;
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: #edf4f8;
-    color: #315b72;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: capitalize;
-}
-
-.parent-student-facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin: 20px 0;
-}
-
-.parent-student-facts div {
-    min-width: 0;
-    padding: 11px;
-    border-radius: 8px;
-    background: #f6f8fb;
-}
-
-.parent-student-facts dt {
-    color: #627d98;
-    font-size: 11px;
-}
-
-.parent-student-facts dd {
-    margin: 5px 0 0;
-    color: #243b53;
-    font-size: 13px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.parent-pickup-section {
-    padding-top: 15px;
-    border-top: 1px solid #e5eaf1;
-}
-
-.parent-pickup-section h3 {
-    margin: 0 0 10px;
-    color: #243b53;
-    font-size: 14px;
-}
-
-.parent-pickup-list {
-    display: grid;
-    gap: 9px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.parent-pickup-list li {
-    display: grid;
-    gap: 4px;
-    padding: 11px;
-    border: 1px solid #e5eaf1;
-    border-radius: 8px;
-    background: #fbfcfe;
-}
-
-.parent-pickup-list strong {
-    color: #243b53;
-    font-size: 13px;
-}
-
-.parent-pickup-list span,
-.parent-muted {
-    color: #627d98;
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.parent-empty-state,
-.parent-alert,
-.parent-information-note {
-    padding: 18px;
-    border: 1px solid #dce6f1;
-    border-radius: 11px;
-    background: #fff;
-    color: #526176;
-    line-height: 1.6;
-}
-
-.parent-empty-state h2 {
-    margin: 0 0 6px;
-    color: #102a43;
-    font-size: 17px;
-}
-
-.parent-empty-state p,
-.parent-alert p,
-.parent-information-note p {
-    margin: 0;
-}
-
-.parent-alert {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-    border-color: #f1c7c7;
-    background: #fff8f8;
-}
-
-.parent-information-note {
-    margin-top: 22px;
-    background: #f9fbfd;
-}
-
-.parent-information-note strong {
-    display: block;
-    margin-bottom: 5px;
-    color: #243b53;
-}
-
-@media (max-width: 620px) {
-    .parent-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .parent-account {
-        width: 100%;
-        justify-content: space-between;
-        padding-top: 12px;
-        border-top: 1px solid #29465f;
-    }
-
-    .parent-main {
-        padding: 26px 16px 40px;
-    }
-
-    .parent-section-heading {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .parent-refresh-button {
-        width: 100%;
-    }
-
-    .parent-student-card {
-        padding: 16px;
-    }
-
-    .parent-student-facts {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .parent-alert {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .parent-alert button {
-        width: 100%;
-    }
+.parent-header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px clamp(18px,4vw,48px); background:#102a43; color:#fff; }
+.parent-brand,.parent-account { display:flex; align-items:center; gap:12px; min-width:0; }
+.parent-brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:#176b87; color:#fff; font-weight:800; }
+.parent-brand strong,.parent-brand span,.parent-account strong,.parent-account span { display:block; }
+.parent-brand strong,.parent-account strong { font-size:14px; }
+.parent-brand span,.parent-account span { margin-top:4px; color:#cbd5e1; font-size:12px; }
+.parent-account button { min-height:40px; padding:8px 14px; border:1px solid #6b879f; border-radius:8px; background:transparent; color:#fff; font:inherit; cursor:pointer; }
+.parent-main { width:min(100%,1080px); margin:0 auto; padding:36px 22px 56px; }
+.parent-welcome { margin-bottom:32px; }
+.parent-card-eyebrow { margin:0 0 8px; color:#627d98; font-size:10px; font-weight:800; letter-spacing:1.4px; }
+.parent-welcome h1 { margin:0; color:#102a43; font-size:clamp(26px,4vw,34px); }
+.parent-welcome>p:last-child { max-width:650px; margin:10px 0 0; color:#526176; line-height:1.6; }
+.parent-section-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.parent-section-heading h2 { margin:0; color:#102a43; font-size:20px; }
+.parent-section-heading p { margin:6px 0 0; color:#627d98; font-size:13px; line-height:1.5; }
+.parent-refresh-button,.parent-alert button { min-height:42px; padding:9px 15px; border:1px solid #c4d1df; border-radius:8px; background:#fff; color:#0e817f; font:inherit; font-weight:700; cursor:pointer; }
+.parent-refresh-button:disabled { opacity:.65; cursor:wait; }
+.parent-student-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px; }
+.parent-student-card { min-width:0; padding:20px; border:1px solid #dce6f1; border-radius:13px; background:#fff; }
+.parent-student-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.parent-student-heading h2 { margin:0; color:#102a43; font-size:19px; }
+.parent-relationship { margin:6px 0 0; color:#627d98; font-size:12px; }
+.parent-status-pill { flex:0 0 auto; padding:5px 9px; border-radius:999px; background:#edf4f8; color:#315b72; font-size:11px; font-weight:700; text-transform:capitalize; }
+.parent-student-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:20px 0; }
+.parent-student-facts div { min-width:0; padding:11px; border-radius:8px; background:#f6f8fb; }
+.parent-student-facts dt { color:#627d98; font-size:11px; }
+.parent-student-facts dd { margin:5px 0 0; color:#243b53; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+.parent-pickup-section { padding-top:15px; border-top:1px solid #e5eaf1; }
+.parent-pickup-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.parent-pickup-section h3 { margin:0 0 10px; color:#243b53; font-size:14px; }
+.parent-pickup-heading span { color:#627d98; font-size:11px; }
+.parent-pickup-section h4 { margin:18px 0 10px; color:#243b53; font-size:13px; }
+.parent-pickup-list { display:grid; gap:9px; margin:0; padding:0; list-style:none; }
+.parent-pickup-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px; border:1px solid #e5eaf1; border-radius:8px; background:#fbfcfe; }
+.parent-pickup-list li div { display:grid; gap:4px; min-width:0; }
+.parent-pickup-list strong { color:#243b53; font-size:13px; overflow-wrap:anywhere; }
+.parent-pickup-list span,.parent-muted { color:#627d98; font-size:12px; line-height:1.5; }
+.parent-edit-location { padding:7px 11px; border:1px solid #c4d1df; border-radius:7px; background:#fff; color:#0e817f; font-weight:700; cursor:pointer; }
+.parent-location-form { display:grid; gap:12px; }
+.parent-location-form label { display:grid; gap:6px; color:#334e68; font-size:12px; font-weight:700; }
+.parent-location-form input { width:100%; min-height:42px; padding:9px 11px; border:1px solid #cbd5e1; border-radius:7px; color:#172b4d; font:inherit; }
+.parent-coordinate-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.parent-location-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.parent-location-actions button { min-height:40px; padding:8px 12px; border-radius:8px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.parent-location-secondary { border:1px solid #c4d1df; background:#fff; color:#315b72; }
+.parent-location-submit { border:1px solid #0e817f; background:#0e817f; color:#fff; }
+.parent-location-actions button:disabled { opacity:.6; cursor:wait; }
+.parent-location-help { margin:0; color:#627d98; font-size:11px; line-height:1.5; }
+.parent-success { margin-bottom:14px; padding:12px 15px; border:1px solid #b7dfcf; border-radius:9px; background:#f1fbf6; color:#176b4d; font-size:13px; line-height:1.5; }
+.parent-empty-state,.parent-alert,.parent-information-note { padding:18px; border:1px solid #dce6f1; border-radius:11px; background:#fff; color:#526176; line-height:1.6; }
+.parent-empty-state h2 { margin:0 0 6px; color:#102a43; font-size:17px; }
+.parent-empty-state p,.parent-alert p,.parent-information-note p { margin:0; }
+.parent-alert { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; border-color:#f1c7c7; background:#fff8f8; }
+.parent-information-note { margin-top:22px; background:#f9fbfd; }
+.parent-information-note strong { display:block; margin-bottom:5px; color:#243b53; }
+@media(max-width:620px) {
+    .parent-header { align-items:flex-start; flex-direction:column; }
+    .parent-account { width:100%; justify-content:space-between; padding-top:12px; border-top:1px solid #29465f; }
+    .parent-main { padding:26px 16px 40px; }
+    .parent-section-heading { align-items:stretch; flex-direction:column; }
+    .parent-refresh-button { width:100%; }
+    .parent-student-card { padding:16px; }
+    .parent-student-facts { grid-template-columns:1fr 1fr; }
+    .parent-coordinate-grid { grid-template-columns:1fr; }
+    .parent-alert { align-items:stretch; flex-direction:column; }
+    .parent-alert button { width:100%; }
 }
