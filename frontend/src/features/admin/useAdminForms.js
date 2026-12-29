@@ -277,15 +277,6 @@ export default function useAdminForms({ session, schoolId, isSystemAdmin, state,
             payload.verification_status = staffForm.verification_status.trim();
         }
 
-        if (payload.role === "Parent/Guardian") {
-            if (!Number.isInteger(Number(staffForm.guardian_id)) ||
-                Number(staffForm.guardian_id) <= 0) {
-                setError("Enter the ID of an existing unlinked guardian record.");
-                return;
-            }
-            payload.guardian_id = Number(staffForm.guardian_id);
-        }
-
         setStaffSaving(true);
 
         try {

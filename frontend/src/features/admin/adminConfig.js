@@ -70,7 +70,6 @@ export function emptyStaff() {
         licence_number: "",
         licence_expiry: "",
         verification_status: "",
-        guardian_id: "",
     };
 }
 
