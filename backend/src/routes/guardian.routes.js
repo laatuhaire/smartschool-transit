@@ -142,6 +142,7 @@ export default function createGuardianRouter(models) {
             direction: latest.direction,
             trip_state: latest.trip.state,
             student_event: event?.status ?? null,
+            student_event_reason: event?.reason ?? null,
             status_label: statusLabel,
             planned_stop_time: latest.routeStop.planned_time ?? null,
             last_event_at: event?.server_time ?? null,
