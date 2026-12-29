@@ -5,9 +5,9 @@ export default function StaffAccountPage({ handleStaffSubmit, staffForm, handleS
                     <section className="admin-panel">
                         <div className="section-heading">
                             <div>
-                                <h2>Create a staff or guardian account</h2>
+                                <h2>Create a staff account</h2>
                                 <p className="muted">
-                                    This creates a user account. Driver profiles are created automatically with Driver accounts.
+                                    Create Transport Administrator or Driver accounts. Parents and guardians can register themselves from the public home page.
                                 </p>
                             </div>
                         </div>
@@ -31,7 +31,6 @@ export default function StaffAccountPage({ handleStaffSubmit, staffForm, handleS
                                     <select name="role" value={staffForm.role} onChange={handleStaffChange}>
                                         <option value="Driver">Driver</option>
                                         <option value="Transport Administrator">Transport Administrator</option>
-                                        <option value="Parent/Guardian">Parent/Guardian</option>
                                     </select>
                                 </label>
 
@@ -44,19 +43,6 @@ export default function StaffAccountPage({ handleStaffSubmit, staffForm, handleS
                                     />
                                 ))}
 
-                                {staffForm.role === "Parent/Guardian" && (
-                                    <label className="settings-field">
-                                        <span>Existing unlinked guardian record ID</span>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            name="guardian_id"
-                                            value={staffForm.guardian_id}
-                                            onChange={handleStaffChange}
-                                            required
-                                        />
-                                    </label>
-                                )}
                             </div>
 
                             <div className="settings-actions">
@@ -75,9 +61,6 @@ export default function StaffAccountPage({ handleStaffSubmit, staffForm, handleS
                                 <p><strong>User ID:</strong> {createdAccount.user.id}</p>
                                 {createdAccount.driver_profile && (
                                     <p><strong>Driver profile ID:</strong> {createdAccount.driver_profile.id}</p>
-                                )}
-                                {createdAccount.guardian_id && (
-                                    <p><strong>Linked guardian ID:</strong> {createdAccount.guardian_id}</p>
                                 )}
                             </div>
                         )}

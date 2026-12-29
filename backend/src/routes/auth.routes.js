@@ -32,7 +32,11 @@ router.get("/schools", async (req, res) => {
 });
 
 router.post("/register", async (req, res) => {
-    const { full_name, email, password, role, school_id, guardian_id, guardian_phone, licence_number, licence_expiry } = req.body || {};
+    const {
+        full_name, email, password, role, school_id,
+        child_full_name, child_class_name, guardian_phone, relationship,
+        licence_number, licence_expiry
+    } = req.body || {};
 
     if (role === "System Administrator") {
         return res.status(403).json({
@@ -75,19 +79,89 @@ router.post("/register", async (req, res) => {
         }
 
         let guardian = null;
+        let linkedStudent = null;
         if (role === "Parent/Guardian") {
-            if (!Number.isInteger(Number(guardian_id)) || Number(guardian_id) < 1 ||
-                typeof guardian_phone !== "string" || !guardian_phone.trim()) {
+            if (typeof child_full_name !== "string" || !child_full_name.trim() ||
+                typeof child_class_name !== "string" || !child_class_name.trim() ||
+                typeof guardian_phone !== "string" || !guardian_phone.trim() ||
+                typeof relationship !== "string" || !relationship.trim()) {
                 await transaction.rollback();
-                return res.status(400).json({ success: false, message: "Parent registration requires the guardian record ID and phone number recorded by the school." });
+                return res.status(400).json({
+                    success: false,
+                    message: "Enter your child's full name and class, your phone number, and your relationship to the child."
+                });
             }
-            guardian = await models.Guardian.findOne({
-                where: { id: Number(guardian_id), school_id: school.id, user_id: null, phone: guardian_phone.trim() },
+
+            const schoolStudents = await models.Student.findAll({
+                where: { school_id: school.id, class_name: child_class_name.trim(), status: "active" },
                 transaction
             });
-            if (!guardian) {
+            const matchingStudents = schoolStudents.filter(student =>
+                String(student.full_name || "").trim().toLocaleLowerCase() === child_full_name.trim().toLocaleLowerCase()
+            );
+
+            if (matchingStudents.length === 0) {
                 await transaction.rollback();
-                return res.status(404).json({ success: false, message: "The guardian record could not be verified. Check the ID and phone number with the school." });
+                return res.status(404).json({
+                    success: false,
+                    message: "We couldn't match that child to an active student in the selected school. Check the child's name and class, or contact the school."
+                });
+            }
+            if (matchingStudents.length > 1) {
+                await transaction.rollback();
+                return res.status(409).json({
+                    success: false,
+                    message: "More than one student matches those details. Please contact the school to confirm the correct student record."
+                });
+            }
+            linkedStudent = matchingStudents[0];
+
+            const guardianRecords = await models.Guardian.findAll({
+                where: { school_id: school.id, phone: guardian_phone.trim() },
+                transaction
+            });
+            const matchingGuardians = guardianRecords.filter(guardianRecord =>
+                String(guardianRecord.full_name || "").trim().toLocaleLowerCase() === full_name.trim().toLocaleLowerCase()
+            );
+
+            if (matchingGuardians.length > 1) {
+                await transaction.rollback();
+                return res.status(409).json({
+                    success: false,
+                    message: "More than one guardian record matches those details. Please contact the school so the records can be checked."
+                });
+            }
+
+            guardian = matchingGuardians[0] || null;
+            if (guardian?.user_id) {
+                await transaction.rollback();
+                return res.status(409).json({
+                    success: false,
+                    message: "A login is already connected to this guardian record. Please sign in or contact the school for help."
+                });
+            }
+
+            if (!guardian) {
+                guardian = await models.Guardian.create({
+                    school_id: school.id,
+                    full_name: full_name.trim(),
+                    phone: guardian_phone.trim(),
+                    created_at: new Date(),
+                    updated_at: new Date()
+                }, { transaction });
+            }
+
+            const existingLink = await models.StudentGuardian.findOne({
+                where: { student_id: linkedStudent.id, guardian_id: guardian.id },
+                transaction
+            });
+            if (!existingLink) {
+                await models.StudentGuardian.create({
+                    student_id: linkedStudent.id,
+                    guardian_id: guardian.id,
+                    relationship: relationship.trim(),
+                    is_primary: false
+                }, { transaction });
             }
         }
 
@@ -124,7 +198,7 @@ router.post("/register", async (req, res) => {
             user: { id: user.id, full_name: user.full_name, email: user.email, role, school_id: user.school_id },
             school: { id: school.id, name: school.name },
             ...(driver ? { driver_profile_id: driver.id } : {}),
-            ...(guardian ? { guardian_id: guardian.id } : {})
+            ...(guardian ? { guardian_linked: true } : {})
         });
     } catch (error) {
         if (transaction && !transaction.finished) await transaction.rollback();

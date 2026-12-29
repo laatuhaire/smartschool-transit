@@ -49,6 +49,65 @@ function createTestApp(roleName = "Transport Administrator") {
     return app;
 }
 
+
+test("POST /api/v1/auth/register lets a parent register using child details without a guardian database ID", async () => {
+    const student = {
+        id: 12, school_id: 3, full_name: "Daniel Mugisha",
+        class_name: "Primary 5", status: "active"
+    };
+    const guardian = {
+        id: 21, school_id: 3, full_name: "Hadassah Micah",
+        phone: "0772235786", user_id: null,
+        update: async function (values) { Object.assign(this, values); }
+    };
+    const existingLink = { id: 9, student_id: 12, guardian_id: 21 };
+    let createdUser = null;
+    const models = {
+        User: {
+            sequelize: {
+                transaction: async () => ({
+                    finished: false,
+                    commit: async function () { this.finished = "commit"; },
+                    rollback: async function () { this.finished = "rollback"; }
+                })
+            },
+            findOne: async () => null,
+            create: async values => {
+                createdUser = { id: 55, ...values };
+                return createdUser;
+            }
+        },
+        School: { findByPk: async () => ({ id: 3, name: "Test School" }) },
+        Role: { findOne: async () => ({ id: 4, name: "Parent/Guardian" }) },
+        Student: { findAll: async () => [student] },
+        Guardian: { findAll: async () => [guardian] },
+        StudentGuardian: { findOne: async () => existingLink, create: async () => { throw new Error("Duplicate link should not be created"); } }
+    };
+
+    const app = createApp(models);
+    const response = await request(app)
+        .post("/api/v1/auth/register")
+        .send({
+            full_name: "Hadassah Micah",
+            email: "hadassah.micah@gmail.com",
+            password: "SafePassword123!",
+            role: "Parent/Guardian",
+            school_id: 3,
+            child_full_name: "Daniel Mugisha",
+            child_class_name: "Primary 5",
+            guardian_phone: "0772235786",
+            relationship: "Parent"
+        });
+
+    assert.equal(response.status, 202);
+    assert.equal(response.body.success, true);
+    assert.equal(response.body.guardian_id, undefined);
+    assert.equal(response.body.user.role, "Parent/Guardian");
+    assert.equal(response.body.account_status, "pending");
+    assert.equal(guardian.user_id, 55);
+    assert.equal(createdUser.status, "pending");
+});
+
 test("POST /api/v1/auth/login returns a JWT for valid credentials", async () => {
     clearLoginAttempts();
 
