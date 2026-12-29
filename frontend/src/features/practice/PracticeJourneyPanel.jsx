@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+    createPracticeJourney,
     pausePracticeJourney,
     practiceProgress,
     practiceVehiclePosition,
@@ -16,8 +17,9 @@ import "./PracticeJourneyPanel.css";
 export default function PracticeJourneyPanel({ role = "", schoolLocation = null }) {
     const isManager = ["Transport Administrator", "System Administrator"].includes(role);
     const canOperate = isManager || role === "Driver";
-    const [journey, setJourney] = useState(() => readPracticeJourney());
-    const [now, setNow] = useState(Date.now());
+    const [journeyState, setJourney] = useState(null);
+    const [now, setNow] = useState(0);
+    const journey = journeyState || createPracticeJourney(0);
     const [incidentType, setIncidentType] = useState("traffic_delay");
     const [incidentDescription, setIncidentDescription] = useState("");
     const [absenceReason, setAbsenceReason] = useState("");
@@ -27,6 +29,8 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
 
     useEffect(() => {
         const refresh = () => setJourney(readPracticeJourney());
+        refresh();
+        setNow(Date.now());
         window.addEventListener("storage", refresh);
         let channel;
         if ("BroadcastChannel" in window) {
