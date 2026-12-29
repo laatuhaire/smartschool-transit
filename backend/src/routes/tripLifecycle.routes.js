@@ -1,6 +1,7 @@
 import {
     asyncHandler,
     requireManager,
+    isManager,
     getDriverProfile,
     getTripContext,
     canAccessTrip,
