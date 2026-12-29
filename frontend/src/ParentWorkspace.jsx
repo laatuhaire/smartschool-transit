@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./services/api";
+import PracticeJourneyPanel from "./features/practice/PracticeJourneyPanel";
 import "./ParentWorkspace.css";
 
 const emptyPickupForm = () => ({ label: "", latitude: "", longitude: "" });
@@ -277,6 +278,8 @@ export default function ParentWorkspace({ session, onLogout, sessionWarning = fa
                     <h1>Your linked students</h1>
                     <p>Follow your children's trip progress and submit or update the locations where they should be picked up.</p>
                 </section>
+
+                <PracticeJourneyPanel role={session.user?.role} />
 
                 <div className="parent-section-heading">
                     <div><h2>My students</h2><p>Only students linked to your authenticated guardian account are shown here.</p></div>
