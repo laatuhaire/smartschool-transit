@@ -52,7 +52,7 @@ export default function registerTripLifecycleRoutes(router) {
         const driver = await getDriverProfile(models, req);
         const licenceValid = Boolean(
             driver &&
-            driver.verification_status === "verified" &&
+            String(driver.verification_status ?? "").trim().toLowerCase() === "verified" &&
             driver.licence_expiry &&
             driver.licence_expiry >= context.trip.trip_date
         );
@@ -133,7 +133,7 @@ export default function registerTripLifecycleRoutes(router) {
     
         const driverReady = Boolean(
             driver &&
-            driver.verification_status === "verified" &&
+            String(driver.verification_status ?? "").trim().toLowerCase() === "verified" &&
             driver.licence_expiry &&
             driver.licence_expiry >= context.trip.trip_date &&
             driverUser &&
@@ -141,7 +141,7 @@ export default function registerTripLifecycleRoutes(router) {
             driverUser.status.toLowerCase() === "active"
         );
     
-        if (!driverReady || safetyCheck.licence_valid !== true) {
+        if (!driverReady) {
             return res.status(409).json({
                 message: "The assigned driver must have an active account, verified profile and valid licence."
             });
@@ -154,6 +154,7 @@ export default function registerTripLifecycleRoutes(router) {
         }
     
         await safetyCheck.update({
+            licence_valid: true,
             confirmed_by: req.auth.id,
             confirmed_at: new Date()
         });
@@ -206,7 +207,7 @@ export default function registerTripLifecycleRoutes(router) {
     
         const driverReady = Boolean(
             driver &&
-            driver.verification_status === "verified" &&
+            String(driver.verification_status ?? "").trim().toLowerCase() === "verified" &&
             driver.licence_expiry &&
             driver.licence_expiry >= context.trip.trip_date &&
             driverUser &&

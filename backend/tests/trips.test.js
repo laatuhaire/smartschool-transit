@@ -526,6 +526,27 @@ test("Driver can submit a safety declaration for an assigned trip", async () => 
     assert.equal(body.canStartTrip, false);
 });
 
+test("Driver safety declaration accepts capitalized Verified profile status", async () => {
+    const models = createMockModels({
+        trips: [createScheduledTrip()],
+        driverVerificationStatus: "Verified"
+    });
+
+    const response = await makeRequest(
+        models,
+        "POST",
+        "/api/v1/trips/1/safety-check",
+        {
+            token: createToken({ id: 2, role: "Driver" }),
+            body: { inspection_recorded: true }
+        }
+    );
+
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.safetyCheck.licence_valid, true);
+});
+
 test("Trip cannot start without a valid safety check", async () => {
     const models = createMockModels({
         trips: [createScheduledTrip()]
@@ -782,6 +803,36 @@ test("Transport Administrator can view and resolve a trip incident", async () =>
     assert.equal(trip.vehicle_id, 2);
     assert.equal((await models.Vehicle.findByPk(1)).status, "maintenance");
     assert.ok(incident.resolved_at);
+});
+
+test("administrator revalidates a previously false licence flag against the current driver profile", async () => {
+    const trip = createScheduledTrip();
+    const safetyCheck = record({
+        id: 1,
+        trip_id: 1,
+        driver_declared_by: 2,
+        confirmed_by: null,
+        confirmed_at: null,
+        licence_valid: false,
+        inspection_recorded: true
+    });
+    const models = createMockModels({
+        trips: [trip],
+        safetyChecks: [safetyCheck],
+        driverVerificationStatus: "Verified"
+    });
+
+    const response = await makeRequest(
+        models,
+        "PATCH",
+        "/api/v1/trips/1/safety-check/confirm",
+        { token: createToken(), body: {} }
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(safetyCheck.licence_valid, true);
+    assert.equal(safetyCheck.confirmed_by, 1);
+    assert.ok(safetyCheck.confirmed_at);
 });
 
 test("Driver cannot resolve a trip incident", async () => {
