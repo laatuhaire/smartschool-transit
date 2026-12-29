@@ -1,5 +1,3 @@
-import { emptyPickupPoint } from "../adminConfig";
-
 export default function StudentsPage({ students, editingStudent, handleStudentSubmit, studentForm, setStudentForm, cancelStudentEdit, studentSaving, loadStudents, studentsLoading, startStudentEdit, openStudentRecords, studentPagination, studentPage, setStudentPage, selectedStudent, setSelectedStudent, guardiansLoading, guardians, unlinkGuardian, handleGuardianSubmit, guardianForm, setGuardianForm, guardianSaving, pickupPointsLoading, pickupPoints, startPickupPointEdit, editingPickupPoint, handlePickupPointSubmit, pickupPointForm, setPickupPointForm, captureCurrentLocation, locationLoading, setEditingPickupPoint, emptyPickupPoint, pickupPointSaving }) {
     return (
                     <section className="admin-panel">
