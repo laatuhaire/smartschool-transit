@@ -27,9 +27,13 @@ export default function TrackingMap({ location, isStale, schoolLocation, routeSt
         schoolLocation?.latitude !== null &&
         schoolLocation?.longitude !== null;
 
-    const practiceOrigin = useMemo(() => hasSchoolLocation
-        ? { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) }
-        : null, [hasSchoolLocation, schoolLocation?.latitude, schoolLocation?.longitude]);
+    const practiceOrigin = useMemo(() => {
+        if (schoolLocation?.latitude === null || schoolLocation?.latitude === undefined ||
+            schoolLocation?.longitude === null || schoolLocation?.longitude === undefined ||
+            !Number.isFinite(Number(schoolLocation.latitude)) ||
+            !Number.isFinite(Number(schoolLocation.longitude))) return null;
+        return { latitude: Number(schoolLocation.latitude), longitude: Number(schoolLocation.longitude) };
+    }, [schoolLocation]);
     const practicePosition = practiceOrigin && practiceJourney.status !== "ready"
         ? practiceVehiclePosition(practiceJourney, practiceOrigin, practiceNow)
         : null;
