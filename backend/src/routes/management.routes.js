@@ -139,7 +139,7 @@ function createManagementRouter(models) {
                 name: req.body.name?.trim() || null,
                 passenger_seats: Number(req.body.passenger_seats),
                 km_per_litre: Number(req.body.km_per_litre),
-                status: req.body.status.trim(),
+                status: req.body.status.trim().toLowerCase(),
                 created_at: new Date(),
                 updated_at: new Date()
             });
@@ -181,7 +181,7 @@ function createManagementRouter(models) {
 
             if (updates.plate_number !== undefined) updates.plate_number = updates.plate_number.trim();
             if (updates.name !== undefined && updates.name !== null) updates.name = updates.name.trim();
-            if (updates.status !== undefined) updates.status = updates.status.trim();
+            if (updates.status !== undefined) updates.status = updates.status.trim().toLowerCase();
             if (updates.passenger_seats !== undefined) updates.passenger_seats = Number(updates.passenger_seats);
             if (updates.km_per_litre !== undefined) updates.km_per_litre = Number(updates.km_per_litre);
 
