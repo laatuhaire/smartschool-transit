@@ -70,6 +70,17 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
 
                                     if (!selectedTrip) return null;
 
+                                    const assignedDriver = drivers.find(
+                                        (driver) => Number(driver.id) === Number(selectedTrip.driver_id)
+                                    );
+                                    const assignedDriverVerified =
+                                        String(assignedDriver?.verification_status || "").trim().toLowerCase() === "verified";
+                                    const assignedDriverLicenceCurrent = Boolean(
+                                        assignedDriver?.licence_expiry &&
+                                        selectedTrip.trip_date &&
+                                        assignedDriver.licence_expiry >= String(selectedTrip.trip_date).slice(0, 10)
+                                    );
+
                                     return (
                                         <div className="gps-section">
                                             <div className="section-heading">
@@ -204,24 +215,56 @@ export default function TrackingPage({ loadTrackingTrips, trackingLoading, track
                                                                 : "an unrecorded time"}.
                                                         </p>
                                                         <p>
-                                                            Licence valid:{" "}
-                                                            <strong>{selectedTripDetails.safetyCheck.licence_valid ? "Yes" : "No"}</strong>
+                                                            Recorded licence result:{" "}
+                                                            <strong>{selectedTripDetails.safetyCheck.licence_valid ? "Valid" : "Invalid — requires re-check"}</strong>
                                                             {" · "}Vehicle inspection recorded:{" "}
                                                             <strong>{selectedTripDetails.safetyCheck.inspection_recorded ? "Yes" : "No"}</strong>
                                                         </p>
+                                                        {assignedDriver ? (
+                                                            <p className="muted">
+                                                                Current driver profile: {assignedDriver.verification_status || "Unverified"}
+                                                                {" · "}Licence expiry: {assignedDriver.licence_expiry || "Not recorded"}
+                                                            </p>
+                                                        ) : (
+                                                            <p className="muted">
+                                                                The assigned driver's current profile could not be loaded. Refresh the driver list before reviewing safety.
+                                                            </p>
+                                                        )}
                                                         {selectedTrip.state === "scheduled" &&
-                                                            selectedTripDetails.safetyCheck.licence_valid === true &&
-                                                            selectedTripDetails.safetyCheck.inspection_recorded === true && (
-                                                            <button
-                                                                type="button"
-                                                                className="primary-button"
-                                                                onClick={confirmSelectedTripSafety}
-                                                                disabled={safetyConfirmationBusy}
-                                                            >
-                                                                {safetyConfirmationBusy
-                                                                    ? "Confirming..."
-                                                                    : "Confirm safety declaration"}
-                                                            </button>
+                                                            selectedTripDetails.safetyCheck.inspection_recorded === true &&
+                                                            assignedDriver &&
+                                                            assignedDriverVerified &&
+                                                            assignedDriverLicenceCurrent && (
+                                                            <>
+                                                                {!selectedTripDetails.safetyCheck.licence_valid && (
+                                                                    <p className="alert info">
+                                                                        The saved declaration contains an outdated licence result. The confirmation request will re-check the assigned driver's current verified profile and licence expiry on the server before allowing confirmation.
+                                                                    </p>
+                                                                )}
+                                                                <button
+                                                                    type="button"
+                                                                    className="primary-button"
+                                                                    onClick={confirmSelectedTripSafety}
+                                                                    disabled={safetyConfirmationBusy}
+                                                                >
+                                                                    {safetyConfirmationBusy
+                                                                        ? "Checking and confirming..."
+                                                                        : "Re-check licence and confirm safety"}
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                        {selectedTrip.state === "scheduled" &&
+                                                            selectedTripDetails.safetyCheck.inspection_recorded !== true && (
+                                                            <p className="alert error">
+                                                                Confirmation is unavailable until the driver records a completed vehicle inspection.
+                                                            </p>
+                                                        )}
+                                                        {selectedTrip.state === "scheduled" &&
+                                                            selectedTripDetails.safetyCheck.inspection_recorded === true &&
+                                                            (!assignedDriver || !assignedDriverVerified || !assignedDriverLicenceCurrent) && (
+                                                            <p className="alert error">
+                                                                Safety cannot be confirmed. Check that the assigned driver has a verified profile and a licence valid on the trip date.
+                                                            </p>
                                                         )}
                                                     </>
                                                 )}
