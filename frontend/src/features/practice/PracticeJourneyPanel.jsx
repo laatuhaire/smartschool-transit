@@ -66,22 +66,22 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
     }
 
     function start() {
-        commit(startPracticeJourney(readPracticeJourney(), Date.now()));
+        commit(startPracticeJourney(readPracticeJourney(), now));
     }
 
     function pause() {
-        commit(pausePracticeJourney(readPracticeJourney(), Date.now()));
+        commit(pausePracticeJourney(readPracticeJourney(), now));
     }
 
     function reset() {
-        commit(resetPracticeJourney(readPracticeJourney(), Date.now()));
+        commit(resetPracticeJourney(readPracticeJourney(), now));
         setAbsenceReason("");
         setIncidentDescription("");
     }
 
     function recordOutcome(outcome) {
         const latest = readPracticeJourney();
-        const next = recordPracticeStop(latest, outcome, absenceReason, Date.now());
+        const next = recordPracticeStop(latest, outcome, absenceReason, now);
         if (next !== latest) {
             commit(next);
             setAbsenceReason("");
@@ -91,7 +91,7 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
     function submitIncident(event) {
         event.preventDefault();
         const latest = readPracticeJourney();
-        const next = reportPracticeIncident(latest, incidentType, incidentDescription, Date.now());
+        const next = reportPracticeIncident(latest, incidentType, incidentDescription, now);
         if (next !== latest) {
             commit(next);
             setIncidentDescription("");
@@ -103,7 +103,7 @@ export default function PracticeJourneyPanel({ role = "", schoolLocation = null 
         const outcome = String(managementOutcome[incident.id] || "").trim();
         const message = String(guardianMessage[incident.id] || "").trim();
         const latest = readPracticeJourney();
-        const next = resolvePracticeIncident(latest, incident.id, outcome, message, Date.now());
+        const next = resolvePracticeIncident(latest, incident.id, outcome, message, now);
         if (next !== latest) commit(next);
     }
 
