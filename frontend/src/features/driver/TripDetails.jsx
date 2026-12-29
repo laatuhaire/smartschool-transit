@@ -79,7 +79,9 @@ export default function TripDetails({
     const incidents = details?.incidents ?? [];
     const direction = details?.direction ?? "AM";
     const [absenceReasons, setAbsenceReasons] = useState({});
-    const [incidentType, setIncidentType] = useState("vehicle_breakdown");
+    const [incidentType, setIncidentType] = useState("traffic_delay");
+    const [incidentDescription, setIncidentDescription] = useState("");
+    const [estimatedDelay, setEstimatedDelay] = useState("");
     const stopEventsByStudent = new Map(
         stopEvents.map(event => [Number(event.student_id), event])
     );
@@ -368,19 +370,50 @@ export default function TripDetails({
                             className="incident-form"
                             onSubmit={event => {
                                 event.preventDefault();
-                                onReportIncident(incidentType);
+                                onReportIncident({
+                                    incident_type: incidentType,
+                                    description: incidentDescription,
+                                    estimated_delay_minutes: estimatedDelay === "" ? null : Number(estimatedDelay)
+                                });
+                                setIncidentDescription("");
+                                setEstimatedDelay("");
                             }}
                         >
-                            <label htmlFor="incident-type">Incident type</label>
-                            <input
+                            <label htmlFor="incident-type">What happened?</label>
+                            <select
                                 id="incident-type"
-                                type="text"
-                                maxLength={20}
                                 value={incidentType}
                                 onChange={event => setIncidentType(event.target.value)}
                                 required
+                            >
+                                <option value="traffic_delay">Traffic or road delay</option>
+                                <option value="vehicle_breakdown">Vehicle breakdown</option>
+                                <option value="driver_emergency">Driver emergency</option>
+                                <option value="other">Other disruption</option>
+                            </select>
+                            <label htmlFor="incident-description">Details for transport management</label>
+                            <textarea
+                                id="incident-description"
+                                rows={2}
+                                maxLength={1000}
+                                value={incidentDescription}
+                                onChange={event => setIncidentDescription(event.target.value)}
+                                placeholder="Describe the situation and the students affected."
                             />
-                            <button type="submit" className="secondary-button" disabled={busy || !incidentType.trim()}>
+                            {incidentType === "traffic_delay" && (
+                                <label htmlFor="estimated-delay">
+                                    Estimated delay (minutes, if known)
+                                    <input
+                                        id="estimated-delay"
+                                        type="number"
+                                        min="0"
+                                        max="1440"
+                                        value={estimatedDelay}
+                                        onChange={event => setEstimatedDelay(event.target.value)}
+                                    />
+                                </label>
+                            )}
+                            <button type="submit" className="secondary-button" disabled={busy}>
                                 Report incident
                             </button>
                         </form>
@@ -412,6 +445,12 @@ export default function TripDetails({
                         </button>
                     </section>
                 </>
+            )}
+
+            {trip.state === "interrupted" && (
+                <div className="alert error">
+                    This trip is temporarily paused following a reported breakdown or driver emergency. Keep students safe and wait for transport management to arrange the next step.
+                </div>
             )}
 
             {trip.state === "completed" && (
