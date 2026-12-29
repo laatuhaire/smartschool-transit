@@ -14,6 +14,7 @@ export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState
         .filter(validPoint)
         .slice()
         .sort((a, b) => Number(a.sequence_number) - Number(b.sequence_number)), [routeStops]);
+    const mapStops = useMemo(() => stops.map((stop, index) => ({ ...stop, sequence_number: stop.sequence_number ?? index + 1 })), [stops]);
     const directionsPoints = [ ...(validPoint(gpsLocation) ? [gpsLocation] : []), ...stops ];
     const directionsRoute = directionsPoints.map(point => `${Number(point.latitude).toFixed(6)},${Number(point.longitude).toFixed(6)}`).join(";");
     const directionsUrl = directionsPoints.length > 1
@@ -39,7 +40,7 @@ export default function DriverRouteMap({ routeStops = [], gpsLocation, tripState
                 origin={validPoint(gpsLocation) ? gpsLocation : null}
                 originLabel="Current genuine vehicle position"
                 showOriginMarker={false}
-                stops={stops.map((stop, index) => ({ ...stop, sequence_number: stop.sequence_number ?? index + 1 }))}
+                stops={mapStops}
                 vehiclePosition={gpsLocation}
                 vehicleLabel="Genuine device GPS"
                 simulated={false}
