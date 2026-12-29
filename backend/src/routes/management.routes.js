@@ -311,6 +311,35 @@ function createManagementRouter(models) {
         }
     });
 
+    // SCHOOL DETAILS
+    // Return the registered school location so maps work for schools anywhere in Uganda.
+    router.get("/schools/:schoolId", async (req, res) => {
+        try {
+            const schoolId = Number(req.params.schoolId);
+
+            if (!schoolAllowed(req, schoolId)) {
+                return res.status(403).json({ message: "You cannot access this school's details." });
+            }
+
+            const school = await models.School.findByPk(schoolId);
+            if (!school) {
+                return res.status(404).json({ message: "School not found." });
+            }
+
+            return res.json({
+                data: {
+                    id: school.id,
+                    name: school.name,
+                    latitude: school.latitude,
+                    longitude: school.longitude,
+                    operating_radius_km: school.operating_radius_km
+                }
+            });
+        } catch (error) {
+            return sendError(res, error);
+        }
+    });
+
     // SCHOOL SETTINGS
 
     router.get("/schools/:schoolId/settings", async (req, res) => {
