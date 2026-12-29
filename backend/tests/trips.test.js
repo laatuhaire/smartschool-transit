@@ -77,7 +77,8 @@ function createMockModels(options = {}) {
     const route = record({
         id: 1,
         plan_id: 1,
-        vehicle_id: 1
+        vehicle_id: 1,
+        seats_used: 3
     });
 
     const driver = record({
@@ -91,7 +92,16 @@ function createMockModels(options = {}) {
     const vehicle = record({
         id: 1,
         school_id: 10,
-        status: options.vehicleStatus ?? "active"
+        status: options.vehicleStatus ?? "active",
+        passenger_seats: 14,
+        update: async function (updates) { Object.assign(this, updates); return this; }
+    });
+    const replacementVehicle = record({
+        id: 2,
+        school_id: 10,
+        status: "active",
+        passenger_seats: options.replacementVehicleSeats ?? 14,
+        update: async function (updates) { Object.assign(this, updates); return this; }
     });
 
     return {
@@ -141,7 +151,8 @@ function createMockModels(options = {}) {
 
         Vehicle: {
             findByPk: async id =>
-                Number(id) === vehicle.id ? vehicle : null
+                Number(id) === vehicle.id ? vehicle :
+                Number(id) === replacementVehicle.id ? replacementVehicle : null
         },
 
         Plan: {
