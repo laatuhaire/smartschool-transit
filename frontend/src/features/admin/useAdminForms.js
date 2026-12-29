@@ -378,6 +378,7 @@ export default function useAdminForms({ session, schoolId, isSystemAdmin, state,
         setGuardians([]);
         setPickupPoints([]);
         setGuardianForm(emptyGuardian());
+        setGuardianAccountForm(emptyGuardianAccount());
         setPickupPointForm(emptyPickupPoint());
         setEditingPickupPoint(null);
         clearFeedback();
@@ -521,6 +522,9 @@ export default function useAdminForms({ session, schoolId, isSystemAdmin, state,
         if (!selectedStudent) return;
         if (!window.confirm("Unlink this guardian from the selected student?")) return;
 
+        if (Number(guardianAccountForm.guardian_id) === Number(guardianId)) {
+            setGuardianAccountForm(emptyGuardianAccount());
+        }
         clearFeedback();
 
         try {
