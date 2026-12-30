@@ -62,6 +62,8 @@ export default function TripDetails({
     details,
     schoolLocation,
     onRefresh,
+    refreshing = false,
+    refreshMessage = "",
     onSafetyCheck,
     onStartTrip,
     busy,
@@ -488,8 +490,8 @@ export default function TripDetails({
                             <span>Reported {formatDateTime(incident.reported_at)}</span>
                         </article>
                     ))}
-                    <button type="button" className="text-button" onClick={onRefresh} disabled={busy}>
-                        Refresh trip status
+                    <button type="button" className="text-button" onClick={onRefresh} disabled={busy || refreshing}>
+                        {refreshing ? "Refreshing..." : "Refresh trip status"}
                     </button>
                 </section>
             )}
@@ -501,9 +503,10 @@ export default function TripDetails({
             )}
 
             <div className="panel-footer">
-                <button className="text-button" onClick={onRefresh} disabled={busy}>
-                    Refresh trip details
+                <button type="button" className="text-button" onClick={onRefresh} disabled={busy || refreshing}>
+                    {refreshing ? "Refreshing..." : "Refresh trip details"}
                 </button>
+                {refreshMessage && <p className="muted small-text" role="status">{refreshMessage}</p>}
             </div>
         </section>
     );
