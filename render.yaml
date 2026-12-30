@@ -12,7 +12,7 @@ services:
     name: smartschool-transit-api
     runtime: image
     image:
-      url: ghcr.io/laatuhaire/smartschool-transit-backend:sha-58c8c67ef0e2d01ee3cead1cf117282fdaca74dd
+      url: ghcr.io/laatuhaire/smartschool-transit-backend:sha-4407bb50e415238da5035d162c2592a36794c72f
       creds:
         fromRegistryCreds:
           name: ghcr
@@ -34,7 +34,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
-        value: 15m
+        value: 60m
       - key: CORS_ORIGINS
         value: https://smartschool-transit-web.onrender.com
 
@@ -42,7 +42,7 @@ services:
     name: smartschool-transit-web
     runtime: image
     image:
-      url: ghcr.io/laatuhaire/smartschool-transit-frontend:sha-58c8c67ef0e2d01ee3cead1cf117282fdaca74dd
+      url: ghcr.io/laatuhaire/smartschool-transit-frontend:sha-4407bb50e415238da5035d162c2592a36794c72f
       creds:
         fromRegistryCreds:
           name: ghcr
