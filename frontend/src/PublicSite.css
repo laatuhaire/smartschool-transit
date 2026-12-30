@@ -396,7 +396,7 @@
   overflow:hidden;
   background:
     linear-gradient(100deg,rgba(16,42,67,.96),rgba(16,42,67,.83) 55%,rgba(16,42,67,.48)),
-    url("https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/School_costa.jpg/1280px-School_costa.jpg") center 48%/cover;
+    url("https://commons.wikimedia.org/wiki/Special:FilePath/School_costa.jpg?width=1280") center 48%/cover;
   color:#fff;
 }
 .sst-about-hero .sst-kicker { color:#f2c66b; }
