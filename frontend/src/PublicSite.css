@@ -364,3 +364,52 @@
   .sst-photo-hero .sst-hero-actions .sst-button { width:100%; }
   .sst-hero-photo-credit { left:18px; right:18px; max-width:none; text-align:left; font-size:9px; }
 }
+
+
+/* Public pages share the same navy, teal and warm-gold identity as the workspaces */
+.sst-public-site {
+  --sst-navy:#102a43;
+  --sst-teal:#0e817f;
+  --sst-blue:#176b87;
+  --sst-gold:#f2b84b;
+  color:#243b53;
+}
+.sst-public-header { border-bottom:1px solid #e1e9ee; box-shadow:0 4px 18px rgba(16,42,67,.045); }
+.sst-brand-mark { background:#0e817f; }
+.sst-public-nav button.active { color:#0e817f; }
+.sst-public-nav button.active::after { background:#f2b84b; }
+.sst-button-primary { background:#0e817f; border-color:#0e817f; }
+.sst-button-primary:hover { background:#096d6c; border-color:#096d6c; }
+.sst-button-orange { background:#f2b84b; border-color:#f2b84b; color:#102a43; }
+.sst-button-orange:hover { background:#e5a92f; border-color:#e5a92f; }
+.sst-kicker i { background:#f2b84b; }
+.sst-quick-links button:hover,.sst-feature-card:hover { border-color:#9bcac5; box-shadow:0 12px 28px rgba(16,42,67,.08); }
+.sst-announcement { background:linear-gradient(110deg,#102a43,#14536a); }
+.sst-announcement-tag { color:#f2c66b; }
+.sst-feature-card { border-color:#dce6ed; border-radius:15px; }
+.sst-feature-card>span { background:#e8f4f2; color:#0e817f; }
+.sst-steps-grid article { border-color:#dce6ed; }
+.sst-steps-grid article>span { background:#e8f4f2; color:#0e817f; }
+.sst-cta-section { border-color:#dce6ed; background:#f1f7f8; border-radius:18px; }
+.sst-about-hero {
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(100deg,rgba(16,42,67,.96),rgba(16,42,67,.83) 55%,rgba(16,42,67,.48)),
+    url("https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/School_costa.jpg/1280px-School_costa.jpg") center 48%/cover;
+  color:#fff;
+}
+.sst-about-hero .sst-kicker { color:#f2c66b; }
+.sst-about-hero h1 { color:#fff; max-width:850px; }
+.sst-about-hero p { color:#edf5f8; max-width:700px; }
+.sst-about-intro { gap:clamp(30px,6vw,90px); }
+.sst-about-intro h2,.sst-about-detail h2 { color:#102a43; }
+.sst-about-values { background:#f1f6f8; }
+.sst-about-value-grid article { border:1px solid #dce6ed; border-radius:14px; background:#fff; box-shadow:0 7px 22px rgba(16,42,67,.035); }
+.sst-about-value-grid article>span { color:#0e817f; }
+.sst-about-checklist li::marker { color:#0e817f; }
+.sst-public-footer { background:#102a43; }
+.sst-footer-contact strong { color:#f2c66b; }
+@media(max-width:700px) {
+  .sst-about-hero { background-position:58% center; }
+}
