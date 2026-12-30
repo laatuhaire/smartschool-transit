@@ -337,6 +337,7 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
 
                                     <section className="admin-edit-form">
                                         <h3>Pickup points saved for {selectedStudent.full_name}</h3>
+                                        <p className="muted">Choose <strong>Edit pickup point</strong> to change an existing location without creating a duplicate. Use the form below to add an additional pickup point.</p>
 
                                         {pickupPointsLoading ? (
                                             <p className="muted">Loading pickup points...</p>
@@ -367,7 +368,7 @@ export default function StudentsPage({ students, editingStudent, handleStudentSu
                                                                         className="table-action"
                                                                         onClick={() => startPickupPointEdit(point)}
                                                                     >
-                                                                        Edit
+                                                                        Edit pickup point
                                                                     </button>
                                                                 </td>
                                                             </tr>
