@@ -690,3 +690,32 @@
   .sidebar { background:linear-gradient(90deg,#102a43,#123b52); }
   .main-content { background:var(--sst-canvas); }
 }
+
+/* Verified workspace components: cohesive school-transport visual system */
+.workspace-grid { gap:22px; align-items:start; }
+.trips-panel,.details-panel { background:#fff; border:1px solid #dce6ed; border-radius:16px; box-shadow:0 8px 26px rgba(16,42,67,.045); }
+.section-heading { gap:14px; }
+.section-heading h2,.section-heading h3 { color:#102a43; }
+.trip-list { gap:10px; }
+.trip-card { border:1px solid #e0e9ee; border-radius:12px; padding:15px; transition:border-color .18s ease,background .18s ease,box-shadow .18s ease; }
+.trip-card:hover { border-color:#9bcac5; box-shadow:0 5px 16px rgba(16,42,67,.05); }
+.trip-card.selected { border-color:#0e817f; background:#eff8f6; box-shadow:inset 3px 0 0 #0e817f; }
+.trip-number { color:#102a43; font-size:15px; }
+.status-pill { border-radius:999px; font-weight:700; letter-spacing:.1px; }
+.status-scheduled { background:#fff3d9; color:#79520b; }
+.status-in_progress { background:#e5f2f8; color:#176b87; }
+.status-completed { background:#e5f4ed; color:#176b4d; }
+.detail-grid { gap:12px; }
+.detail-item { border:1px solid #e3ebf0; border-radius:12px; background:#f6f9fb; padding:14px; }
+.detail-item strong { color:#102a43; }
+.primary-button { background:#0e817f; border-radius:9px; font-weight:700; }
+.primary-button:hover:not(:disabled) { background:#096d6c; }
+.secondary-button { border:1px solid #cbdce3; border-radius:9px; background:#f1f6f8; color:#15566b; }
+.start-button { background:#0e817f; }
+.empty-icon { background:#e8f4f2; color:#0e817f; }
+.alert { border-radius:11px; }
+@media(max-width:780px) {
+ .app-shell { grid-template-columns:1fr; }
+ .main-content { padding:22px 16px; }
+ .workspace-grid { grid-template-columns:1fr; }
+}
