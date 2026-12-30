@@ -216,20 +216,11 @@ Do not treat mocked model tests as proof of a live production database integrati
 
 ## GHCR and production deployment
 
-The intended hosted architecture uses two independently versioned images:
+The backend and frontend are published as separate GHCR images after successful main-branch builds. Images receive immutable `sha-<full-commit-sha>` tags; pushed version tags such as `v1.2.3` also publish semantic-version tags. The `latest` tag is reserved for successful builds from `main`.
 
-- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-<full-commit-sha>`
-- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-<full-commit-sha>`
+The existing `docker-compose.production.yml` pulls these images and expects externally managed PostgreSQL and MongoDB Atlas. It does not create production database containers.
 
-The workflow also updates a `latest` convenience tag. Deploy the immutable `sha-<full-commit-sha>` tag, not `latest` alone.
-
-The production Compose reference is `docker-compose.production.yml`. It expects externally managed PostgreSQL and MongoDB Atlas; it does not create production database containers. Set the required values through protected deployment environment settings, including:
-- `BACKEND_IMAGE`, `FRONTEND_IMAGE`, `API_UPSTREAM`
-- `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-- `MONGODB_ATLAS_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`
-- `CORS_ORIGINS` containing the exact HTTPS frontend origin(s)
-
-Render deployment and production database smoke tests are not complete until actual service URLs, image SHAs, health responses and database read/write checks are recorded in Sprint 6 issues #87â€“#89.
+See [Docker images, CI/CD and deployment instructions](docs/DEVOPS.md) for the actual workflow triggers, image tags, required environment variables, GHCR access, production Compose commands and Render deployment steps. Render deployment and production database smoke tests remain unverified until the published image SHAs, service health responses and database read/write checks are recorded.
 
 ### Free-tier limitations
 
@@ -256,9 +247,4 @@ Render's free web services spin down after 15 minutes without inbound traffic an
 
 ## Container images (GHCR)
 
-The backend and frontend are built as separate images by `.github/workflows/publish-images.yml`. Pull requests run backend tests, frontend lint/build and both Docker image builds without publishing. A successful push to `main` (or a manual run on `main`) publishes both images to GitHub Container Registry using the source commit SHA as the immutable traceability tag, plus a convenience `latest` tag.
-
-- Backend: `ghcr.io/laatuhaire/smartschool-transit-backend:sha-<commit-sha>`
-- Frontend: `ghcr.io/laatuhaire/smartschool-transit-frontend:sha-<commit-sha>`
-
-Replace `<commit-sha>` with the full Git commit SHA shown in the successful workflow run. The workflow uses the repository-scoped `GITHUB_TOKEN` with package-write permission; no separate registry password is committed. For Render image deployment, make both packages public in GitHub Packages or configure supported private-registry credentials in Render. Do not assume package visibility is automatically made public by the build workflow.
+The workflow configuration and complete pull, authentication, version-tag, production Compose and Render instructions are maintained in [docs/DEVOPS.md](docs/DEVOPS.md). GHCR publication must be confirmed from a successful GitHub Actions run; this repository does not claim that a Render deployment has occurred.
