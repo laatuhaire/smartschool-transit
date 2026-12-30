@@ -159,7 +159,7 @@ export default function PublicSite({ onLogin, onRegister }) {
         <div className="sst-hero-photo-stack">
           <img className="sst-hero-photo sst-photo-one" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/School_costa.jpg/1280px-School_costa.jpg" alt="A school bus used to transport learners in Uganda" />
           <img className="sst-hero-photo sst-photo-two" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/School_van.jpg/1280px-School_van.jpg" alt="A private school transport van in Uganda" />
-          <img className="sst-hero-photo sst-photo-three" src="https://www.redrockjuniorschool.com/media/1328/school_van-min.jpg" alt="A school van helping children board for their journey" />
+          <img className="sst-hero-photo sst-photo-three" src="https://stcatherinejuniorschool.com/images/IMG-20251113-WA0074.jpg" alt="A school van helping children board for their journey" />
         </div>
         <div className="sst-hero-shade" />
         <div className="sst-public-container sst-photo-hero-content">
@@ -170,7 +170,7 @@ export default function PublicSite({ onLogin, onRegister }) {
             <div className="sst-hero-actions"><button className="sst-button sst-button-orange" onClick={() => setLoginOpen(true)}>Access your workspace <span>→</span></button><button className="sst-button sst-button-photo-outline" onClick={() => navigate("about")}>Discover SmartSchool Transit</button></div>
             <div className="sst-hero-proof"><b>✓</b> Designed around morning pickup and evening drop-off</div>
           </div>
-          <div className="sst-hero-photo-credit">Photographs: <a href="https://commons.wikimedia.org/wiki/File:School_costa.jpg" target="_blank" rel="noreferrer">Tumwinekenneth</a>, <a href="https://commons.wikimedia.org/wiki/File:School_van.jpg" target="_blank" rel="noreferrer">Douglaseru</a> (CC BY-SA 4.0), and <a href="https://www.redrockjuniorschool.com/news/" target="_blank" rel="noreferrer">Red Rock Junior School</a>.</div>
+          <div className="sst-hero-photo-credit">Photographs: <a href="https://commons.wikimedia.org/wiki/File:School_costa.jpg" target="_blank" rel="noreferrer">Tumwinekenneth</a>, <a href="https://commons.wikimedia.org/wiki/File:School_van.jpg" target="_blank" rel="noreferrer">Douglaseru</a> (CC BY-SA 4.0), and <a href="https://stcatherinejuniorschool.com/gallery" target="_blank" rel="noreferrer">St. Catherine Junior School</a>.</div>
         </div>
         <div className="sst-photo-dots" aria-hidden="true"><span/><span/><span/></div>
       </section>
