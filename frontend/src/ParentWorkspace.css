@@ -76,3 +76,19 @@
     .parent-alert { align-items:stretch; flex-direction:column; }
     .parent-alert button { width:100%; }
 }
+
+
+/* Family workspace — warm, welcoming extension of the main SST palette */
+.parent-workspace { background:#f3f7fa; }
+.parent-header { background:linear-gradient(105deg,#102a43 0%,#123b52 100%); }
+.parent-brand-mark { background:#0e817f; border-radius:13px; }
+.parent-main { padding-top:42px; }
+.parent-card-eyebrow { color:#0e817f; }
+.parent-student-card { border-color:#dce6ed; border-radius:15px; box-shadow:0 8px 24px rgba(16,42,67,.045); }
+.parent-student-heading h2,.parent-welcome h1 { color:#102a43; }
+.parent-journey-section { border-color:#d5e6e4; background:#f1f8f7; }
+.parent-journey-status { background:#dff1eb; color:#176b4d; }
+.parent-pickup-list li { border-color:#e0e9ee; background:#fff; }
+.parent-refresh-button,.parent-alert button,.parent-edit-location { border-radius:9px; color:#0e817f; }
+.parent-location-submit { border-color:#0e817f; background:#0e817f; }
+.parent-information-note { border-color:#dce6ed; border-radius:12px; background:#fff; }
