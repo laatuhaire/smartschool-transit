@@ -157,8 +157,8 @@ export default function PublicSite({ onLogin, onRegister }) {
     {page === "home" ? <main>
       <section className="sst-hero sst-photo-hero" aria-label="School transport in Uganda">
         <div className="sst-hero-photo-stack">
-          <img className="sst-hero-photo sst-photo-one" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/School_costa.jpg/1280px-School_costa.jpg" alt="A school bus used to transport learners in Uganda" />
-          <img className="sst-hero-photo sst-photo-two" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/School_van.jpg/1280px-School_van.jpg" alt="A private school transport van in Uganda" />
+          <img className="sst-hero-photo sst-photo-one" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/School_costa.jpg/1280px-School_costa.jpg" alt="A school bus used to transport learners in Uganda" />
+          <img className="sst-hero-photo sst-photo-two" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/School_van.jpg/1280px-School_van.jpg" alt="A private school transport van in Uganda" />
           <img className="sst-hero-photo sst-photo-three" src="https://www.redrockjuniorschool.com/media/1328/school_van-min.jpg" alt="A school van helping children board for their journey" />
         </div>
         <div className="sst-hero-shade" />
