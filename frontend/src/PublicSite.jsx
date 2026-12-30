@@ -155,17 +155,25 @@ export default function PublicSite({ onLogin, onRegister }) {
       <div className="sst-header-actions"><button className="sst-button sst-button-outline" onClick={() => setRegisterOpen(true)}>Create account</button><button className="sst-button sst-button-primary sst-header-login" onClick={() => setLoginOpen(true)}>Log in <span>↗</span></button></div>
     </div></header>
     {page === "home" ? <main>
-      <section className="sst-hero"><div className="sst-public-container sst-hero-grid"><div className="sst-hero-copy">
-        <span className="sst-kicker"><i /> SCHOOL TRANSPORT, CONNECTED</span><h1>Every school journey deserves a <em>better plan.</em></h1>
-        <p>SmartSchool Transit helps primary schools organise student transport, coordinate drivers and vehicles, plan routes and keep the right people informed.</p>
-        <div className="sst-hero-actions"><button className="sst-button sst-button-orange" onClick={() => navigate("about")}>Read more <span>→</span></button><button className="sst-button sst-button-outline" onClick={() => setLoginOpen(true)}>Access your workspace</button></div>
-        <div className="sst-hero-proof"><b>✓</b> One coordinated workspace for school teams and families</div>
-      </div><div className="sst-hero-art" aria-label="Illustration of a school minibus travelling to school">
-        <div className="sst-art-sun"/><div className="sst-art-cloud cloud-one"/><div className="sst-art-cloud cloud-two"/><div className="sst-route-line"/>
-        <div className="sst-art-pin pin-one">⌖</div><div className="sst-art-pin pin-two">⌖</div><div className="sst-school-building"><span>🏫</span><small>SCHOOL</small></div>
-        <div className="sst-bus"><div className="sst-bus-sign">SCHOOL BUS</div><div className="sst-bus-windows"><i/><i/><i/></div><div className="sst-bus-front"/><b className="wheel wheel-a"/><b className="wheel wheel-b"/></div>
-        <div className="sst-art-caption">● Planned journeys. Clearer coordination.</div>
-      </div></div></section>
+      <section className="sst-hero sst-photo-hero" aria-label="School transport in Uganda">
+        <div className="sst-hero-photo-stack">
+          <img className="sst-hero-photo sst-photo-one" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/School_costa.jpg/1280px-School_costa.jpg" alt="A school bus used to transport learners in Uganda" />
+          <img className="sst-hero-photo sst-photo-two" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/School_van.jpg/1280px-School_van.jpg" alt="A private school transport van in Uganda" />
+          <img className="sst-hero-photo sst-photo-three" src="https://www.redrockjuniorschool.com/media/1328/school_van-min.jpg" alt="A school van helping children board for their journey" />
+        </div>
+        <div className="sst-hero-shade" />
+        <div className="sst-public-container sst-photo-hero-content">
+          <div className="sst-hero-copy">
+            <span className="sst-kicker"><i /> SCHOOL TRANSPORT, CONNECTED</span>
+            <h1>Better organised journeys. <em>More confident school days.</em></h1>
+            <p>SmartSchool Transit helps primary schools coordinate students, drivers, vehicles, pickup points and daily journeys in one practical workspace.</p>
+            <div className="sst-hero-actions"><button className="sst-button sst-button-orange" onClick={() => setLoginOpen(true)}>Access your workspace <span>→</span></button><button className="sst-button sst-button-photo-outline" onClick={() => navigate("about")}>Discover SmartSchool Transit</button></div>
+            <div className="sst-hero-proof"><b>✓</b> Designed around morning pickup and evening drop-off</div>
+          </div>
+          <div className="sst-hero-photo-credit">Photographs: <a href="https://commons.wikimedia.org/wiki/File:School_costa.jpg" target="_blank" rel="noreferrer">Tumwinekenneth</a>, <a href="https://commons.wikimedia.org/wiki/File:School_van.jpg" target="_blank" rel="noreferrer">Douglaseru</a> (CC BY-SA 4.0), and <a href="https://www.redrockjuniorschool.com/news/" target="_blank" rel="noreferrer">Red Rock Junior School</a>.</div>
+        </div>
+        <div className="sst-photo-dots" aria-hidden="true"><span/><span/><span/></div>
+      </section>
       <section className="sst-quick-links sst-public-container">
         <button onClick={() => navigate("about")}><span>🏫</span><strong>For schools</strong><small>Organise transport operations</small><b>Explore →</b></button>
         <button onClick={() => navigate("about")}><span>👨‍👩‍👧</span><strong>For families</strong><small>Access linked child information</small><b>Explore →</b></button>
