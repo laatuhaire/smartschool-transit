@@ -651,3 +651,42 @@
     }
 }
 
+
+
+/* Shared SmartSchool Transit visual language — public site and staff workspace */
+:root {
+  --sst-navy: #102a43;
+  --sst-blue: #176b87;
+  --sst-teal: #0e817f;
+  --sst-gold: #f2b84b;
+  --sst-ink: #243b53;
+  --sst-muted: #627d98;
+  --sst-canvas: #f3f7fa;
+  --sst-line: #dce6ed;
+}
+.app-shell { background:var(--sst-canvas); }
+.sidebar { background:linear-gradient(180deg,#102a43 0%,#123b52 100%); }
+.brand-mark { background:var(--sst-teal); border-radius:14px; }
+.nav-item { border-radius:10px; transition:background .18s ease,color .18s ease; }
+.nav-item:hover { background:rgba(255,255,255,.09); color:#fff; }
+.nav-item.active { background:rgba(14,129,127,.24); color:#fff; box-shadow:inset 3px 0 0 var(--sst-gold); }
+.main-content { background:var(--sst-canvas); }
+.topbar { margin-bottom:26px; }
+.topbar h1 { color:var(--sst-navy); font-size:clamp(25px,2.4vw,31px); letter-spacing:-.8px; }
+.eyebrow { color:var(--sst-teal); }
+.trips-panel,.details-panel { border-color:var(--sst-line); border-radius:15px; box-shadow:0 8px 26px rgba(16,42,67,.045); }
+.section-heading h2,.empty-details h2 { color:var(--sst-navy); }
+.primary-button { background:var(--sst-teal); border-radius:9px; }
+.primary-button:hover:not(:disabled) { background:#096d6c; }
+.secondary-button { border-radius:9px; background:#edf4f6; color:#15566b; }
+.icon-button { border-radius:10px; }
+.trip-card { border-radius:11px; }
+.trip-card:hover,.trip-card.selected { border-color:var(--sst-teal); background:#eff9f7; }
+.status-scheduled { background:#fff3d9; color:#79520b; }
+.status-completed { background:#e5f2f8; color:#176b87; }
+.detail-item { border-radius:10px; background:#f3f7fa; }
+.empty-icon { background:#e5f3f2; color:var(--sst-teal); }
+@media(max-width:780px) {
+  .sidebar { background:linear-gradient(90deg,#102a43,#123b52); }
+  .main-content { background:var(--sst-canvas); }
+}
