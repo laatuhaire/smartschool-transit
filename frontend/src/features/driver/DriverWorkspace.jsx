@@ -9,6 +9,8 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
     const [details, setDetails] = useState(null);
     const [loadingTrips, setLoadingTrips] = useState(false);
     const [busy, setBusy] = useState(false);
+    const [refreshingDetails, setRefreshingDetails] = useState(false);
+    const [refreshMessage, setRefreshMessage] = useState("");
     const [error, setError] = useState("");
     const [inspectionRecorded, setInspectionRecorded] = useState(false);
 
@@ -103,7 +105,11 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
     }, [trips, selectedTrip, openTrip]);
 
     async function refreshDetails() {
-        if (!selectedTrip || !session) return;
+        if (!selectedTrip || !session || refreshingDetails) return;
+
+        setRefreshingDetails(true);
+        setRefreshMessage("");
+        setError("");
 
         try {
             const data = await apiRequest(
@@ -115,8 +121,12 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
             setSelectedTrip(data.trip);
 
             await loadTrips(session.token);
+            setRefreshMessage("Trip details refreshed successfully.");
         } catch (requestError) {
             setError(requestError.message);
+            setRefreshMessage("");
+        } finally {
+            setRefreshingDetails(false);
         }
     }
 
@@ -427,6 +437,8 @@ export default function DriverWorkspace({ session, onLogout, sessionWarning = fa
                                 details={details}
                                 schoolLocation={schoolLocation}
                                 onRefresh={refreshDetails}
+                                refreshing={refreshingDetails}
+                                refreshMessage={refreshMessage}
                                 onSafetyCheck={submitSafetyCheck}
                                 onStartTrip={startTrip}
                                 busy={busy}
