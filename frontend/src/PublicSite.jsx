@@ -105,7 +105,7 @@ function RegisterDialog({ onClose, onRegister, onRegisterSchool }) {
       <h2 id="sst-register-title">Create an account</h2>
       <p className="sst-muted">Join an existing school or register a new school and its System Administrator account.</p>
       <div className="sst-registration-choice"><button type="button" className={!newSchool ? "active" : ""} onClick={() => { setNewSchool(false); setError(""); }}>Join an existing school</button><button type="button" className={newSchool ? "active" : ""} onClick={() => { setNewSchool(true); setError(""); }}>Register a new school</button></div>
-      {success ? <div className="sst-register-success" role="status"><strong>Registration submitted</strong><p>{success}</p><button type="button" className="sst-button sst-button-primary" onClick={onClose}>Return to home</button></div> : <form className="sst-login-form" onSubmit={submit}>
+      {success ? <div className="sst-register-success" role="status"><strong>{newSchool ? "School registered" : "Registration submitted"}</strong><p>{success}</p><button type="button" className="sst-button sst-button-primary" onClick={onClose}>Return to home</button></div> : <form className="sst-login-form" onSubmit={submit}>
         {!newSchool && <><label htmlFor="sst-register-role">I am registering as</label>
         <select id="sst-register-role" value={role} onChange={event => { setRole(event.target.value); setError(""); }}>
           <option value="Transport Administrator">Transport Administrator</option>
@@ -230,12 +230,12 @@ export default function PublicSite({ onLogin, onRegister, onRegisterSchool }) {
             </article>
             <article>
               <span className="sst-help-number">03</span><h3>First school and System Administrator</h3>
-              <p>The first school and its first System Administrator are created together through secure platform setup. This is a one-time provisioning step, not a public Create account option.</p>
+              <p>Any school can register through Create account → Register a new school. The school record and its first System Administrator account are created together.</p>
               <ul>
-                <li>System Administrator accounts cannot self-register from the public form.</li>
-                <li>During initial System Administrator setup, enter the school's name, map coordinates (latitude and longitude) and operating radius. SmartSchool Transit saves these details as a new school record and links the first System Administrator to that school.</li>
-                <li>This initial setup is available before the platform has its first System Administrator. Once it has been completed, the public Create account form lets people request access to an existing school; it does not create another school.</li>
-                <li>For an additional school after initial setup, the platform administrator must arrange secure provisioning.</li>
+                <li>The person registering the school becomes its first System Administrator.</li>
+                <li>Enter the school name, map coordinates (latitude and longitude), operating radius, and the administrator's name, email and password.</li>
+                <li>This process can be used for additional schools too. Each new school gets its own System Administrator and separate school-linked records.</li>
+                <li>People joining an existing school continue to choose that school from the existing-school registration option.</li>
               </ul>
             </article>
             <article>
