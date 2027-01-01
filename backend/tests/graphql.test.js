@@ -84,12 +84,12 @@ test("Transport Administrator sees only plans and trips belonging to their schoo
     assert.deepEqual(result.body.data.plans.map(item => item.id), [4]);
 });
 
-test("System Administrator can view trips and plans across schools", async () => {
+test("System Administrator can view only trips and plans for their own school", async () => {
     const credentials = token(3, "System Administrator", 20);
     const result = await graphqlRequest(createModels(), "{ trips { id } plans { id school_id } }", credentials);
     assert.equal(result.status, 200);
-    assert.deepEqual(result.body.data.trips.map(item => item.id), [9, 10]);
-    assert.deepEqual(result.body.data.plans.map(item => item.id), [4, 7]);
+    assert.deepEqual(result.body.data.trips.map(item => item.id), [10]);
+    assert.deepEqual(result.body.data.plans.map(item => item.id), [7]);
 });
 
 test("Driver sees only trips assigned to their driver profile", async () => {
