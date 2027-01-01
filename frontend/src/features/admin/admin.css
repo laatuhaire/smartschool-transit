@@ -661,3 +661,23 @@
 .dashboard-summary-card strong { color:#102a43; }
 .planning-plan-item { border-radius:11px; }
 .planning-plan-item.active { border-color:#0e817f; background:#eff9f7; }
+
+
+/* Admin records use the same warm neutrals and olive actions as the public site */
+.admin-panel,.admin-edit-form,.planning-detail,.planning-route-card { border-color:#e4d8c9; background:#fffdf9; }
+.admin-list-heading h2,.admin-edit-form h3,.planning-list h3,.planning-detail h3,.planning-route-card h5 { color:#563f31; }
+.admin-table th { background:#f0e8dc; color:#665344; }
+.admin-table td { color:#514338; border-color:#eee5d8; }
+.admin-table tbody tr:hover { background:#faf6ef; }
+.admin-navigation .nav-item.active { background:rgba(115,123,85,.16); color:#626a47; box-shadow:inset 3px 0 0 #b8895d; }
+.table-action { color:#737b55; }
+.secondary-button { border-color:#d8cbbb; background:#f7f2e9; color:#563f31; }
+.secondary-button:hover,.table-action:hover { background:#eee5d8; }
+.settings-field,.settings-field input,.settings-field select { color:#514338; }
+.settings-field input,.settings-field select { border-color:#d8cbbb; background:#fffdf9; }
+.settings-field input:focus,.settings-field select:focus { border-color:#737b55; box-shadow:0 0 0 3px rgba(115,123,85,.14); }
+.student-record-summary-card,.dashboard-summary-card { border-color:#e4d8c9; background:#fffdf9; }
+.student-record-summary-card strong,.dashboard-summary-card strong { color:#563f31; }
+.planning-plan-item { border-color:#e4d8c9; background:#fffdf9; color:#514338; }
+.planning-plan-item.active { border-color:#737b55; background:#f4f5eb; }
+.created-account { border-color:#d9dfc8; background:#f4f5eb; color:#4d5739; }
