@@ -83,8 +83,15 @@ export default function App() {
         });
     }
 
+    async function registerSchool(payload) {
+        return apiRequest("/auth/register-school", null, {
+            method: "POST",
+            body: JSON.stringify(payload),
+        });
+    }
+
     if (!session) {
-        return <PublicSite onLogin={login} onRegister={registerAccount} />;
+        return <PublicSite onLogin={login} onRegister={registerAccount} onRegisterSchool={registerSchool} />;
     }
 
     const role = session.user?.role;
