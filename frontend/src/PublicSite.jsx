@@ -151,7 +151,7 @@ export default function PublicSite({ onLogin, onRegister }) {
     <div className="sst-top-strip"><div className="sst-public-container sst-top-strip-inner"><span>BETTER COORDINATION. MORE CONFIDENT SCHOOL JOURNEYS.</span><span>Made for primary schools in Uganda 🇺🇬</span></div></div>
     <header className="sst-public-header"><div className="sst-public-container sst-header-inner">
       <button className="sst-public-brand" onClick={() => navigate("home")} aria-label="SmartSchool Transit home"><span className="sst-brand-mark">ST</span><span><strong>SmartSchool</strong><small>TRANSIT</small></span></button>
-      <nav className="sst-public-nav" aria-label="Main navigation"><button className={page === "home" ? "active" : ""} onClick={() => navigate("home")}>Home</button><button className={page === "about" ? "active" : ""} onClick={() => navigate("about")}>About</button><a href="#sst-support" onClick={() => setPage("home")}>Support</a></nav>
+      <nav className="sst-public-nav" aria-label="Main navigation"><button className={page === "home" ? "active" : ""} onClick={() => navigate("home")}>Home</button><button className={page === "about" ? "active" : ""} onClick={() => navigate("about")}>About</button><a href="#sst-help" onClick={() => setPage("home")}>Help & guides</a></nav>
       <div className="sst-header-actions"><button className="sst-button sst-button-outline" onClick={() => setRegisterOpen(true)}>Create account</button><button className="sst-button sst-button-primary sst-header-login" onClick={() => setLoginOpen(true)}>Log in <span>↗</span></button></div>
     </div></header>
     {page === "home" ? <main>
@@ -189,6 +189,53 @@ export default function PublicSite({ onLogin, onRegister }) {
         <div className="sst-steps-grid">{stages.map(([n,t,d]) => <article key={n}><span>{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div>
         <p className="sst-service-note">Designed around morning pickups and evening drop-offs. Daily attendance, absences, available seats and changing operational needs must be considered by the school team.</p>
       </div></section>
+      <section className="sst-help-section" id="sst-help">
+        <div className="sst-public-container">
+          <div className="sst-section-heading centered">
+            <div><span className="sst-kicker">HELP & GETTING STARTED</span><h2>Know how to join, get approved and use your workspace.</h2><p>These steps reflect the account and trip workflows currently available in SmartSchool Transit.</p></div>
+          </div>
+          <div className="sst-help-grid">
+            <article>
+              <span className="sst-help-number">01</span><h3>Create an account</h3>
+              <p>Choose <strong>Create account</strong>, select your existing school, then register as a Transport Administrator, Driver or Parent / Guardian.</p>
+              <ul>
+                <li>Drivers provide their driving-licence number and expiry date.</li>
+                <li>Parents / guardians provide the child's full name and class, their phone number and relationship to the child.</li>
+                <li>Use the same email and password when you sign in later.</li>
+              </ul>
+            </article>
+            <article>
+              <span className="sst-help-number">02</span><h3>Wait for school approval</h3>
+              <p>Public registrations are saved as <strong>Pending</strong>. You cannot sign in until the school's System Administrator approves the request.</p>
+              <ul>
+                <li>The System Administrator reviews requests in the <strong>Access Requests</strong> area.</li>
+                <li>After approval, return to Log in and use the credentials you registered with.</li>
+                <li>Driver account approval does not replace licence verification before a driver is assigned.</li>
+              </ul>
+            </article>
+            <article>
+              <span className="sst-help-number">03</span><h3>First school and System Administrator</h3>
+              <p>The first school and its first System Administrator are created together through secure platform setup. This is a one-time provisioning step, not a public Create account option.</p>
+              <ul>
+                <li>System Administrator accounts cannot self-register from the public form.</li>
+                <li>If your school is not listed, contact the platform administrator.</li>
+                <li>The current application does not provide a public form for adding another school; additional school setup must be arranged by the platform administrator.</li>
+              </ul>
+            </article>
+            <article>
+              <span className="sst-help-number">04</span><h3>Find your way around</h3>
+              <p>After signing in, use the workspace navigation to open the tools available to your role.</p>
+              <ul>
+                <li><strong>System Administrators:</strong> review access requests and manage school accounts and operations.</li>
+                <li><strong>Transport Administrators:</strong> coordinate student records, vehicles, drivers, pickup points, routes and trips.</li>
+                <li><strong>Drivers:</strong> open assigned trips, complete safety steps, start journeys and record pickups and drop-offs.</li>
+                <li><strong>Parents / Guardians:</strong> view information for the child linked to their account.</li>
+              </ul>
+            </article>
+          </div>
+          <p className="sst-help-note">A parent / guardian request can only be matched when the child's name and class correspond to an active student record at the selected school. If the school or child cannot be found, contact the school before submitting another request.</p>
+        </div>
+      </section>
       <section className="sst-cta-section sst-public-container" id="sst-support"><div><span className="sst-kicker">HERE TO SUPPORT YOUR SCHOOL</span><h2>Make school transport easier to coordinate.</h2><p>Organised information and clear workflows for the people responsible for school journeys.</p></div><button className="sst-button sst-button-primary" onClick={() => setLoginOpen(true)}>Go to sign in →</button></section>
     </main> : <main className="sst-about-page">
       <section className="sst-about-hero"><div className="sst-public-container"><span className="sst-kicker">ABOUT SMARTSCHOOL TRANSIT</span><h1>Helping schools bring every part of the journey together.</h1><p>A school transport management system designed around the realities of primary-school journeys in Uganda.</p></div></section>
