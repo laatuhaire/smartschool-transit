@@ -34,13 +34,13 @@ router.get("/schools", async (req, res) => {
 
 router.post("/register-school", async (req, res) => {
     const { school, administrator } = req.body || {};
-    const latitude = Number(school?.latitude);
-    const longitude = Number(school?.longitude);
-    const radius = Number(school?.operating_radius_km);
+    const latitude = school?.latitude;
+    const longitude = school?.longitude;
+    const radius = school?.operating_radius_km;
     if (!school || typeof school.name !== "string" || !school.name.trim() ||
-        !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
-        !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
-        !Number.isFinite(radius) || radius <= 0 ||
+        typeof latitude !== "number" || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+        typeof longitude !== "number" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+        typeof radius !== "number" || !Number.isFinite(radius) || radius <= 0 ||
         !administrator || typeof administrator.full_name !== "string" || !administrator.full_name.trim() ||
         !validEmail(administrator.email) || !validPassword(administrator.password)) {
         return res.status(400).json({
