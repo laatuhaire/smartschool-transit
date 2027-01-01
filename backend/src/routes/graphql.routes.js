@@ -42,7 +42,6 @@ async function tripContext(models, tripId) {
 }
 
 async function canViewTrip(models, auth, context) {
-    if (auth.role === "System Administrator") return true;
     if (Number(context.plan.school_id) !== Number(auth.school_id)) return false;
     if (auth.role === "Transport Administrator") return true;
     if (auth.role === "Driver") {
@@ -99,8 +98,7 @@ export default function createGraphqlRouter(models) {
                 if (!["System Administrator", "Transport Administrator"].includes(req.auth.role)) {
                     throw new Error("Only transport administrators can view plans.");
                 }
-                const where = req.auth.role === "System Administrator"
-                    ? {} : { school_id: req.auth.school_id };
+                const where = { school_id: req.auth.school_id };
                 return models.Plan.findAll({ where, order: [["created_at", "DESC"]] });
             },
             plan: async ({ id }, context) => {
@@ -110,7 +108,7 @@ export default function createGraphqlRouter(models) {
                 }
                 const plan = await models.Plan.findByPk(id);
                 if (!plan) return null;
-                if (req.auth.role !== "System Administrator" && Number(plan.school_id) !== Number(req.auth.school_id)) {
+                if (Number(plan.school_id) !== Number(req.auth.school_id)) {
                     throw new Error("You are not permitted to view this plan.");
                 }
                 return plan;
