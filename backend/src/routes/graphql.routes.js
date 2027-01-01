@@ -43,7 +43,7 @@ async function tripContext(models, tripId) {
 
 async function canViewTrip(models, auth, context) {
     if (Number(context.plan.school_id) !== Number(auth.school_id)) return false;
-    if (auth.role === "Transport Administrator") return true;
+    if (["System Administrator", "Transport Administrator"].includes(auth.role)) return true;
     if (auth.role === "Driver") {
         const driver = await models.Driver.findOne({ where: { user_id: auth.id } });
         return Boolean(driver && Number(driver.id) === Number(context.trip.driver_id));
