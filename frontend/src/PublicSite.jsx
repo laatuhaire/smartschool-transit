@@ -32,7 +32,7 @@ function LoginDialog({ onClose, onLogin }) {
   }
   return <div className="sst-auth-screen">
     <section className="sst-login-modal sst-auth-card" role="dialog" aria-modal="true" aria-labelledby="sst-login-title">
-      <button className="sst-modal-close" type="button" onClick={onClose} aria-label="Close sign in">×</button>
+      <button className="sst-auth-back" type="button" onClick={onClose}>← Back to home</button>
       <div className="sst-brand-mark">ST</div><p className="sst-eyebrow">YOUR SCHOOL TRANSPORT WORKSPACE</p>
       <h2 id="sst-login-title">Welcome back</h2><p className="sst-muted">Sign in with the account provided by your school.</p>
       <form className="sst-login-form" onSubmit={submit}>
@@ -100,7 +100,7 @@ function RegisterDialog({ onClose, onRegister, onRegisterSchool }) {
 
   return <div className="sst-auth-screen">
     <section className="sst-login-modal sst-register-modal sst-auth-card" role="dialog" aria-modal="true" aria-labelledby="sst-register-title">
-      <button className="sst-modal-close" type="button" onClick={onClose} aria-label="Close registration">×</button>
+      <button className="sst-auth-back" type="button" onClick={onClose}>← Back to home</button>
       <div className="sst-brand-mark">ST</div><p className="sst-eyebrow">JOIN SMARTSCHOOL TRANSIT</p>
       <h2 id="sst-register-title">Create an account</h2>
       <p className="sst-muted">Join an existing school or register a new school and its System Administrator account.</p>
