@@ -319,11 +319,6 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
     async function handleCreateTrip(route) {
         clearFeedback();
 
-        if (isSystemAdmin) {
-            setError("Trip assignment is available to the Transport Administrator for their own school.");
-            return;
-        }
-
         if (!route.vehicle_id || !selectedDriverId || !tripDate) {
             setError("Choose a driver and trip date. The route must already have an assigned vehicle.");
             return;
