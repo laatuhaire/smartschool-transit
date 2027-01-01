@@ -1,4 +1,4 @@
-export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin, planningSchoolId, setPlanningSchoolId, planningDirection, setPlanningDirection, planningDate, setPlanningDate, planSaving, loadPlans, plansLoading, selectedPlan, loadPlanDetails, formatDate, handlePlanDecision, planningWarning, selectedRoutes, selectedDriverId, setSelectedDriverId, drivers, tripDate, setTripDate, tripSavingRoute, handleCreateTrip }) {
+export default function PlanningPage({ plans, handleGeneratePlan, planningDirection, setPlanningDirection, planningDate, setPlanningDate, planSaving, loadPlans, plansLoading, selectedPlan, loadPlanDetails, formatDate, handlePlanDecision, planningWarning, selectedRoutes, selectedDriverId, setSelectedDriverId, drivers, tripDate, setTripDate, tripSavingRoute, handleCreateTrip }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
