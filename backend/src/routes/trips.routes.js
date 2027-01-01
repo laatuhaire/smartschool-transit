@@ -166,7 +166,6 @@ router.post("/trips", asyncHandler(async (req, res) => {
     }
 
     if (
-        req.auth.role !== "System Administrator" &&
         Number(driverUser.school_id) !== Number(req.auth.school_id)
     ) {
         return res.status(403).json({
@@ -181,7 +180,6 @@ router.post("/trips", asyncHandler(async (req, res) => {
     }
 
     if (
-        req.auth.role !== "System Administrator" &&
         Number(vehicle.school_id) !== Number(req.auth.school_id)
     ) {
         return res.status(403).json({
