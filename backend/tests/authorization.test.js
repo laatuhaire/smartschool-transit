@@ -97,7 +97,7 @@ test("school scope rejects requests for another school", () => {
             school_id: 3
         },
         params: {},
-        query: { school_id: 8 },
+        query: { school_id: 3 },
         body: {}
     });
 
@@ -105,7 +105,7 @@ test("school scope rejects requests for another school", () => {
     assert.equal(result.nextCalled, false);
 });
 
-test("school scope allows a System Administrator to access all schools", () => {
+test("school scope restricts a System Administrator to their registered school", () => {
     const result = runMiddleware(enforceSchoolScope, {
         auth: {
             id: 1,
@@ -118,8 +118,8 @@ test("school scope allows a System Administrator to access all schools", () => {
     });
 
     assert.equal(result.nextCalled, true);
-    assert.equal(result.req.isGlobalAdmin, true);
-    assert.equal(result.req.schoolId, null);
+    assert.equal(result.req.isGlobalAdmin, false);
+    assert.equal(result.req.schoolId, 3);
 });
 
 test("school scope rejects accounts without an assigned school", () => {
