@@ -31,6 +31,75 @@ router.get("/schools", async (req, res) => {
     }
 });
 
+
+router.post("/register-school", async (req, res) => {
+    const { school, administrator } = req.body || {};
+    const latitude = Number(school?.latitude);
+    const longitude = Number(school?.longitude);
+    const radius = Number(school?.operating_radius_km);
+    if (!school || typeof school.name !== "string" || !school.name.trim() ||
+        !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+        !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+        !Number.isFinite(radius) || radius <= 0 ||
+        !administrator || typeof administrator.full_name !== "string" || !administrator.full_name.trim() ||
+        !validEmail(administrator.email) || !validPassword(administrator.password)) {
+        return res.status(400).json({
+            success: false,
+            message: "Enter a school name, valid map coordinates, a positive operating radius, your full name, a valid email and a password of at least 10 characters."
+        });
+    }
+
+    let transaction;
+    try {
+        const models = req.models;
+        transaction = await models.User.sequelize.transaction();
+        const email = administrator.email.trim().toLowerCase();
+        const existing = await models.User.findOne({ where: { email }, transaction });
+        if (existing) {
+            await transaction.rollback();
+            return res.status(409).json({ success: false, message: "An account with this email already exists. Please use another email or sign in." });
+        }
+        const role = await models.Role.findOne({ where: { name: "System Administrator" }, transaction });
+        if (!role) {
+            await transaction.rollback();
+            return res.status(500).json({ success: false, message: "System Administrator role is not configured." });
+        }
+        const now = new Date();
+        const createdSchool = await models.School.create({
+            name: school.name.trim(),
+            latitude,
+            longitude,
+            operating_radius_km: radius,
+            created_at: now,
+            updated_at: now
+        }, { transaction });
+        const user = await models.User.create({
+            school_id: createdSchool.id,
+            role_id: role.id,
+            full_name: administrator.full_name.trim(),
+            email,
+            password_hash: await bcrypt.hash(administrator.password, 12),
+            status: "active",
+            created_at: now,
+            updated_at: now
+        }, { transaction });
+        await transaction.commit();
+        return res.status(201).json({
+            success: true,
+            message: "Your school and System Administrator account have been created. You can now sign in.",
+            school: { id: createdSchool.id, name: createdSchool.name },
+            administrator: { id: user.id, full_name: user.full_name, email: user.email, role: "System Administrator" }
+        });
+    } catch (error) {
+        if (transaction && !transaction.finished) await transaction.rollback();
+        if (error.name === "SequelizeUniqueConstraintError") {
+            return res.status(409).json({ success: false, message: "An account with this email already exists." });
+        }
+        console.error("School registration failed:", error.message);
+        return res.status(500).json({ success: false, message: "The school could not be registered. Please try again." });
+    }
+});
+
 router.post("/register", async (req, res) => {
     const {
         full_name, email, password, role, school_id,
