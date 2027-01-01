@@ -107,3 +107,26 @@
 .parent-edit-location,.parent-refresh-button,.parent-alert button { border-radius:9px; color:#0e817f; }
 .parent-location-submit { border-color:#0e817f; background:#0e817f; }
 .parent-information-note { border-color:#dce6ed; border-radius:12px; background:#fff; }
+
+
+/* Parent workspace palette aligned with the public Home and About pages */
+.parent-workspace { background:#f7f2e9; color:#40352d; }
+.parent-header { background:linear-gradient(105deg,#49372b 0%,#35281f 100%); }
+.parent-brand-mark { background:#737b55; }
+.parent-brand span,.parent-account span { color:#e6d9c8; }
+.parent-main { color:#40352d; }
+.parent-card-eyebrow { color:#737b55; }
+.parent-welcome h1,.parent-section-heading h2,.parent-student-heading h2 { color:#563f31; }
+.parent-student-card,.parent-information-note { border-color:#e4d8c9; background:#fffdf9; box-shadow:0 8px 24px rgba(75,57,43,.05); }
+.parent-student-facts div { background:#f8f4ed; }
+.parent-student-facts dt,.parent-muted,.parent-relationship { color:#71665b; }
+.parent-student-facts dd,.parent-journey-section h3,.parent-pickup-section h3 { color:#563f31; }
+.parent-journey-section { border-color:#e2d8c8; background:#f4eee4; }
+.parent-journey-direction { color:#665344; }
+.parent-pickup-list li { border-color:#e7ded1; background:#fffdf9; }
+.parent-refresh-button,.parent-alert button,.parent-edit-location { border-color:#d8cbbb; color:#626a47; background:#fffdf9; }
+.parent-location-submit { border-color:#737b55; background:#737b55; }
+.parent-success { border-color:#d9dfc8; background:#f4f5eb; color:#4d5739; }
+.parent-empty-state,.parent-alert { border-color:#e4d8c9; background:#fffdf9; color:#665344; }
+.parent-empty-state h2 { color:#563f31; }
+.parent-journey-status { background:#e7eadb; color:#58613d; }
