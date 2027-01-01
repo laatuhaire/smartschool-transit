@@ -44,7 +44,6 @@ router.get("/trips", asyncHandler(async (req, res) => {
             const context = await getTripContext(req.models, trip.id);
 
             if (context && (
-                req.auth.role === "System Administrator" ||
                 Number(context.plan.school_id) === Number(req.auth.school_id)
             )) {
                 scopedTrips.push(trip);
@@ -108,7 +107,6 @@ router.post("/trips", asyncHandler(async (req, res) => {
     }
 
     if (
-        req.auth.role !== "System Administrator" &&
         Number(plan.school_id) !== Number(req.auth.school_id)
     ) {
         return res.status(403).json({ message: "This route belongs to another school." });
