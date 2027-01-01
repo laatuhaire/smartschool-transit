@@ -218,8 +218,9 @@ export default function PublicSite({ onLogin, onRegister }) {
               <p>The first school and its first System Administrator are created together through secure platform setup. This is a one-time provisioning step, not a public Create account option.</p>
               <ul>
                 <li>System Administrator accounts cannot self-register from the public form.</li>
-                <li>If your school is not listed, contact the platform administrator.</li>
-                <li>The current application does not provide a public form for adding another school; additional school setup must be arranged by the platform administrator.</li>
+                <li>During initial System Administrator setup, enter the school's name, map coordinates (latitude and longitude) and operating radius. SmartSchool Transit saves these details as a new school record and links the first System Administrator to that school.</li>
+                <li>This initial setup is available before the platform has its first System Administrator. Once it has been completed, the public Create account form lets people request access to an existing school; it does not create another school.</li>
+                <li>For an additional school after initial setup, the platform administrator must arrange secure provisioning.</li>
               </ul>
             </article>
             <article>
