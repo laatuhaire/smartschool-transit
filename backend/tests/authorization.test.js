@@ -97,7 +97,7 @@ test("school scope rejects requests for another school", () => {
             school_id: 3
         },
         params: {},
-        query: { school_id: 3 },
+        query: { school_id: 8 },
         body: {}
     });
 
@@ -113,7 +113,7 @@ test("school scope restricts a System Administrator to their registered school",
             school_id: 3
         },
         params: {},
-        query: { school_id: 8 },
+        query: { school_id: 3 },
         body: {}
     });
 
