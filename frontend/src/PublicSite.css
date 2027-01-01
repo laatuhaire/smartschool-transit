@@ -484,3 +484,114 @@
  .sst-cta-section { padding:25px; margin-top:45px; margin-bottom:45px; }
  .sst-footer-contact { grid-column:1/-1; }
 }
+
+
+/* Warm, welcoming school-transport identity */
+.sst-public-site {
+  --sst-cream: #f7f2e9;
+  --sst-ivory: #fcfaf5;
+  --sst-sand: #e9dfd0;
+  --sst-taupe: #9a8978;
+  --sst-camel: #b8895d;
+  --sst-walnut: #563f31;
+  --sst-olive: #737b55;
+  --sst-ink: #40352d;
+  --sst-muted: #71665b;
+  color: var(--sst-ink);
+  background: var(--sst-ivory);
+}
+.sst-public-header { background:rgba(252,250,245,.97); border-color:#e8dfd3; }
+.sst-public-brand { color:var(--sst-walnut); }
+.sst-brand-mark { background:var(--sst-walnut); box-shadow:0 7px 18px rgba(86,63,49,.18); }
+.sst-public-nav button,.sst-public-nav a { color:#6f6256; }
+.sst-public-nav button.active,.sst-public-nav button:hover,.sst-public-nav a:hover { color:var(--sst-olive); }
+.sst-public-nav button.active::after { background:var(--sst-camel); }
+.sst-button-primary { background:var(--sst-walnut); border-color:var(--sst-walnut); color:#fff; }
+.sst-button-primary:hover { background:#3f2e24; border-color:#3f2e24; }
+.sst-button-orange { background:var(--sst-olive); border-color:var(--sst-olive); color:#fff; }
+.sst-button-orange:hover { background:#626a47; border-color:#626a47; }
+.sst-button-outline { color:var(--sst-walnut); border-color:#cfc1af; background:#fffdf9; }
+.sst-kicker,.sst-eyebrow { color:var(--sst-olive); }
+.sst-kicker i { background:var(--sst-camel); }
+.sst-hero-shade { background:linear-gradient(90deg,rgba(48,39,31,.9) 0%,rgba(48,39,31,.72) 45%,rgba(48,39,31,.2) 80%,rgba(48,39,31,.1) 100%); }
+.sst-photo-hero { background:#47382d; }
+.sst-photo-hero h1 em { color:#e8c18f; }
+.sst-photo-hero .sst-kicker { color:#f1d5ae; }
+.sst-photo-hero .sst-hero-proof b { background:#e8d7bb; color:var(--sst-walnut); }
+.sst-quick-links button,.sst-feature-card,.sst-steps-grid article,.sst-about-value-grid article,.sst-login-modal {
+  border-color:#e7ded1;
+  background:#fffdf9;
+  box-shadow:0 8px 25px rgba(75,57,43,.07);
+}
+.sst-quick-links button>span,.sst-feature-icon,.sst-steps-grid article>span {
+  background:#eee6d9;
+  color:var(--sst-olive);
+}
+.sst-quick-links button strong,.sst-feature-card h3,.sst-steps-grid h3,
+.sst-section-heading h2,.sst-about-intro h2,.sst-about-detail h2,
+.sst-about-value-grid h3,.sst-cta-section h2 { color:var(--sst-walnut); }
+.sst-quick-links button b,.sst-about-value-grid article>span { color:var(--sst-olive); }
+.sst-announcement { background:linear-gradient(110deg,#4b382b,#6b5744); }
+.sst-announcement-tag { color:#e9c18f; }
+.sst-how-section,.sst-about-values { background:var(--sst-cream); }
+.sst-cta-section { background:#eee5d8; border-color:#e0d4c4; }
+.sst-about-hero {
+  background:
+    linear-gradient(100deg,rgba(62,47,36,.94),rgba(62,47,36,.78) 55%,rgba(62,47,36,.42)),
+    url("https://commons.wikimedia.org/wiki/Special:FilePath/School_costa.jpg?width=1280") center 48%/cover;
+}
+.sst-about-hero .sst-kicker { color:#e9c18f; }
+.sst-about-checklist { background:#f4eee4; border-color:#e5d9c9; }
+.sst-about-checklist b { color:var(--sst-olive); }
+.sst-about-guardrails { background:#49372b; }
+.sst-footer-contact strong { color:#e9c18f; }
+.sst-public-footer { background:#35281f; }
+.sst-footer-main>div>strong { color:#e9c18f; }
+.sst-footer-contact a,.sst-footer-contact address { color:#eee4d7; }
+.sst-login-form input,.sst-register-modal select { border-color:#d8cbbb; background:#fffdf9; }
+.sst-register-hint { color:#71665b; }
+
+.sst-help-section { padding:78px 0; background:#f4eee4; }
+.sst-help-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:36px; }
+.sst-help-grid article { padding:26px; border:1px solid #e3d8c9; border-radius:16px; background:#fffdf9; box-shadow:0 8px 24px rgba(75,57,43,.055); }
+.sst-help-number { display:grid; place-items:center; width:38px; height:38px; margin-bottom:15px; border-radius:12px; background:#eee5d8; color:#737b55; font-weight:800; }
+.sst-help-grid h3 { margin:0 0 10px; color:#563f31; font-size:20px; }
+.sst-help-grid p,.sst-help-grid li { color:#71665b; font-size:15px; line-height:1.75; }
+.sst-help-grid p { margin:0 0 12px; }
+.sst-help-grid ul { margin:0; padding-left:20px; }
+.sst-help-grid li+li { margin-top:6px; }
+.sst-help-note { max-width:940px; margin:24px auto 0; padding:16px 19px; border-left:4px solid #b8895d; border-radius:8px; background:#e9dfd0; color:#5d5045; font-size:14px; line-height:1.75; }
+@media(max-width:700px) {
+  .sst-help-section { padding:55px 0; }
+  .sst-help-grid { grid-template-columns:1fr; gap:13px; margin-top:25px; }
+  .sst-help-grid article { padding:21px; }
+  .sst-help-grid p,.sst-help-grid li { font-size:14px; }
+}
+
+
+/* Existing-school and new-school registration choices */
+.sst-registration-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+.sst-registration-choice button {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #cdbda9;
+  border-radius: 10px;
+  background: #f7f2e9;
+  color: #563f31;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.sst-registration-choice button.active {
+  border-color: #737b55;
+  background: #e7eadb;
+  box-shadow: inset 0 0 0 1px #737b55;
+}
+@media (max-width: 520px) {
+  .sst-registration-choice { grid-template-columns: 1fr; }
+}

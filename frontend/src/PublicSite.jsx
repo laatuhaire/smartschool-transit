@@ -47,13 +47,14 @@ function LoginDialog({ onClose, onLogin }) {
 }
 
 
-function RegisterDialog({ onClose, onRegister }) {
+function RegisterDialog({ onClose, onRegister, onRegisterSchool }) {
   const [role, setRole] = useState("Parent/Guardian");
+  const [newSchool, setNewSchool] = useState(false);
   const [schools, setSchools] = useState([]);
   const [form, setForm] = useState({
     full_name: "", email: "", password: "", school_id: "",
     child_full_name: "", child_class_name: "", guardian_phone: "", relationship: "Parent",
-    licence_number: "", licence_expiry: ""
+    licence_number: "", licence_expiry: "", school_name: "", school_latitude: "", school_longitude: "", operating_radius_km: "10"
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -84,7 +85,12 @@ function RegisterDialog({ onClose, onRegister }) {
       delete payload.relationship;
     }
     try {
-      const result = await onRegister(payload);
+      const result = newSchool
+        ? await onRegisterSchool({
+            school: { name: form.school_name, latitude: Number(form.school_latitude), longitude: Number(form.school_longitude), operating_radius_km: Number(form.operating_radius_km) },
+            administrator: { full_name: form.full_name, email: form.email, password: form.password }
+          })
+        : await onRegister(payload);
       setSuccess(result.message || "Your registration has been submitted for school approval.");
       setForm(current => ({ ...current, password: "" }));
     } catch (requestError) {
@@ -97,29 +103,38 @@ function RegisterDialog({ onClose, onRegister }) {
       <button className="sst-modal-close" type="button" onClick={onClose} aria-label="Close registration">×</button>
       <div className="sst-brand-mark">ST</div><p className="sst-eyebrow">JOIN SMARTSCHOOL TRANSIT</p>
       <h2 id="sst-register-title">Create an account</h2>
-      <p className="sst-muted">Create your account directly. Your school will review the details before access is activated.</p>
-      {success ? <div className="sst-register-success" role="status"><strong>Registration submitted</strong><p>{success}</p><button type="button" className="sst-button sst-button-primary" onClick={onClose}>Return to home</button></div> : <form className="sst-login-form" onSubmit={submit}>
-        <label htmlFor="sst-register-role">I am registering as</label>
+      <p className="sst-muted">Join an existing school or register a new school and its System Administrator account.</p>
+      <div className="sst-registration-choice"><button type="button" className={!newSchool ? "active" : ""} onClick={() => { setNewSchool(false); setError(""); }}>Join an existing school</button><button type="button" className={newSchool ? "active" : ""} onClick={() => { setNewSchool(true); setError(""); }}>Register a new school</button></div>
+      {success ? <div className="sst-register-success" role="status"><strong>{newSchool ? "School registered" : "Registration submitted"}</strong><p>{success}</p><button type="button" className="sst-button sst-button-primary" onClick={onClose}>Return to home</button></div> : <form className="sst-login-form" onSubmit={submit}>
+        {!newSchool && <><label htmlFor="sst-register-role">I am registering as</label>
         <select id="sst-register-role" value={role} onChange={event => { setRole(event.target.value); setError(""); }}>
           <option value="Transport Administrator">Transport Administrator</option>
           <option value="Driver">Driver</option>
           <option value="Parent/Guardian">Parent / Guardian</option>
           <option value="System Administrator" disabled>System Administrator — secure platform provisioning only</option>
         </select>
-        <label htmlFor="sst-register-name">Full name</label><input id="sst-register-name" name="full_name" value={form.full_name} onChange={change} autoComplete="name" required />
+        </>}
+        <label htmlFor="sst-register-name">{newSchool ? "System Administrator full name" : "Full name"}</label><input id="sst-register-name" name="full_name" value={form.full_name} onChange={change} autoComplete="name" required />
         <label htmlFor="sst-register-email">Email address</label><input id="sst-register-email" type="email" name="email" value={form.email} onChange={change} autoComplete="email" required />
         <label htmlFor="sst-register-password">Password (at least 10 characters)</label><input id="sst-register-password" type="password" name="password" value={form.password} onChange={change} minLength="10" autoComplete="new-password" required />
-        <label htmlFor="sst-register-school">School</label>
+        {!newSchool && <><label htmlFor="sst-register-school">School</label>
         <select id="sst-register-school" name="school_id" value={form.school_id} onChange={change} required>
           <option value="">Select your school</option>
           {schools.map(school => <option key={school.id} value={school.id}>{school.name}</option>)}
         </select>
         {schools.length === 0 && <p className="sst-register-hint">No schools are available yet. Contact the platform administrator.</p>}
-        {role === "Driver" && <>
+        </>}
+        {newSchool && <>
+          <label htmlFor="sst-new-school-name">School name</label><input id="sst-new-school-name" name="school_name" value={form.school_name} onChange={change} required />
+          <label htmlFor="sst-school-latitude">School latitude</label><input id="sst-school-latitude" name="school_latitude" type="number" step="any" min="-90" max="90" value={form.school_latitude} onChange={change} required />
+          <label htmlFor="sst-school-longitude">School longitude</label><input id="sst-school-longitude" name="school_longitude" type="number" step="any" min="-180" max="180" value={form.school_longitude} onChange={change} required />
+          <label htmlFor="sst-school-radius">Operating radius (km)</label><input id="sst-school-radius" name="operating_radius_km" type="number" step="any" min="0.1" value={form.operating_radius_km} onChange={change} required />
+        </>}
+        {!newSchool && role === "Driver" && <>
           <label htmlFor="sst-licence-number">Driving licence number</label><input id="sst-licence-number" name="licence_number" value={form.licence_number} onChange={change} required />
           <label htmlFor="sst-licence-expiry">Driving licence expiry</label><input id="sst-licence-expiry" type="date" name="licence_expiry" value={form.licence_expiry} onChange={change} required />
         </>}
-        {role === "Parent/Guardian" && <>
+        {!newSchool && role === "Parent/Guardian" && <>
           <p className="sst-register-hint">Tell us which child attends this school. You do not need a guardian record number.</p>
           <label htmlFor="sst-child-name">Child's full name</label><input id="sst-child-name" name="child_full_name" value={form.child_full_name} onChange={change} required />
           <label htmlFor="sst-child-class">Child's class</label><input id="sst-child-class" name="child_class_name" value={form.child_class_name} onChange={change} placeholder="e.g. Primary 5" required />
@@ -133,15 +148,15 @@ function RegisterDialog({ onClose, onRegister }) {
             <option value="Other">Other</option>
           </select>
         </>}
-        <p className="sst-register-hint">System Administrator accounts are securely provisioned by the platform. Parent registrations are matched to a student and reviewed by the school before access is activated. Staff registrations also require school approval.</p>
+        <p className="sst-register-hint">{newSchool ? "Your new school and its first System Administrator account will be created together. You can sign in immediately after registration." : "Parent registrations are matched to a student and reviewed by the school. Public staff registrations also require school approval."}</p>
         {error && <div className="sst-login-error" role="alert">{error}</div>}
-        <button className="sst-button sst-button-primary sst-login-submit" disabled={busy || schools.length === 0}>{busy ? "Submitting..." : "Create account"}</button>
+        <button className="sst-button sst-button-primary sst-login-submit" disabled={busy || (!newSchool && schools.length === 0)}>{busy ? "Submitting..." : newSchool ? "Register school and administrator" : "Create account"}</button>
       </form>}
     </section>
   </div>;
 }
 
-export default function PublicSite({ onLogin, onRegister }) {
+export default function PublicSite({ onLogin, onRegister, onRegisterSchool }) {
   const [page, setPage] = useState("home");
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -151,7 +166,7 @@ export default function PublicSite({ onLogin, onRegister }) {
     <div className="sst-top-strip"><div className="sst-public-container sst-top-strip-inner"><span>BETTER COORDINATION. MORE CONFIDENT SCHOOL JOURNEYS.</span><span>Made for primary schools in Uganda 🇺🇬</span></div></div>
     <header className="sst-public-header"><div className="sst-public-container sst-header-inner">
       <button className="sst-public-brand" onClick={() => navigate("home")} aria-label="SmartSchool Transit home"><span className="sst-brand-mark">ST</span><span><strong>SmartSchool</strong><small>TRANSIT</small></span></button>
-      <nav className="sst-public-nav" aria-label="Main navigation"><button className={page === "home" ? "active" : ""} onClick={() => navigate("home")}>Home</button><button className={page === "about" ? "active" : ""} onClick={() => navigate("about")}>About</button><a href="#sst-support" onClick={() => setPage("home")}>Support</a></nav>
+      <nav className="sst-public-nav" aria-label="Main navigation"><button className={page === "home" ? "active" : ""} onClick={() => navigate("home")}>Home</button><button className={page === "about" ? "active" : ""} onClick={() => navigate("about")}>About</button><a href="#sst-help" onClick={() => setPage("home")}>Help & guides</a></nav>
       <div className="sst-header-actions"><button className="sst-button sst-button-outline" onClick={() => setRegisterOpen(true)}>Create account</button><button className="sst-button sst-button-primary sst-header-login" onClick={() => setLoginOpen(true)}>Log in <span>↗</span></button></div>
     </div></header>
     {page === "home" ? <main>
@@ -189,6 +204,54 @@ export default function PublicSite({ onLogin, onRegister }) {
         <div className="sst-steps-grid">{stages.map(([n,t,d]) => <article key={n}><span>{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div>
         <p className="sst-service-note">Designed around morning pickups and evening drop-offs. Daily attendance, absences, available seats and changing operational needs must be considered by the school team.</p>
       </div></section>
+      <section className="sst-help-section" id="sst-help">
+        <div className="sst-public-container">
+          <div className="sst-section-heading centered">
+            <div><span className="sst-kicker">HELP & GETTING STARTED</span><h2>Know how to join, get approved and use your workspace.</h2><p>These steps reflect the account and trip workflows currently available in SmartSchool Transit.</p></div>
+          </div>
+          <div className="sst-help-grid">
+            <article>
+              <span className="sst-help-number">01</span><h3>Create an account</h3>
+              <p>Choose <strong>Create account</strong>, select your existing school, then register as a Transport Administrator, Driver or Parent / Guardian.</p>
+              <ul>
+                <li>Drivers provide their driving-licence number and expiry date.</li>
+                <li>Parents / guardians provide the child's full name and class, their phone number and relationship to the child.</li>
+                <li>Use the same email and password when you sign in later.</li>
+              </ul>
+            </article>
+            <article>
+              <span className="sst-help-number">02</span><h3>Wait for school approval</h3>
+              <p>Public registrations are saved as <strong>Pending</strong>. You cannot sign in until the school's System Administrator approves the request.</p>
+              <ul>
+                <li>The System Administrator reviews requests in the <strong>Access Requests</strong> area.</li>
+                <li>After approval, return to Log in and use the credentials you registered with.</li>
+                <li>Driver account approval does not replace licence verification before a driver is assigned.</li>
+              </ul>
+            </article>
+            <article>
+              <span className="sst-help-number">03</span><h3>First school and System Administrator</h3>
+              <p>Any school can register through Create account → Register a new school. The school record and its first System Administrator account are created together.</p>
+              <ul>
+                <li>The person registering the school becomes its first System Administrator.</li>
+                <li>Enter the school name, map coordinates (latitude and longitude), operating radius, and the administrator's name, email and password.</li>
+                <li>This process can be used for additional schools too. Each new school gets its own System Administrator and separate school-linked records.</li>
+                <li>People joining an existing school continue to choose that school from the existing-school registration option.</li>
+              </ul>
+            </article>
+            <article>
+              <span className="sst-help-number">04</span><h3>Find your way around</h3>
+              <p>After signing in, use the workspace navigation to open the tools available to your role.</p>
+              <ul>
+                <li><strong>System Administrators:</strong> review access requests and manage school accounts and operations.</li>
+                <li><strong>Transport Administrators:</strong> coordinate student records, vehicles, drivers, pickup points, routes and trips.</li>
+                <li><strong>Drivers:</strong> open assigned trips, complete safety steps, start journeys and record pickups and drop-offs.</li>
+                <li><strong>Parents / Guardians:</strong> view information for the child linked to their account.</li>
+              </ul>
+            </article>
+          </div>
+          <p className="sst-help-note">A parent / guardian request can only be matched when the child's name and class correspond to an active student record at the selected school. If the school or child cannot be found, contact the school before submitting another request.</p>
+        </div>
+      </section>
       <section className="sst-cta-section sst-public-container" id="sst-support"><div><span className="sst-kicker">HERE TO SUPPORT YOUR SCHOOL</span><h2>Make school transport easier to coordinate.</h2><p>Organised information and clear workflows for the people responsible for school journeys.</p></div><button className="sst-button sst-button-primary" onClick={() => setLoginOpen(true)}>Go to sign in →</button></section>
     </main> : <main className="sst-about-page">
       <section className="sst-about-hero"><div className="sst-public-container"><span className="sst-kicker">ABOUT SMARTSCHOOL TRANSIT</span><h1>Helping schools bring every part of the journey together.</h1><p>A school transport management system designed around the realities of primary-school journeys in Uganda.</p></div></section>
@@ -200,6 +263,6 @@ export default function PublicSite({ onLogin, onRegister }) {
     </main>}
     <footer className="sst-public-footer"><div className="sst-public-container sst-footer-main"><div className="sst-footer-brand"><span className="sst-brand-mark">ST</span><div><strong>SmartSchool Transit</strong><p>Better coordination for school journeys.</p></div></div><div><strong>Explore</strong><button onClick={() => navigate("home")}>Home</button><button onClick={() => navigate("about")}>About</button></div><div><strong>Workspace</strong><button onClick={() => setLoginOpen(true)}>Sign in</button><button onClick={() => setRegisterOpen(true)}>Create account</button><span>For school stakeholders</span></div><div className="sst-footer-contact"><strong>CONTACT US</strong><a href="mailto:laatuhaire@gmail.com">laatuhaire@gmail.com</a><a href="tel:+256772257866">+256 772 257 866</a><address>Mbarara, Uganda</address></div></div><div className="sst-public-container sst-footer-bottom"><span>© {new Date().getFullYear()} SmartSchool Transit</span><span>Designed for primary schools in Uganda 🇺🇬</span></div></footer>
     {loginOpen && <LoginDialog onClose={() => setLoginOpen(false)} onLogin={onLogin}/>}
-    {registerOpen && <RegisterDialog onClose={() => setRegisterOpen(false)} onRegister={onRegister} onLogin={onLogin}/>}
+    {registerOpen && <RegisterDialog onClose={() => setRegisterOpen(false)} onRegister={onRegister} onRegisterSchool={onRegisterSchool} onLogin={onLogin}/>}
   </div>;
 }
