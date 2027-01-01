@@ -661,3 +661,50 @@
 .dashboard-summary-card strong { color:#102a43; }
 .planning-plan-item { border-radius:11px; }
 .planning-plan-item.active { border-color:#0e817f; background:#eff9f7; }
+
+
+
+/* 2027 warm, tactile school-transport workspace palette */
+:root {
+ --sst-cream:#f7f1e8; --sst-paper:#fffdf9; --sst-sand:#e8dccb;
+ --sst-taupe:#b8a18b; --sst-cocoa:#765844; --sst-walnut:#493326;
+ --sst-olive:#68704a; --sst-olive-dark:#4f5838; --sst-ink:#352a23;
+ --sst-muted:#75685d; --sst-line:#e2d5c5;
+}
+.app-shell,.main-content { background:var(--sst-cream); color:var(--sst-ink); }
+.sidebar { background:linear-gradient(180deg,#493326 0%,#604632 100%); }
+.brand-mark { background:var(--sst-olive); }
+.sidebar-label { color:#d8c7b5; }
+.nav-item { color:#f3e9dd; border-radius:11px; }
+.nav-item:hover { background:rgba(255,255,255,.1); color:#fffdf9; }
+.nav-item.active { background:rgba(104,112,74,.42); color:#fffdf9; box-shadow:inset 3px 0 0 #d8c19f; }
+.topbar h1,.section-heading h2,.section-heading h3,.trip-number,.detail-item strong,.subsection h3 { color:var(--sst-walnut); }
+.eyebrow { color:var(--sst-olive-dark); }
+.topbar-user,.muted { color:var(--sst-muted); }
+.trips-panel,.details-panel,.admin-panel,.planning-detail { background:var(--sst-paper); border:1px solid var(--sst-line); border-radius:16px; box-shadow:0 8px 26px rgba(73,51,38,.055); }
+.trip-card,.handover-item,.incident-item,.admin-edit-form,.planning-plan-item { background:#fbf7f0; border-color:var(--sst-line); border-radius:12px; color:var(--sst-ink); }
+.trip-card:hover,.trip-card.selected,.planning-plan-item.active { border-color:var(--sst-olive); background:#f0eee4; }
+.primary-button,.start-button,.parent-location-submit { background:var(--sst-olive); border-color:var(--sst-olive); color:#fffdf9; }
+.primary-button:hover:not(:disabled),.start-button:hover:not(:disabled) { background:var(--sst-olive-dark); }
+.secondary-button,.icon-button { background:#eee5d8; border-color:#d8c7b5; color:var(--sst-walnut); }
+.detail-item,.dashboard-summary-card,.student-record-summary-card { background:#f4ede3; border-color:var(--sst-line); }
+.detail-item span,.dashboard-summary-card span,.student-record-summary-card span { color:var(--sst-muted); }
+.status-scheduled,.planning-status { background:#f0e3c9; color:#75552b; }
+.status-in_progress { background:#e4e7d8; color:#4f5838; }
+.status-completed { background:#e3eadc; color:#425a3b; }
+.alert.success,.created-account { background:#edf0e5; border-color:#cbd2b5; color:#435137; }
+.admin-table th { background:#eee5d8; color:var(--sst-walnut); }
+.admin-table td { color:#514438; border-color:#eee4d8; }
+.admin-table tbody tr:hover { background:#f7f1e8; }
+.admin-navigation .nav-item.active { background:rgba(104,112,74,.3); color:#fffdf9; box-shadow:inset 3px 0 0 #d8c19f; }
+.parent-workspace { background:var(--sst-cream); color:var(--sst-ink); }
+.parent-header { background:linear-gradient(105deg,#493326,#604632); }
+.parent-brand-mark { background:var(--sst-olive); }
+.parent-welcome h1,.parent-student-heading h2,.parent-empty-state h2 { color:var(--sst-walnut); }
+.parent-card-eyebrow { color:var(--sst-olive-dark); }
+.parent-student-card,.parent-empty-state,.parent-information-note { background:var(--sst-paper); border-color:var(--sst-line); border-radius:15px; box-shadow:0 7px 22px rgba(73,51,38,.045); }
+.parent-student-facts div,.parent-pickup-list li { background:#f7f1e8; border-color:var(--sst-line); }
+.parent-journey-section { background:#f0eee4; border-color:#d9d8c5; }
+.parent-journey-status { background:#e3eadc; color:#425a3b; }
+.parent-refresh-button,.parent-edit-location { color:var(--sst-olive-dark); border-color:var(--sst-taupe); }
+@media(max-width:780px) { .sidebar { background:linear-gradient(90deg,#493326,#604632); } }
