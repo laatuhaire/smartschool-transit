@@ -25,31 +25,15 @@ export async function getDriverProfile(models, req) {
 
 export async function getTripContext(models, tripId) {
     const trip = await models.Trip.findByPk(tripId);
-
-    if (!trip) {
-        return null;
-    }
-
+    if (!trip) return null;
     const route = await models.Route.findByPk(trip.route_id);
-
-    if (!route) {
-        return null;
-    }
-
+    if (!route) return null;
     const plan = await models.Plan.findByPk(route.plan_id);
-
-    if (!plan) {
-        return null;
-    }
-
+    if (!plan) return null;
     return { trip, route, plan };
 }
 
 export async function canAccessTrip(models, req, context) {
-    if (req.auth.role === "System Administrator") {
-        return true;
-    }
-
     if (req.auth.role === DRIVER_ROLE) {
         const driver = await getDriverProfile(models, req);
         return Boolean(driver && Number(driver.id) === Number(context.trip.driver_id));
@@ -67,11 +51,7 @@ export function validDate(value) {
 
 export async function writeAudit(req, action, entity, entityId) {
     const auditModel = req.auditEntryModel;
-
-    if (!auditModel || typeof auditModel.create !== "function") {
-        return;
-    }
-
+    if (!auditModel || typeof auditModel.create !== "function") return;
     try {
         await auditModel.create({
             actor_id: Number(req.auth.id),
