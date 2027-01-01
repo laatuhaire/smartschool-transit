@@ -630,3 +630,34 @@
     color: #8a3b12;
     background: #ffe2d5;
 }
+
+
+/* Calm, consistent admin surfaces */
+.admin-panel,.planning-detail { border-color:#dce6ed; border-radius:15px; box-shadow:0 8px 26px rgba(16,42,67,.04); }
+.admin-list-heading { margin-top:30px; }
+.admin-table { font-size:14px; }
+.admin-table th { background:#edf4f6; color:#31566b; font-size:11px; letter-spacing:.55px; }
+.admin-table td { padding-top:15px; padding-bottom:15px; }
+.admin-table tbody tr:hover { background:#f6fafb; }
+.admin-edit-form { border-color:#dce6ed; border-radius:13px; background:#fbfdfe; }
+.admin-navigation .nav-item.active { background:rgba(14,129,127,.13); color:#0e817f; box-shadow:inset 3px 0 0 #f2b84b; }
+.dashboard-summary-card { border-color:#dce6ed; border-radius:13px; background:#fff; box-shadow:0 5px 16px rgba(16,42,67,.035); }
+.dashboard-summary-highlight { border-color:#b8d9d5; background:linear-gradient(135deg,#eff9f7,#f8fbfc); }
+.dashboard-summary-card strong { color:#102a43; }
+.planning-plan-item { border-radius:11px; }
+.planning-plan-item.active { border-color:#0e817f; background:#eff9f7; }
+
+/* Verified admin components — readable records and calm operations panels */
+.admin-panel { border-color:#dce6ed; border-radius:15px; box-shadow:0 8px 26px rgba(16,42,67,.04); }
+.admin-list-heading { margin-top:30px; }
+.admin-table { font-size:14px; }
+.admin-table th { background:#edf4f6; color:#31566b; font-size:11px; letter-spacing:.55px; }
+.admin-table td { padding-top:15px; padding-bottom:15px; }
+.admin-table tbody tr:hover { background:#f6fafb; }
+.admin-edit-form { border-color:#dce6ed; border-radius:13px; background:#fbfdfe; }
+.admin-navigation .nav-item.active { background:rgba(14,129,127,.16); color:#fff; box-shadow:inset 3px 0 0 #f2b84b; }
+.dashboard-summary-card { border-color:#dce6ed; border-radius:14px; background:#fff; box-shadow:0 5px 16px rgba(16,42,67,.035); }
+.dashboard-summary-highlight { border-color:#b8d9d5; background:linear-gradient(135deg,#eff9f7,#f8fbfc); }
+.dashboard-summary-card strong { color:#102a43; }
+.planning-plan-item { border-radius:11px; }
+.planning-plan-item.active { border-color:#0e817f; background:#eff9f7; }

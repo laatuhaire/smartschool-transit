@@ -155,17 +155,25 @@ export default function PublicSite({ onLogin, onRegister }) {
       <div className="sst-header-actions"><button className="sst-button sst-button-outline" onClick={() => setRegisterOpen(true)}>Create account</button><button className="sst-button sst-button-primary sst-header-login" onClick={() => setLoginOpen(true)}>Log in <span>↗</span></button></div>
     </div></header>
     {page === "home" ? <main>
-      <section className="sst-hero"><div className="sst-public-container sst-hero-grid"><div className="sst-hero-copy">
-        <span className="sst-kicker"><i /> SCHOOL TRANSPORT, CONNECTED</span><h1>Every school journey deserves a <em>better plan.</em></h1>
-        <p>SmartSchool Transit helps primary schools organise student transport, coordinate drivers and vehicles, plan routes and keep the right people informed.</p>
-        <div className="sst-hero-actions"><button className="sst-button sst-button-orange" onClick={() => navigate("about")}>Read more <span>→</span></button><button className="sst-button sst-button-outline" onClick={() => setLoginOpen(true)}>Access your workspace</button></div>
-        <div className="sst-hero-proof"><b>✓</b> One coordinated workspace for school teams and families</div>
-      </div><div className="sst-hero-art" aria-label="Illustration of a school minibus travelling to school">
-        <div className="sst-art-sun"/><div className="sst-art-cloud cloud-one"/><div className="sst-art-cloud cloud-two"/><div className="sst-route-line"/>
-        <div className="sst-art-pin pin-one">⌖</div><div className="sst-art-pin pin-two">⌖</div><div className="sst-school-building"><span>🏫</span><small>SCHOOL</small></div>
-        <div className="sst-bus"><div className="sst-bus-sign">SCHOOL BUS</div><div className="sst-bus-windows"><i/><i/><i/></div><div className="sst-bus-front"/><b className="wheel wheel-a"/><b className="wheel wheel-b"/></div>
-        <div className="sst-art-caption">● Planned journeys. Clearer coordination.</div>
-      </div></div></section>
+      <section className="sst-hero sst-photo-hero" aria-label="School transport in Uganda">
+        <div className="sst-hero-photo-stack">
+          <img className="sst-hero-photo sst-photo-one" src="https://commons.wikimedia.org/wiki/Special:FilePath/School_costa.jpg?width=1280" alt="A school bus used to transport learners in Uganda" />
+          <img className="sst-hero-photo sst-photo-two" src="https://commons.wikimedia.org/wiki/Special:FilePath/School_van.jpg?width=1280" alt="A private school transport van in Uganda" />
+          <img className="sst-hero-photo sst-photo-three" src="https://commons.wikimedia.org/wiki/Special:FilePath/Affordable_school_vans.jpg?width=960" alt="A school van helping children board for their journey" />
+        </div>
+        <div className="sst-hero-shade" />
+        <div className="sst-public-container sst-photo-hero-content">
+          <div className="sst-hero-copy">
+            <span className="sst-kicker"><i /> SCHOOL TRANSPORT, CONNECTED</span>
+            <h1>Better organised journeys. <em>More confident school days.</em></h1>
+            <p>SmartSchool Transit helps primary schools coordinate students, drivers, vehicles, pickup points and daily journeys in one practical workspace.</p>
+            <div className="sst-hero-actions"><button className="sst-button sst-button-orange" onClick={() => setLoginOpen(true)}>Access your workspace <span>→</span></button><button className="sst-button sst-button-photo-outline" onClick={() => navigate("about")}>Discover SmartSchool Transit</button></div>
+            <div className="sst-hero-proof"><b>✓</b> Designed around morning pickup and evening drop-off</div>
+          </div>
+          <div className="sst-hero-photo-credit">Photographs: <a href="https://commons.wikimedia.org/wiki/File:School_costa.jpg" target="_blank" rel="noreferrer">Tumwinekenneth</a>, <a href="https://commons.wikimedia.org/wiki/File:School_van.jpg" target="_blank" rel="noreferrer">Douglaseru</a>, and <a href="https://commons.wikimedia.org/wiki/File:Affordable_school_vans.jpg" target="_blank" rel="noreferrer">Munawapo</a> (CC BY-SA 4.0).</div>
+        </div>
+        <div className="sst-photo-dots" aria-hidden="true"><span/><span/><span/></div>
+      </section>
       <section className="sst-quick-links sst-public-container">
         <button onClick={() => navigate("about")}><span>🏫</span><strong>For schools</strong><small>Organise transport operations</small><b>Explore →</b></button>
         <button onClick={() => navigate("about")}><span>👨‍👩‍👧</span><strong>For families</strong><small>Access linked child information</small><b>Explore →</b></button>
@@ -190,7 +198,7 @@ export default function PublicSite({ onLogin, onRegister }) {
       <section className="sst-about-guardrails"><div className="sst-public-container"><h2>Technology supports people. It does not replace them.</h2><p>Schools remain responsible for validating records, confirming operational decisions, supervising journeys and communicating with families. Location updates depend on device permissions and network availability. Route plans are tools for human review—not a substitute for local knowledge and judgement.</p></div></section>
       <section className="sst-cta-section sst-public-container"><div><span className="sst-kicker">READY TO ACCESS YOUR WORKSPACE?</span><h2>Welcome to SmartSchool Transit.</h2><p>Use the account provided by your school to continue.</p></div><button className="sst-button sst-button-primary" onClick={() => setLoginOpen(true)}>Log in securely →</button></section>
     </main>}
-    <footer className="sst-public-footer"><div className="sst-public-container sst-footer-main"><div className="sst-footer-brand"><span className="sst-brand-mark">ST</span><div><strong>SmartSchool Transit</strong><p>Better coordination for school journeys.</p></div></div><div><strong>Explore</strong><button onClick={() => navigate("home")}>Home</button><button onClick={() => navigate("about")}>About</button></div><div><strong>Workspace</strong><button onClick={() => setLoginOpen(true)}>Sign in</button><button onClick={() => setRegisterOpen(true)}>Create account</button><span>For school stakeholders</span></div></div><div className="sst-public-container sst-footer-bottom"><span>© {new Date().getFullYear()} SmartSchool Transit</span><span>Designed for primary schools in Uganda 🇺🇬</span></div></footer>
+    <footer className="sst-public-footer"><div className="sst-public-container sst-footer-main"><div className="sst-footer-brand"><span className="sst-brand-mark">ST</span><div><strong>SmartSchool Transit</strong><p>Better coordination for school journeys.</p></div></div><div><strong>Explore</strong><button onClick={() => navigate("home")}>Home</button><button onClick={() => navigate("about")}>About</button></div><div><strong>Workspace</strong><button onClick={() => setLoginOpen(true)}>Sign in</button><button onClick={() => setRegisterOpen(true)}>Create account</button><span>For school stakeholders</span></div><div className="sst-footer-contact"><strong>CONTACT US</strong><a href="mailto:laatuhaire@gmail.com">laatuhaire@gmail.com</a><a href="tel:+256772257866">+256 772 257 866</a><address>Mbarara, Uganda</address></div></div><div className="sst-public-container sst-footer-bottom"><span>© {new Date().getFullYear()} SmartSchool Transit</span><span>Designed for primary schools in Uganda 🇺🇬</span></div></footer>
     {loginOpen && <LoginDialog onClose={() => setLoginOpen(false)} onLogin={onLogin}/>}
     {registerOpen && <RegisterDialog onClose={() => setRegisterOpen(false)} onRegister={onRegister} onLogin={onLogin}/>}
   </div>;
