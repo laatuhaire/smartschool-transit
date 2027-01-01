@@ -319,11 +319,6 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
     async function handleCreateTrip(route) {
         clearFeedback();
 
-        if (isSystemAdmin) {
-            setError("Trip assignment is available to the Transport Administrator for their own school.");
-            return;
-        }
-
         if (!route.vehicle_id || !selectedDriverId || !tripDate) {
             setError("Choose a driver and trip date. The route must already have an assigned vehicle.");
             return;
@@ -363,33 +358,39 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         }
     }, [schoolId, session.token, setSchoolLocation]);
 
-    const loadTrackingTrips = useCallback(async () => {
-        setTrackingLoading(true);
+    const loadTrackingTrips = useCallback(async (quiet = false) => {
+        if (!quiet) setTrackingLoading(true);
         setTrackingLocationError("");
 
         try {
             const result = await apiRequest("/trips", session.token);
-            const availableTrips = result.trips || [];
+            const availableTrips = Array.isArray(result.trips) ? result.trips : [];
 
             setTrackingTrips(availableTrips);
             setSelectedTrackingTripId((current) => {
+                // Always follow a currently running journey rather than keeping
+                // the previously selected completed trip on the map.
+                const activeTrips = availableTrips
+                    .filter(trip => trip.state === "in_progress")
+                    .sort((a, b) =>
+                        Number(b.id) - Number(a.id)
+                    );
+                if (activeTrips.length) return String(activeTrips[0].id);
+
                 if (current && availableTrips.some(
-                    (trip) => String(trip.id) === String(current)
-                )) {
-                    return String(current);
-                }
+                    trip => String(trip.id) === String(current)
+                )) return String(current);
 
-                const activeTrip = availableTrips.find(
-                    (trip) => trip.state === "in_progress"
-                );
-
-                return String(activeTrip?.id ?? availableTrips[0]?.id ?? "");
+                const latestTrip = availableTrips
+                    .slice()
+                    .sort((a, b) => Number(b.id) - Number(a.id))[0];
+                return String(latestTrip?.id ?? "");
             });
         } catch (requestError) {
             setTrackingLocationError(requestError.message);
             setTrackingTrips([]);
         } finally {
-            setTrackingLoading(false);
+            if (!quiet) setTrackingLoading(false);
         }
     }, [session.token]);
 
@@ -440,8 +441,16 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
         let cancelled = false;
 
         if (activePage !== "tracking" || !selectedTrackingTripId) {
+            setTrackingLocation(null);
+            setSelectedTripDetails(null);
             return undefined;
         }
+
+        // Clear the previous journey's GPS immediately so it cannot remain
+        // visible while the newly selected journey is being loaded.
+        setTrackingLocation(null);
+        setTrackingLocationLoading(true);
+        setSelectedTripDetails(null);
 
         apiRequest(`/trips/${selectedTrackingTripId}`, session.token)
             .then((result) => {
@@ -458,6 +467,14 @@ export default function useAdminData({ session, schoolId, isSystemAdmin, state, 
             cancelled = true;
         };
     }, [activePage, selectedTrackingTripId, session.token]);
+
+    useEffect(() => {
+        if (activePage !== "tracking") return undefined;
+        const intervalId = window.setInterval(() => {
+            loadTrackingTrips(true);
+        }, 10000);
+        return () => window.clearInterval(intervalId);
+    }, [activePage, loadTrackingTrips]);
 
     async function confirmSelectedTripSafety() {
         if (!selectedTrackingTripId) return;

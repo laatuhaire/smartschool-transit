@@ -1,4 +1,4 @@
-export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin, planningSchoolId, setPlanningSchoolId, planningDirection, setPlanningDirection, planningDate, setPlanningDate, planSaving, loadPlans, plansLoading, selectedPlan, loadPlanDetails, formatDate, handlePlanDecision, planningWarning, selectedRoutes, selectedDriverId, setSelectedDriverId, drivers, tripDate, setTripDate, tripSavingRoute, handleCreateTrip }) {
+export default function PlanningPage({ plans, handleGeneratePlan, planningDirection, setPlanningDirection, planningDate, setPlanningDate, planSaving, loadPlans, plansLoading, selectedPlan, loadPlanDetails, formatDate, handlePlanDecision, planningWarning, selectedRoutes, selectedDriverId, setSelectedDriverId, drivers, tripDate, setTripDate, tripSavingRoute, handleCreateTrip }) {
     return (
                     <section className="admin-panel">
                         <div className="section-heading">
@@ -12,19 +12,6 @@ export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin,
 
                         <form className="admin-settings-form planning-form" onSubmit={handleGeneratePlan}>
                             <div className="settings-grid">
-                                {isSystemAdmin && (
-                                    <label className="settings-field">
-                                        <span>School ID</span>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            value={planningSchoolId}
-                                            onChange={(event) => setPlanningSchoolId(event.target.value)}
-                                            required
-                                        />
-                                    </label>
-                                )}
-
                                 <label className="settings-field">
                                     <span>Transport direction</span>
                                     <select
@@ -166,7 +153,7 @@ export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin,
                                                             </ol>
                                                         )}
 
-                                                        {selectedPlan.status === "approved" && !isSystemAdmin && (
+                                                        {selectedPlan.status === "approved" && (
                                                             <div className="planning-trip-form">
                                                                 <h5>Create trip for this route</h5>
                                                                 <div className="settings-grid">
@@ -211,12 +198,6 @@ export default function PlanningPage({ plans, handleGeneratePlan, isSystemAdmin,
                                                     </article>
                                                 ))}
                                             </div>
-                                        )}
-
-                                        {isSystemAdmin && selectedPlan.status === "approved" && (
-                                            <p className="muted">
-                                                Trip assignment is handled by the Transport Administrator for the selected school.
-                                            </p>
                                         )}
                                     </>
                                 )}

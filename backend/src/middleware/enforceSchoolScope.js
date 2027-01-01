@@ -1,17 +1,9 @@
-﻿const SYSTEM_ADMIN_ROLE = "System Administrator";
-
 export default function enforceSchoolScope(req, res, next) {
     if (!req.auth) {
         return res.status(401).json({
             success: false,
             message: "Authentication is required."
         });
-    }
-
-    if (req.auth.role === SYSTEM_ADMIN_ROLE) {
-        req.isGlobalAdmin = true;
-        req.schoolId = null;
-        return next();
     }
 
     const authenticatedSchoolId = req.auth.school_id;

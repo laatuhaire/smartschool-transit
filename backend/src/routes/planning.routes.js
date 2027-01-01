@@ -29,12 +29,11 @@ function createPlanningRouter(models) {
     router.use("/routes", authenticateToken, authorizeRoles(...MANAGERS), enforceSchoolScope);
 
     function resolveSchoolId(req, suppliedId) {
-        if (req.auth.role === "System Administrator") {
-            const id = Number(suppliedId);
-            return Number.isInteger(id) && id > 0 ? id : null;
-        }
-
-        return Number(req.auth.school_id);
+        const authenticatedSchoolId = Number(req.auth.school_id);
+        if (!Number.isInteger(authenticatedSchoolId) || authenticatedSchoolId <= 0) return null;
+        if (suppliedId !== undefined && suppliedId !== null && suppliedId !== "" &&
+            Number(suppliedId) !== authenticatedSchoolId) return null;
+        return authenticatedSchoolId;
     }
 
     router.get("/plans", async (req, res) => {
@@ -346,7 +345,6 @@ function createPlanningRouter(models) {
             }
 
             if (
-                req.auth.role !== "System Administrator" &&
                 Number(plan.school_id) !== Number(req.auth.school_id)
             ) {
                 return res.status(403).json({ message: "Access denied." });
@@ -409,7 +407,6 @@ function createPlanningRouter(models) {
             }
 
             if (
-                req.auth.role !== "System Administrator" &&
                 Number(plan.school_id) !== Number(req.auth.school_id)
             ) {
                 return res.status(403).json({ message: "Access denied." });
@@ -465,7 +462,6 @@ function createPlanningRouter(models) {
             }
 
             if (
-                req.auth.role !== "System Administrator" &&
                 Number(plan.school_id) !== Number(req.auth.school_id)
             ) {
                 return res.status(403).json({ message: "You cannot access this school's plan." });
@@ -610,7 +606,6 @@ function createPlanningRouter(models) {
             }
 
             if (
-                req.auth.role !== "System Administrator" &&
                 Number(plan.school_id) !== Number(req.auth.school_id)
             ) {
                 return res.status(403).json({ message: "You cannot access this school's plan." });
@@ -647,7 +642,6 @@ function createPlanningRouter(models) {
             }
 
             if (
-                req.auth.role !== "System Administrator" &&
                 Number(plan.school_id) !== Number(req.auth.school_id)
             ) {
                 return res.status(403).json({ message: "You cannot access this school's plan." });
